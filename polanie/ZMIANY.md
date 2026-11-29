@@ -19,6 +19,8 @@ Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age
 **Zmienione**
 - Hełmy jeźdźców i Lecha bez nosala (tak jak hełmy wojów w wersji 35).
 
+Zapis w repozytorium: `e38d166`
+
 ## Wersja 35 (29.11.2026)
 
 **Dodane**
