@@ -7,6 +7,21 @@ Słowiańska gra strategiczna o erach i bogach. Gatunek i zasady działania jak 
 a treść pochodzi z dawnych wierzeń i podań z ziem polskich. Co czemu odpowiada: `MITOLOGIA.md`.
 Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age2/`); muzykę i dźwięki gra bierze stamtąd.
 
+## Wersja 35 (29.11.2026)
+
+**Dodane**
+- Malowane faktury jednostek w stylu gry (Gemini, `faktury/`):
+  - stroje ludzi: splot lnu na koszulach, szorstkie sukno na kaftanach, płaszczach i spodniach, wytarta skóra na pasach,
+    butach i torbach (kolor strony zostaje);
+  - broń, hełmy i okucia z kutego żelaza, trzonki z drewna, tarcze z desek pomalowanych na kolor strony;
+  - jeźdźcy, bohaterowie i stwory z brył: sukno na częściach w kolorze strony i żelazo na zbrojach.
+
+**Zmienione**
+- Hełmy wojów bez nosala (słowiański szyszak zamiast wikińskiego hełmu, zgodnie ze `STYL.md`).
+
+**Do sprawdzenia**
+- Czy na iPhonie gra nadal chodzi płynnie (faktur jest teraz 13, stroje każdej strony są malowane przy starcie).
+
 ## Wersja 34 (29.11.2026)
 
 **Dodane**

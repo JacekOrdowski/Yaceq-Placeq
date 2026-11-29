@@ -19,7 +19,7 @@ export function wczytaj() {
   if (wczytywanie) return wczytywanie;
   const L = new GLTFLoader(), jeden = n => new Promise((ok, zle) => L.load('postacie/' + n, ok, undefined, zle));
   wczytajStwory();
-  wczytywanie = Promise.all([...PLIKI.map(n => jeden(n + '.gltf')), jeden('ruchy.glb')]).then(w => {
+  wczytywanie = Promise.all([...PLIKI.map(n => jeden(n + '.gltf')), jeden('ruchy.glb'), wczytajFakturyStroju()]).then(w => {
     PLIKI.forEach((n, i) => { P[n] = w[i]; });
     for (const a of w[PLIKI.length].animations) RUCHY[a.name] = a;
     przygotuj();
@@ -118,11 +118,32 @@ function przygotuj() {
   });
 }
 
-// ---------- rzeczy w rękach i na głowie (proste bryły w kolorach) ----------
+// ---------- malowane faktury strojów i rzeczy (Gemini, styl z STYL.md) ----------
+// len (koszule), sukno (stroje w kolorze strony, kaftany, spodnie), skóra (pasy, buty, torby), żelazo (broń, hełmy), drewno (trzonki, tarcze)
+const FOLDER_FAKTUR = 'faktury/', FAKT_STROJU = {}, T_FAKT = 256;
+function wczytajFakturyStroju() {
+  return Promise.all(['len', 'welna', 'skora'].map(n => new Promise(ok => {
+    const im = new Image();
+    im.onload = () => { const cv = document.createElement('canvas'); cv.width = cv.height = T_FAKT; const c = cv.getContext('2d'); c.drawImage(im, 0, 0, T_FAKT, T_FAKT); FAKT_STROJU[n] = c.getImageData(0, 0, T_FAKT, T_FAKT).data; ok(); };
+    im.onerror = () => ok(); im.src = FOLDER_FAKTUR + n + '.jpg';
+  })));
+}
+const TEX_RZECZY = {};
+function texRzeczy(n) {
+  if (!TEX_RZECZY[n]) { const t = new THREE.TextureLoader().load(FOLDER_FAKTUR + n + '.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); TEX_RZECZY[n] = t; }
+  return TEX_RZECZY[n];
+}
+// ---------- rzeczy w rękach i na głowie (proste bryły w kolorach, z malowaną fakturą żelaza albo drewna) ----------
 const GM = new Map();
-const mat = k => { if (!GM.has(k)) GM.set(k, new THREE.MeshLambertMaterial({ color: k })); return GM.get(k); };
 const DRZ = '#7a4a26', MET = '#c9ced6', MET2 = '#8f949c';
-function bryla(geo, kolor, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) { const m = new THREE.Mesh(geo, mat(kolor)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); return m; }
+const RODZAJ_RZECZY = { [MET]: 'metal', [MET2]: 'metal', '#555b63': 'metal', [DRZ]: 'drewno', '#6b4527': 'drewno', '#5a3518': 'drewno' };
+// faktura jest średnio szara (połowa jasności), dlatego kolor razy 2
+const mat = (k, rodzaj = RODZAJ_RZECZY[k]) => {
+  const klucz = k + '|' + (rodzaj || '');
+  if (!GM.has(klucz)) GM.set(klucz, rodzaj ? new THREE.MeshLambertMaterial({ color: new THREE.Color(k).multiplyScalar(2), map: texRzeczy(rodzaj) }) : new THREE.MeshLambertMaterial({ color: k }));
+  return GM.get(klucz);
+};
+function bryla(geo, kolor, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, rodzaj) { const m = new THREE.Mesh(geo, mat(kolor, rodzaj)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); return m; }
 // przedmiot trzymany w dłoni: trzonek idzie od dłoni do przodu (oś +z), w pozycji spoczynkowej modelu
 const PRZEDMIOTY = {
   siekiera: () => [bryla(new THREE.CylinderGeometry(0.018, 0.022, 0.62, 6), DRZ, 0, 0, 0.18, Math.PI / 2), bryla(new THREE.BoxGeometry(0.02, 0.16, 0.11), MET, 0, 0.06, 0.45)],
@@ -136,24 +157,31 @@ const PRZEDMIOTY = {
   proca: () => [bryla(new THREE.SphereGeometry(0.035, 6, 4), '#7d838c', 0, -0.04, 0.05)],
   luk: () => [bryla(new THREE.TorusGeometry(0.42, 0.014, 4, 16, Math.PI * 0.9), DRZ, 0, 0, 0, 0, Math.PI / 2, Math.PI / 2 - Math.PI * 0.45)],
 };
-// tarcza w kolorze strony na lewej ręce
-function tarcza(strona) { const g = new THREE.Group(); g.add(bryla(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 16), KOLORY_STRON[strona], 0, 0, 0, 0, 0, Math.PI / 2), bryla(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 10), MET, -0.02, 0, 0, 0, 0, Math.PI / 2), bryla(new THREE.TorusGeometry(0.24, 0.015, 4, 20), DRZ, 0, 0, 0, 0, Math.PI / 2, 0)); return g; }
-// stożkowy hełm z nosalem
-function helm() { const g = new THREE.Group(); g.add(bryla(new THREE.ConeGeometry(0.115, 0.2, 12), MET, 0, 0.14, -0.01), bryla(new THREE.CylinderGeometry(0.117, 0.117, 0.03, 12), MET2, 0, 0.045, -0.01), bryla(new THREE.BoxGeometry(0.02, 0.09, 0.015), MET2, 0, -0.01, 0.105), bryla(new THREE.SphereGeometry(0.02, 6, 4), MET, 0, 0.25, -0.01)); return g; }
+// tarcza z desek pomalowana na kolor strony, na lewej ręce
+function tarcza(strona) { const g = new THREE.Group(); g.add(bryla(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 16), KOLORY_STRON[strona], 0, 0, 0, 0, 0, Math.PI / 2, 'drewno'), bryla(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 10), MET, -0.02, 0, 0, 0, 0, Math.PI / 2), bryla(new THREE.TorusGeometry(0.24, 0.015, 4, 20), DRZ, 0, 0, 0, 0, Math.PI / 2, 0)); return g; }
+// stożkowy hełm (szyszak) bez nosala: słowiański, nie wikiński (STYL.md)
+function helm() { const g = new THREE.Group(); g.add(bryla(new THREE.ConeGeometry(0.115, 0.2, 12), MET, 0, 0.14, -0.01), bryla(new THREE.CylinderGeometry(0.117, 0.117, 0.03, 12), MET2, 0, 0.045, -0.01), bryla(new THREE.SphereGeometry(0.02, 6, 4), MET, 0, 0.25, -0.01)); return g; }
 // stroje w kolorze strony: w fakturze przefarbowujemy jasną lnianą koszulę chłopa i zielone części stroju myśliwego
-// (cieniowanie zostaje, zmienia się tylko barwa), po tym widać, czyj to człowiek
-const MAT_STRONY = new Map();
+// (cieniowanie zostaje, zmienia się tylko barwa), po tym widać, czyj to człowiek. Do tego malowane faktury:
+// splot lnu na koszuli, sukno na kaftanach i spodniach, skóra na pasach, butach i torbach (powtarzane co FAKT_KAFEL pikseli)
+const MAT_STRONY = new Map(), FAKT_KAFEL = 150, SILA_FAKT = 0.85;
 function farbuj(obraz, mysliwy, kolor) {
-  const W = 512, cv = document.createElement('canvas'); cv.width = cv.height = W;
+  const W = 1024, cv = document.createElement('canvas'); cv.width = cv.height = W;
   const c = cv.getContext('2d'); c.drawImage(obraz, 0, 0, W, W);
   const d = c.getImageData(0, 0, W, W), px = d.data, k = new THREE.Color(kolor);
   for (let i = 0; i < px.length; i += 4) {
     const r = px[i] / 255, g = px[i + 1] / 255, b = px[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
     const s = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1));
     let h = 0; if (mx !== mn) { h = mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; h = (h * 60 + 360) % 360; }
-    if (!(mysliwy ? h > 70 && h < 170 && s > 0.12 : l > 0.36 && s < 0.32)) continue;
-    const jas = Math.min(1.6, l / 0.5) * (mysliwy ? 1.15 : 0.95);
-    px[i] = Math.min(255, k.r * 255 * jas); px[i + 1] = Math.min(255, k.g * 255 * jas); px[i + 2] = Math.min(255, k.b * 255 * jas);
+    const druzyna = mysliwy ? h > 70 && h < 170 && s > 0.12 : l > 0.36 && s < 0.32;
+    if (druzyna) {
+      const jas = Math.min(1.6, l / 0.5) * (mysliwy ? 1.15 : 0.95);
+      px[i] = Math.min(255, k.r * 255 * jas); px[i + 1] = Math.min(255, k.g * 255 * jas); px[i + 2] = Math.min(255, k.b * 255 * jas);
+    } else if (s < 0.15 && l > 0.55) continue; // jasne okucia i sprzączki zostają gładkie
+    const rodzaj = druzyna ? (mysliwy ? 'welna' : 'len') : h >= 15 && h <= 50 && s > 0.3 && l > 0.22 ? 'skora' : 'welna', f = FAKT_STROJU[rodzaj];
+    if (!f) continue;
+    const p = i >> 2, x = p % W, y = (p / W) | 0, j = ((((y % FAKT_KAFEL) * T_FAKT / FAKT_KAFEL) | 0) * T_FAKT + (((x % FAKT_KAFEL) * T_FAKT / FAKT_KAFEL) | 0)) * 4;
+    for (let q = 0; q < 3; q++) px[i + q] = Math.max(0, Math.min(255, px[i + q] * (1 + (f[j + q] / 128 - 1) * SILA_FAKT)));
   }
   c.putImageData(d, 0, 0);
   const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; return t;

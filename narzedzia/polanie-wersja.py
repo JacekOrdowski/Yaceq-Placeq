@@ -47,6 +47,7 @@ def main():
             t = zamien(t, "'../survival/three.module.min.js'", "'../../../survival/three.module.min.js'", p)
             t = t.replace("from './postacie/", "from '../../postacie/").replace("L.load('postacie/' + n", "L.load('../../postacie/' + n")
             t = t.replace("TL.load('postacie/' + n", "TL.load('../../postacie/' + n")  # faktury stworów (od wersji 21)
+            t = t.replace("const FOLDER_FAKTUR = 'faktury/'", "const FOLDER_FAKTUR = '../../faktury/'")  # faktury strojów (od wersji 35)
         if p == 'portrety.js':  # malowane portrety (od wersji 25) są tylko w głównym folderze gry
             t = t.replace("const FOLDER_PORTRETOW = 'portrety/';", "const FOLDER_PORTRETOW = '../../portrety/';")
         if p == 'index.html':  # tło ekranu startowego (od wersji 25)

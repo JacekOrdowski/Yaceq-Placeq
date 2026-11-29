@@ -11,7 +11,8 @@ function cz(g, kolor, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 
 // część, która się rusza: rodzaj 1 = noga albo ręka (wahadło wokół biodra/barku), 2 = wiatr, 3 = koło
 export function st(p, rodzaj, osY = 0, znak = 1, osZ = 0) { p.s = [rodzaj, osY, znak, osZ]; return p; }
 // faktury rysowane przez kartę graficzną: 1 drewno, 2 strzecha, 3 gont, 4 cegła, 5 kamień, 6 liście;
-// w drzewach i krzakach (opcje.drzewo): 7 kora zamiast drewna, 8 malowane liście zamiast zwykłych
+// w drzewach i krzakach (opcje.drzewo): 7 kora zamiast drewna, 8 malowane liście zamiast zwykłych;
+// 9 sukno (stroje w kolorach stron), 10 kute żelazo (broń, hełmy, okucia)
 const WZORY = {
   '#c08a52': 1, '#a87443': 1, '#b9864f': 1, '#9a6a3a': 1, '#8a5c32': 1, '#7a4a26': 1, '#d4a76a': 1, '#c9995c': 1, '#8a5530': 1, '#6b4527': 1, '#5e3d22': 1, '#7a5030': 1, '#6e4a2c': 1, '#5a3d26': 1, '#d8a874': 1, '#c79a63': 1, '#a8693a': 1, '#5a3518': 1, '#8a4f2a': 1, '#a0603a': 1,
   '#d4b265': 2, '#b8954c': 2, '#e2c76a': 2, '#e3c56a': 2, '#ecd47e': 2, '#cfae62': 2,
@@ -19,6 +20,8 @@ const WZORY = {
   '#b5553a': 4, '#9c4630': 4,
   '#9aa0a8': 5, '#7d838c': 5, '#a3a9b1': 5, '#8f8a80': 5, '#7d7369': 5, '#8a8178': 5, '#a08a6e': 5, '#4d4a4f': 5, '#7b5a4a': 5, '#c49a6c': 5, '#a87b52': 5,
   '#a07848': 1, '#8a6238': 1,
+  '#2f6fd6': 9, '#d8382f': 9, '#e0a020': 9, '#8e4fd0': 9, '#214f9c': 9, '#9c2620': 9, '#a8740f': 9, '#62309c': 9,
+  '#c9ced6': 10, '#8f949c': 10, '#555b63': 10,
 };
 const HSL = {};
 // skleja części w jedną bryłę z kolorami; opcje.wiatr: liście (albo wszystko, gdy opcje.wszystko) kołyszą się na wietrze
