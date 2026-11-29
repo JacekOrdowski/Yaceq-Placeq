@@ -9,10 +9,11 @@ import { portret } from './portrety.js';
 import { SUROWCE, EMOJI_SUR, NAZWY_SUR, ERY, EMOJI_ERY, START, MAKS_LUDNOSC, JEDNOSTKI, BUDYNKI, KOLEJNOSC_BUDYNKOW, NOWA_ERA, LICZA_DO_ERY,
   ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA } from './dane.js';
 
-const WERSJA = 32;
+const WERSJA = 33;
 // wersje do wyboru przy uruchamianiu (najnowsza = ta gra, starsze = kopie w folderze wersje/)
 const WERSJE = [
-  { nr: 32, opis: 'Mroczny, słowiański wygląd także w trakcie gry: pasek u góry, przyciski z boku, panel na dole i stawianie budynków. Do tego wszystko z wersji 31.' },
+  { nr: 33, opis: 'Malowane faktury budynków: ściany z bali, strzecha, gont, cegła i polne kamienie. Do tego wszystko z wersji 32.' },
+  { nr: 32, opis: 'Mroczny, słowiański wygląd także w trakcie gry: pasek u góry, przyciski z boku, panel na dole i stawianie budynków. Do tego wszystko z wersji 31.', adres: 'wersje/32/' },
   { nr: 31, opis: 'Mroczny, słowiański wygląd menu i wszystkich okien: ciemne drewno, złote obwódki, czcionka jak z kroniki, malowane godło gry. Do tego wszystko z wersji 30.', adres: 'wersje/31/' },
   { nr: 30, opis: 'Kopiowanie budynku: zaznacz osadnika i przytrzymaj palec 2 s na swoim budynku. Nowy wygląd pauzy, menu i przycisku Zburz. Do tego wszystko z wersji 29.', adres: 'wersje/30/' },
   { nr: 29, opis: 'Malowane ikony er, przycisku mocy bogów i przycisków z boku ekranu (wojsko, wolni osadnicy, ramka, gród, mapa). Do tego wszystko z wersji 28.', adres: 'wersje/29/' },
@@ -149,6 +150,22 @@ const slonce = new THREE.DirectionalLight('#fff4dc', 1.7);
 slonce.castShadow = true; slonce.shadow.mapSize.set(2048, 2048); slonce.shadow.bias = -0.0005;
 scena.add(slonce, slonce.target);
 const MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
+// malowane faktury budynków (Gemini, styl z STYL.md): drewno z bali, strzecha, gont, cegła, kamień; jedna tablica tekstur,
+// kolor zostaje z modelu, faktura dodaje słoje, szpary i mech. Dopóki się nie wczytają, rysują się faktury liczone.
+const FAKTURY = ['drewno', 'strzecha', 'gont', 'cegla', 'kamien'];
+const FAKT = { value: null }, FAKT_JEST = { value: 0 };
+(async () => {
+  const R = 512, dane = new Uint8Array(R * R * 4 * FAKTURY.length);
+  const cv = document.createElement('canvas'); cv.width = cv.height = R; const c = cv.getContext('2d', { willReadFrequently: true });
+  for (let i = 0; i < FAKTURY.length; i++) {
+    const im = new Image(); im.src = 'faktury/' + FAKTURY[i] + '.jpg'; await im.decode();
+    c.drawImage(im, 0, 0, R, R); dane.set(c.getImageData(0, 0, R, R).data, i * R * R * 4);
+  }
+  const t = new THREE.DataArrayTexture(dane, R, R, FAKTURY.length);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true;
+  FAKT.value = t; FAKT_JEST.value = 1; MAT.uniformsNeedUpdate = true;
+})().catch(e => console.warn('faktury', e));
 // faktury i ruch liczone przez kartę graficzną: słoje drewna, strzecha, gont, cegły, kamień, liście;
 // nogi i ręce ludzi i zwierząt, koła wozów, drzewa i trawa na wietrze
 const SZUM_GLSL = `
@@ -156,6 +173,7 @@ float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32);
 float szum(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }`;
 MAT.onBeforeCompile = sh => {
+  sh.uniforms.uFakt = FAKT; sh.uniforms.uFaktJest = FAKT_JEST;
   sh.uniforms.uCzas = { value: 0 }; sh.uniforms.uFaza = { value: 0 }; sh.uniforms.uAmp = { value: 0 }; sh.uniforms.uKolo = { value: 0 };
   MAT.userData.sh = sh;
   sh.vertexShader = sh.vertexShader
@@ -186,24 +204,30 @@ wp4 = instanceMatrix * wp4; wn = mat3(instanceMatrix) * wn;
 wp4 = modelMatrix * wp4; vWPos = wp4.xyz; vWNorm = normalize(mat3(modelMatrix) * wn); vWzor = wzor;`);
   sh.fragmentShader = sh.fragmentShader
     .replace('#include <common>', `#include <common>
-varying float vWzor; varying vec3 vWPos; varying vec3 vWNorm;` + SZUM_GLSL)
+varying float vWzor; varying vec3 vWPos; varying vec3 vWNorm;
+uniform mediump sampler2DArray uFakt; uniform float uFaktJest;` + SZUM_GLSL)
     .replace('#include <color_fragment>', `#include <color_fragment>
 {
   vec3 an = abs(vWNorm); vec3 p = vWPos; float m = 1.0;
   vec2 uv = an.y > max(an.x, an.z) ? p.xz : (an.x > an.z ? p.zy : p.xy);
   float w = vWzor;
+  // faktura z obrazka: warstwa = wzór - 1, skala = ile powtórzeń na kratkę (drewno, strzecha, gont, cegła, kamień)
+  float war = clamp(floor(w + 0.5) - 1.0, 0.0, 4.0);
+  float sk = war < 0.5 ? 0.62 : (war < 1.5 ? 0.7 : (war < 2.5 ? 0.75 : (war < 3.5 ? 0.9 : 0.62)));
+  vec3 tf = texture(uFakt, vec3(uv.x * sk, -uv.y * sk, war)).rgb * 2.0;
   if (w > 0.5 && w < 1.5) { float n = szum(vec2(uv.x * 2.0, uv.y * 16.0)); m = 0.84 + 0.2 * n + 0.07 * sin(uv.y * 70.0 + n * 7.0) + 0.05 * sin(uv.x * 90.0 + n * 3.0); }
   else if (w > 1.5 && w < 2.5) { float n = szum(vec2(p.x * 26.0 + p.z * 26.0, p.y * 5.0)); float n2 = szum(vec2(p.x * 7.0, p.z * 7.0)); m = 0.74 + 0.32 * n + 0.1 * n2; }
   else if (w > 2.5 && w < 3.5) { float r = floor(p.z * 6.0 + p.y * 6.0); vec2 f = fract(vec2((p.x + p.z * 0.0) * 4.0 + mod(r, 2.0) * 0.5, p.z * 6.0 + p.y * 6.0)); m = 0.82 + 0.18 * smoothstep(0.0, 0.18, f.y) * smoothstep(0.0, 0.06, f.x) + 0.1 * h21(vec2(floor(f.x + p.x * 4.0), r)); }
   else if (w > 3.5 && w < 4.5) { float r = floor(p.y * 9.0); vec2 f = fract(vec2(uv.x * 4.5 + mod(r, 2.0) * 0.5, p.y * 9.0)); float zap = (f.y < 0.12 || f.x < 0.05) ? 1.35 : 0.92 + 0.14 * h21(vec2(floor(uv.x * 4.5 + mod(r, 2.0) * 0.5), r)); m = zap; }
   else if (w > 4.5 && w < 5.5) { m = 0.78 + 0.28 * szum(uv * 3.0) * (0.7 + 0.3 * szum(uv * 11.0)); }
   else if (w > 5.5) { m = 0.8 + 0.34 * szum(vec2(p.x + p.z, p.y) * 7.0) * (0.75 + 0.25 * szum(p.xz * 3.0)); }
+  if (uFaktJest > 0.5 && w > 0.5 && w < 5.5) { diffuseColor.rgb *= tf; m = 1.0; }
   // przy samej ziemi trochę ciemniej: budynki, ludzie i drzewa lepiej „stoją”
   m *= mix(0.74, 1.0, smoothstep(0.0, 0.45, p.y));
   diffuseColor.rgb *= m;
 }`);
 };
-MAT.customProgramCacheKey = () => 'haskap-faktury-1';
+MAT.customProgramCacheKey = () => 'polan-faktury-2';
 const MAT_RING = [new THREE.MeshBasicMaterial({ color: '#4cff7a', transparent: true, opacity: 0.9, depthWrite: false }), new THREE.MeshBasicMaterial({ color: '#ff5a4a', transparent: true, opacity: 0.9, depthWrite: false })];
 const MAT_PLAC = new THREE.MeshLambertMaterial({ color: '#b0814f' });
 const MAT_ZNACZNIK = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthWrite: false });

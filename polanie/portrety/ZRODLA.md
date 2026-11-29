@@ -30,3 +30,8 @@ Jeden arkusz 3 × 3 z Gemini (`ui_zburz`, `ui_dalej`, `ui_zapisz`, `ui_wczytaj`,
 ## Godło gry (od wersji 31)
 
 `../obrazy/godlo.jpg` i ikony gry na telefonie (`../ikona-180.png`, `-192`, `-512`): jeden obrazek z Gemini, przycięty i zmniejszony.
+
+## Faktury budynków (od wersji 33)
+
+`../faktury/` (drewno, strzecha, gont, cegla, kamien): po jednym obrazku z Gemini („bezszwowa tekstura, ręcznie malowana”),
+zszyte bez szwów, zmniejszone do 512 × 512 i wyrównane do szarości (kolor daje model budynku).
