@@ -7,6 +7,17 @@ Słowiańska gra strategiczna o erach i bogach. Gatunek i zasady działania jak 
 a treść pochodzi z dawnych wierzeń i podań z ziem polskich. Co czemu odpowiada: `MITOLOGIA.md`.
 Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age2/`); muzykę i dźwięki gra bierze stamtąd.
 
+## Wersja 34 (29.11.2026)
+
+**Dodane**
+- Malowane faktury ziemi i drzew w stylu gry (Gemini, `faktury/`):
+  - trawa z kępkami i koniczyną na łąkach, ubita ziemia z kamykami i śladami na ścieżkach, placach, piasku i pod budynkami;
+    każda w dwóch wielkościach naraz, żeby nie było widać powtórzeń; na śniegu i lodzie tylko lekko;
+  - pnie drzew z korą w pionowe bruzdy z mchem (wcześniej miały słoje jak deski), korony drzew i krzaki z malowanymi liśćmi.
+
+**Do sprawdzenia**
+- Czy na iPhonie gra nadal chodzi płynnie (faktur jest teraz 9).
+
 ## Wersja 33 (29.11.2026)
 
 **Dodane**

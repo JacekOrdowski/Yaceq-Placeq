@@ -9,10 +9,11 @@ import { portret } from './portrety.js';
 import { SUROWCE, EMOJI_SUR, NAZWY_SUR, ERY, EMOJI_ERY, START, MAKS_LUDNOSC, JEDNOSTKI, BUDYNKI, KOLEJNOSC_BUDYNKOW, NOWA_ERA, LICZA_DO_ERY,
   ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA } from './dane.js';
 
-const WERSJA = 33;
+const WERSJA = 34;
 // wersje do wyboru przy uruchamianiu (najnowsza = ta gra, starsze = kopie w folderze wersje/)
 const WERSJE = [
-  { nr: 33, opis: 'Malowane faktury budynków: ściany z bali, strzecha, gont, cegła i polne kamienie. Do tego wszystko z wersji 32.' },
+  { nr: 34, opis: 'Malowana trawa, ubita ziemia na ścieżkach i pod budynkami, kora i liście drzew. Do tego wszystko z wersji 33.' },
+  { nr: 33, opis: 'Malowane faktury budynków: ściany z bali, strzecha, gont, cegła i polne kamienie. Do tego wszystko z wersji 32.', adres: 'wersje/33/' },
   { nr: 32, opis: 'Mroczny, słowiański wygląd także w trakcie gry: pasek u góry, przyciski z boku, panel na dole i stawianie budynków. Do tego wszystko z wersji 31.', adres: 'wersje/32/' },
   { nr: 31, opis: 'Mroczny, słowiański wygląd menu i wszystkich okien: ciemne drewno, złote obwódki, czcionka jak z kroniki, malowane godło gry. Do tego wszystko z wersji 30.', adres: 'wersje/31/' },
   { nr: 30, opis: 'Kopiowanie budynku: zaznacz osadnika i przytrzymaj palec 2 s na swoim budynku. Nowy wygląd pauzy, menu i przycisku Zburz. Do tego wszystko z wersji 29.', adres: 'wersje/30/' },
@@ -150,9 +151,9 @@ const slonce = new THREE.DirectionalLight('#fff4dc', 1.7);
 slonce.castShadow = true; slonce.shadow.mapSize.set(2048, 2048); slonce.shadow.bias = -0.0005;
 scena.add(slonce, slonce.target);
 const MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
-// malowane faktury budynków (Gemini, styl z STYL.md): drewno z bali, strzecha, gont, cegła, kamień; jedna tablica tekstur,
+// malowane faktury (Gemini, styl z STYL.md): drewno z bali, strzecha, gont, cegła, kamień, kora i liście drzew, trawa i ziemia; jedna tablica tekstur,
 // kolor zostaje z modelu, faktura dodaje słoje, szpary i mech. Dopóki się nie wczytają, rysują się faktury liczone.
-const FAKTURY = ['drewno', 'strzecha', 'gont', 'cegla', 'kamien'];
+const FAKTURY = ['drewno', 'strzecha', 'gont', 'cegla', 'kamien', 'kora', 'liscie', 'trawa', 'ziemia'];
 const FAKT = { value: null }, FAKT_JEST = { value: 0 };
 (async () => {
   const R = 512, dane = new Uint8Array(R * R * 4 * FAKTURY.length);
@@ -211,9 +212,11 @@ uniform mediump sampler2DArray uFakt; uniform float uFaktJest;` + SZUM_GLSL)
   vec3 an = abs(vWNorm); vec3 p = vWPos; float m = 1.0;
   vec2 uv = an.y > max(an.x, an.z) ? p.xz : (an.x > an.z ? p.zy : p.xy);
   float w = vWzor;
-  // faktura z obrazka: warstwa = wzór - 1, skala = ile powtórzeń na kratkę (drewno, strzecha, gont, cegła, kamień)
-  float war = clamp(floor(w + 0.5) - 1.0, 0.0, 4.0);
-  float sk = war < 0.5 ? 0.62 : (war < 1.5 ? 0.7 : (war < 2.5 ? 0.75 : (war < 3.5 ? 0.9 : 0.62)));
+  // faktura z obrazka: warstwa = wzór - 1 (od wzoru 7: wzór - 2), skala = ile powtórzeń na kratkę
+  // (drewno, strzecha, gont, cegła, kamień, kora, liście)
+  float wi = floor(w + 0.5);
+  float war = clamp(wi < 6.5 ? wi - 1.0 : wi - 2.0, 0.0, 6.0);
+  float sk = war < 0.5 ? 0.62 : (war < 1.5 ? 0.7 : (war < 2.5 ? 0.75 : (war < 3.5 ? 0.9 : (war < 4.5 ? 0.62 : (war < 5.5 ? 1.5 : 1.1)))));
   vec3 tf = texture(uFakt, vec3(uv.x * sk, -uv.y * sk, war)).rgb * 2.0;
   if (w > 0.5 && w < 1.5) { float n = szum(vec2(uv.x * 2.0, uv.y * 16.0)); m = 0.84 + 0.2 * n + 0.07 * sin(uv.y * 70.0 + n * 7.0) + 0.05 * sin(uv.x * 90.0 + n * 3.0); }
   else if (w > 1.5 && w < 2.5) { float n = szum(vec2(p.x * 26.0 + p.z * 26.0, p.y * 5.0)); float n2 = szum(vec2(p.x * 7.0, p.z * 7.0)); m = 0.74 + 0.32 * n + 0.1 * n2; }
@@ -221,7 +224,7 @@ uniform mediump sampler2DArray uFakt; uniform float uFaktJest;` + SZUM_GLSL)
   else if (w > 3.5 && w < 4.5) { float r = floor(p.y * 9.0); vec2 f = fract(vec2(uv.x * 4.5 + mod(r, 2.0) * 0.5, p.y * 9.0)); float zap = (f.y < 0.12 || f.x < 0.05) ? 1.35 : 0.92 + 0.14 * h21(vec2(floor(uv.x * 4.5 + mod(r, 2.0) * 0.5), r)); m = zap; }
   else if (w > 4.5 && w < 5.5) { m = 0.78 + 0.28 * szum(uv * 3.0) * (0.7 + 0.3 * szum(uv * 11.0)); }
   else if (w > 5.5) { m = 0.8 + 0.34 * szum(vec2(p.x + p.z, p.y) * 7.0) * (0.75 + 0.25 * szum(p.xz * 3.0)); }
-  if (uFaktJest > 0.5 && w > 0.5 && w < 5.5) { diffuseColor.rgb *= tf; m = 1.0; }
+  if (uFaktJest > 0.5 && w > 0.5 && (w < 5.5 || w > 6.5)) { diffuseColor.rgb *= tf; m = 1.0; }
   // przy samej ziemi trochę ciemniej: budynki, ludzie i drzewa lepiej „stoją”
   m *= mix(0.74, 1.0, smoothstep(0.0, 0.45, p.y));
   diffuseColor.rgb *= m;
@@ -323,7 +326,19 @@ const MAT_KLEP = (() => {
   c.fillStyle = g; c.fillRect(0, 0, 128, 128);
   for (let i = 0; i < 160; i++) { c.fillStyle = Math.random() < 0.5 ? 'rgba(120,95,60,0.35)' : 'rgba(220,200,160,0.35)'; c.fillRect(20 + Math.random() * 88, 20 + Math.random() * 88, 2, 2); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false });
+  const m = new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false });
+  // malowana ubita ziemia (ta sama co na ścieżkach), liczona od miejsca na mapie, żeby łączyła się z ziemią obok
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uFakt = FAKT; sh.uniforms.uFaktJest = FAKT_JEST;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKW;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvKW = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vKW; uniform mediump sampler2DArray uFakt; uniform float uFaktJest;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+if (uFaktJest > 0.5) { vec3 t = texture(uFakt, vec3(vKW * 0.36, 8.0)).rgb * 0.62 + texture(uFakt, vec3(vKW * 0.095 + vec2(0.37, 0.61), 8.0)).rgb * 0.38;
+  diffuseColor.rgb *= 1.0 + (t * 2.0 - 1.0) * 1.35; }`);
+  };
+  m.customProgramCacheKey = () => 'polan-klepisko-1';
+  return m;
 })();
 const GEO_KLEP = {};
 // cienie pod ludzikami: jedna warstwa kółek dla wszystkich
@@ -2502,10 +2517,26 @@ function zbudujZiemie() {
   const mz = new THREE.MeshLambertMaterial({ map: malujZiemie(S.seed) });
   // ostra trawa z bliska: drobna faktura powtarzana wiele razy na mapie
   mz.onBeforeCompile = sh => {
-    sh.uniforms.tDetal = { value: teksturaDetalu() };
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tDetal;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\n{ vec3 dd = texture2D(tDetal, vMapUv * ' + (46 * N / 96).toFixed(1) + ').rgb; diffuseColor.rgb *= 0.72 + 0.56 * dd; }');
+    // malowana trawa (gdzie zielono) i ubita ziemia (ścieżki, place, piasek) w dwóch skalach, żeby nie było widać powtórzeń;
+    // na śniegu i lodzie słabiej. Dopóki malowane faktury się nie wczytają: drobna faktura liczona
+    sh.uniforms.tDetal = { value: teksturaDetalu() }; sh.uniforms.uRozm = { value: N };
+    sh.uniforms.uFakt = FAKT; sh.uniforms.uFaktJest = FAKT_JEST;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tDetal; uniform float uRozm; uniform mediump sampler2DArray uFakt; uniform float uFaktJest;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+{ vec2 wp = vMapUv * uRozm;
+  if (uFaktJest > 0.5) {
+    vec3 c0 = diffuseColor.rgb;
+    float ziel = smoothstep(0.0, 0.12, c0.g - max(c0.r, c0.b));
+    float jas = dot(c0, vec3(0.3, 0.59, 0.11));
+    vec2 a = wp * 0.36, b = wp * 0.095 + vec2(0.37, 0.61);
+    vec3 t1 = mix(texture(uFakt, vec3(a, 8.0)).rgb, texture(uFakt, vec3(a, 7.0)).rgb, ziel);
+    vec3 t2 = mix(texture(uFakt, vec3(b, 8.0)).rgb, texture(uFakt, vec3(b, 7.0)).rgb, ziel);
+    vec3 tt = 1.0 + ((t1 * 0.62 + t2 * 0.38) * 2.0 - 1.0) * 1.35;
+    diffuseColor.rgb *= mix(vec3(1.0), tt, mix(1.0, 0.3, smoothstep(0.45, 0.8, jas)));
+  } else { vec3 dd = texture2D(tDetal, wp * 0.48).rgb; diffuseColor.rgb *= 0.72 + 0.56 * dd; }
+}`);
   };
+  mz.customProgramCacheKey = () => 'polan-ziemia-2';
   ziemia = new THREE.Mesh(new THREE.PlaneGeometry(N, N).rotateX(-Math.PI / 2), mz);
   ziemia.receiveShadow = true; scena.add(ziemia);
   const woda = zbudujWode(); if (woda) { INST.teren_woda = woda; scena.add(woda); }

@@ -10,7 +10,8 @@ function cz(g, kolor, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 
 }
 // część, która się rusza: rodzaj 1 = noga albo ręka (wahadło wokół biodra/barku), 2 = wiatr, 3 = koło
 export function st(p, rodzaj, osY = 0, znak = 1, osZ = 0) { p.s = [rodzaj, osY, znak, osZ]; return p; }
-// faktury rysowane przez kartę graficzną: 1 drewno, 2 strzecha, 3 gont, 4 cegła, 5 kamień, 6 liście
+// faktury rysowane przez kartę graficzną: 1 drewno, 2 strzecha, 3 gont, 4 cegła, 5 kamień, 6 liście;
+// w drzewach i krzakach (opcje.drzewo): 7 kora zamiast drewna, 8 malowane liście zamiast zwykłych
 const WZORY = {
   '#c08a52': 1, '#a87443': 1, '#b9864f': 1, '#9a6a3a': 1, '#8a5c32': 1, '#7a4a26': 1, '#d4a76a': 1, '#c9995c': 1, '#8a5530': 1, '#6b4527': 1, '#5e3d22': 1, '#7a5030': 1, '#6e4a2c': 1, '#5a3d26': 1, '#d8a874': 1, '#c79a63': 1, '#a8693a': 1, '#5a3518': 1, '#8a4f2a': 1, '#a0603a': 1,
   '#d4b265': 2, '#b8954c': 2, '#e2c76a': 2, '#e3c56a': 2, '#ecd47e': 2, '#cfae62': 2,
@@ -28,6 +29,7 @@ export function polacz(czesci, opcje = {}) {
     c.set(p.k);
     let w = WZORY[String(p.k).toLowerCase()] || 0;
     if (!w) { c.getHSL(HSL); if (HSL.h > 0.2 && HSL.h < 0.45 && HSL.s > 0.25 && HSL.l < 0.7) w = 6; }
+    if (opcje.drzewo) { if (w === 1 || p.k === '#ece8dc') w = 7; else if (w === 6) w = 8; }
     let s = p.s || [0, 0, 0, 0];
     if (!p.s && opcje.wiatr && (opcje.wszystko || w === 6)) s = [2, 0, opcje.wiatr, 0];
     const a = g.attributes.position, n = g.attributes.normal;
@@ -994,7 +996,7 @@ export const drzewo = cache((gat = 'swierk') => {
     c.push(cz(cyl(0.07, 0.11, 0.6, 6), '#6e4a2c', 0, 0.3, 0));
     for (const [r, h, y, k] of [[0.5, 1.0, 0.85, '#7fae4c'], [0.4, 0.9, 1.35, '#8bba55'], [0.28, 0.8, 1.85, '#98c45f'], [0.16, 0.5, 2.25, '#a3cc68']]) c.push(cz(stozek(r, h, 7), k, 0, y, 0));
   }
-  return polacz(c, { wiatr: 0.035 });
+  return polacz(c, { wiatr: 0.035, drzewo: true });
 });
 // ozdoby krajobrazu (nie zasłaniają drogi, są tylko do patrzenia)
 export const OZDOBY = ['trawa', 'trawa2', 'kwiatyB', 'kwiatyZ', 'kwiatyF', 'paproc', 'muchomor', 'borowik', 'kamyki', 'kloda', 'krzaczek', 'jagodnik', 'trzcina', 'zaspa', 'kaktus', 'sucha', 'runa'];
@@ -1053,7 +1055,7 @@ export const krzak = cache(() => {
   const c = [cz(kula(0.45, 7), '#2f7d3a', 0, 0.35, 0, 0, 0, 0, 1, 0.8, 1), cz(kula(0.3, 6), '#3b9446', 0.25, 0.5, 0.1)];
   const r = [[0.3, 0.45, 0.25], [-0.25, 0.5, 0.2], [0.05, 0.62, -0.25], [-0.3, 0.32, -0.2], [0.35, 0.3, -0.15], [0.0, 0.7, 0.1]];
   for (const [x, y, z] of r) c.push(cz(kula(0.08, 5), '#3a4bb0', x, y, z, 0, 0, 0, 0.8, 1.3, 0.8));
-  return polacz(c, { wiatr: 0.06, wszystko: true });
+  return polacz(c, { wiatr: 0.06, wszystko: true, drzewo: true });
 });
 export const skala = cache(rodzaj => {
   const k1 = rodzaj === 'ruda' ? '#7b5a4a' : rodzaj === 'zloto' ? '#9aa3ad' : KAMIEN, k2 = rodzaj === 'ruda' ? '#4d4a4f' : rodzaj === 'zloto' ? '#7d838c' : KAMIEN2;
