@@ -9,10 +9,11 @@ import { portret } from './portrety.js';
 import { SUROWCE, EMOJI_SUR, NAZWY_SUR, ERY, EMOJI_ERY, START, MAKS_LUDNOSC, JEDNOSTKI, BUDYNKI, KOLEJNOSC_BUDYNKOW, NOWA_ERA, LICZA_DO_ERY,
   ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA } from './dane.js';
 
-const WERSJA = 35;
+const WERSJA = 36;
 // wersje do wyboru przy uruchamianiu (najnowsza = ta gra, starsze = kopie w folderze wersje/)
 const WERSJE = [
-  { nr: 35, opis: 'Malowane faktury jednostek: len, sukno, skóra, kute żelazo, tarcze z desek; hełmy bez nosala. Do tego wszystko z wersji 34.' },
+  { nr: 36, opis: 'Malowane faktury zwierząt i stworów: sierść koni, wilkołaka i Biesa, łuski Żmija, pióra Raroga, kora Leszego. Do tego wszystko z wersji 35.' },
+  { nr: 35, opis: 'Malowane faktury jednostek: len, sukno, skóra, kute żelazo, tarcze z desek; hełmy bez nosala. Do tego wszystko z wersji 34.', adres: 'wersje/35/' },
   { nr: 34, opis: 'Malowana trawa, ubita ziemia na ścieżkach i pod budynkami, kora i liście drzew. Do tego wszystko z wersji 33.', adres: 'wersje/34/' },
   { nr: 33, opis: 'Malowane faktury budynków: ściany z bali, strzecha, gont, cegła i polne kamienie. Do tego wszystko z wersji 32.', adres: 'wersje/33/' },
   { nr: 32, opis: 'Mroczny, słowiański wygląd także w trakcie gry: pasek u góry, przyciski z boku, panel na dole i stawianie budynków. Do tego wszystko z wersji 31.', adres: 'wersje/32/' },
@@ -154,7 +155,7 @@ scena.add(slonce, slonce.target);
 const MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
 // malowane faktury (Gemini, styl z STYL.md): drewno z bali, strzecha, gont, cegła, kamień, kora i liście drzew, trawa i ziemia; jedna tablica tekstur,
 // kolor zostaje z modelu, faktura dodaje słoje, szpary i mech. Dopóki się nie wczytają, rysują się faktury liczone.
-const FAKTURY = ['drewno', 'strzecha', 'gont', 'cegla', 'kamien', 'kora', 'liscie', 'trawa', 'ziemia', 'len', 'welna', 'skora', 'metal'];
+const FAKTURY = ['drewno', 'strzecha', 'gont', 'cegla', 'kamien', 'kora', 'liscie', 'trawa', 'ziemia', 'len', 'welna', 'skora', 'metal', 'futro', 'luski', 'piora'];
 const FAKT = { value: null }, FAKT_JEST = { value: 0 };
 (async () => {
   const R = 512, dane = new Uint8Array(R * R * 4 * FAKTURY.length);
@@ -213,10 +214,10 @@ uniform mediump sampler2DArray uFakt; uniform float uFaktJest;` + SZUM_GLSL)
   vec3 an = abs(vWNorm); vec3 p = vWPos; float m = 1.0;
   vec2 uv = an.y > max(an.x, an.z) ? p.xz : (an.x > an.z ? p.zy : p.xy);
   float w = vWzor;
-  // faktura z obrazka: wzory 1-5 to warstwy 0-4, 7 kora (5), 8 liście (6), 9 sukno (10), 10 żelazo (12);
-  // skala = ile powtórzeń na kratkę
+  // faktura z obrazka: wzory 1-5 to warstwy 0-4, 7 kora (5), 8 liście (6), 9 sukno (10), 10 żelazo (12),
+  // 11 sierść (13), 12 łuski (14), 13 pióra (15), 14 len (9); skala = ile powtórzeń na kratkę
   float wi = floor(w + 0.5);
-  float war = wi < 5.5 ? wi - 1.0 : (wi < 7.5 ? 5.0 : (wi < 8.5 ? 6.0 : (wi < 9.5 ? 10.0 : 12.0)));
+  float war = wi < 5.5 ? wi - 1.0 : (wi < 7.5 ? 5.0 : (wi < 8.5 ? 6.0 : (wi < 9.5 ? 10.0 : (wi < 10.5 ? 12.0 : (wi < 13.5 ? wi + 2.0 : 9.0)))));
   war = max(war, 0.0);
   float sk = war < 0.5 ? 0.62 : (war < 1.5 ? 0.7 : (war < 2.5 ? 0.75 : (war < 3.5 ? 0.9 : (war < 4.5 ? 0.62 : (war < 5.5 ? 1.5 : (war < 6.5 ? 1.1 : 2.4))))));
   vec3 tf = texture(uFakt, vec3(uv.x * sk, -uv.y * sk, war)).rgb * 2.0;

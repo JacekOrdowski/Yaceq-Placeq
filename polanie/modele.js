@@ -12,7 +12,8 @@ function cz(g, kolor, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 
 export function st(p, rodzaj, osY = 0, znak = 1, osZ = 0) { p.s = [rodzaj, osY, znak, osZ]; return p; }
 // faktury rysowane przez kartę graficzną: 1 drewno, 2 strzecha, 3 gont, 4 cegła, 5 kamień, 6 liście;
 // w drzewach i krzakach (opcje.drzewo): 7 kora zamiast drewna, 8 malowane liście zamiast zwykłych;
-// 9 sukno (stroje w kolorach stron), 10 kute żelazo (broń, hełmy, okucia)
+// 9 sukno (stroje w kolorach stron), 10 kute żelazo (broń, hełmy, okucia); dla zwierząt i stworów (opcje.wz = { kolor: wzór }):
+// 11 sierść, 12 łuski, 13 pióra, 14 len
 const WZORY = {
   '#c08a52': 1, '#a87443': 1, '#b9864f': 1, '#9a6a3a': 1, '#8a5c32': 1, '#7a4a26': 1, '#d4a76a': 1, '#c9995c': 1, '#8a5530': 1, '#6b4527': 1, '#5e3d22': 1, '#7a5030': 1, '#6e4a2c': 1, '#5a3d26': 1, '#d8a874': 1, '#c79a63': 1, '#a8693a': 1, '#5a3518': 1, '#8a4f2a': 1, '#a0603a': 1,
   '#d4b265': 2, '#b8954c': 2, '#e2c76a': 2, '#e3c56a': 2, '#ecd47e': 2, '#cfae62': 2,
@@ -33,6 +34,8 @@ export function polacz(czesci, opcje = {}) {
     let w = WZORY[String(p.k).toLowerCase()] || 0;
     if (!w) { c.getHSL(HSL); if (HSL.h > 0.2 && HSL.h < 0.45 && HSL.s > 0.25 && HSL.l < 0.7) w = 6; }
     if (opcje.drzewo) { if (w === 1 || p.k === '#ece8dc') w = 7; else if (w === 6) w = 8; }
+    if (opcje.wz && opcje.wz[p.k]) w = opcje.wz[p.k];
+    if (p.w) w = p.w;
     let s = p.s || [0, 0, 0, 0];
     if (!p.s && opcje.wiatr && (opcje.wszystko || w === 6)) s = [2, 0, opcje.wiatr, 0];
     const a = g.attributes.position, n = g.attributes.normal;
@@ -92,7 +95,7 @@ function glowaZ(x, y, z, wlosy = WLOSY[0], r = 0.11, broda = false) {
 function nakrycie(rodzaj, k, ciemny, y = 0.98, z = 0) {
   if (rodzaj === 'kapelusz') return [cz(cyl(0.175, 0.185, 0.016, 14), SLOMA, 0, y + 0.1, z - 0.03, -0.22, 0, 0), cz(cyl(0.1, 0.112, 0.06, 16), SLOMA, 0, y + 0.135, z - 0.04, -0.22, 0, 0), cz(czapa(0.1, Math.PI / 2), SLOMA, 0, y + 0.16, z - 0.045, -0.22, 0, 0), cz(cyl(0.114, 0.114, 0.022, 16), k, 0, y + 0.12, z - 0.035, -0.22, 0, 0)];
   if (rodzaj === 'helm') return [cz(stozek(0.122, 0.2, 14), METAL, 0, y + 0.15, z - 0.005), cz(cyl(0.124, 0.124, 0.03, 14), '#8f949c', 0, y + 0.055, z - 0.005),
-    cz(box(0.022, 0.1, 0.02), '#8f949c', 0, y + 0.0, z + 0.118), cz(kula(0.022, 6), METAL, 0, y + 0.255, z),
+    cz(kula(0.022, 6), METAL, 0, y + 0.255, z),
     cz(new THREE.CylinderGeometry(0.12, 0.14, 0.12, 14, 1, true, 0.9, Math.PI * 2 - 1.8), '#8f949c', 0, y - 0.03, z - 0.005), cz(box(0.024, 0.05, 0.2), ciemny, 0, y + 0.14, z, 0, 0, 0)];
   if (rodzaj === 'kaptur') return [cz(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, 1.95), ciemny, 0, y + 0.015, z - 0.025, -0.35, 0, 0), cz(stozek(0.2, 0.16, 16), ciemny, 0, y - 0.13, z - 0.01)];
   return [];
@@ -184,6 +187,8 @@ export const kusznik = cache(strona => {
   const k = KOLORY_STRON[strona], d = CIEMNIEJ[strona];
   return polacz([...czlowiek(k, d, 'helm'), cz(box(0.06, 0.06, 0.6), BRAZ, 0.22, 0.75, 0.25), cz(box(0.6, 0.04, 0.04), METAL, 0.22, 0.75, 0.48), cz(box(0.16, 0.36, 0.1), BRAZ, -0.12, 0.6, -0.2)]);
 });
+// sierść koni (do opcje.wz): gniady, kary, biały, grzywy
+const WZ_KONI = { '#8a5a32': 11, '#6b4428': 11, '#2e2420': 11, '#f2f0ea': 11, '#2e2018': 11, '#141010': 11, '#e3d7b8': 11 };
 // koń (gniady, kary albo biały); s = wielkość; zwraca części konia (głowa w stronę +z); kapa: derka w kolorze strony
 function kon(s, sierc, grzywa, kapa = null) {
   const nogi = sierc, kopyto = '#2a2420';
@@ -215,6 +220,7 @@ function jazda(strona, zwierze, zbroja) {
     cz(cyl(0.046, 0.052, 0.08, 10), SKORA, 0, b + 0.44, -0.03),
     cz(kaps(0.048, 0.2), zbroja ? METAL : k, -0.2, b + 0.22, 0.1, -0.9, 0, -0.2), cz(kulaG(0.048, 8, 6), SKORA, -0.22, b + 0.14, 0.24),
     ...glowaZ(0, b + 0.56, -0.02, WLOSY[strona ? 2 : 3], 0.11, zbroja));
+  for (const p of c) if (p.k === '#8a5a32' || p.k === '#6b4428' || p.k === '#2e2420' || p.k === '#2e2018' || p.k === '#141010') p.w = 11;
   if (zbroja) c.push(...nakrycie('helm', k, d, b + 0.56, -0.02), cz(box(0.04, 0.38, 0.28), d, -0.25, b + 0.25, -0.05),
     cz(cyl(0.025, 0.025, 1.5), BRAZ, 0.24, b + 0.3, 0.25, Math.PI / 2 - 0.15, 0, 0), cz(stozek(0.045, 0.16, 6), METAL, 0.24, b + 0.41, 1.0, Math.PI / 2 - 0.15, 0, 0),
     cz(kaps(0.048, 0.2), METAL, 0.2, b + 0.22, 0.08, -0.9, 0, 0.2));
@@ -255,7 +261,7 @@ export const woz = cache(strona => {
   const z0 = 0.62;
   c.push(...przesunCz(kon(0.72, '#8a5a32', '#2e2018'), 0, 0, z0));
   c.push(cz(box(0.3, 0.05, 0.08), k, 0, 0.7, z0 + 0.08));
-  return polacz(c);
+  return polacz(c, { wz: { '#2e2018': 11, '#8a5a32': 11 } });
 });
 // rzemieślnik: kaptur, skórzany fartuch, pas z narzędziami; prawa ręka z młotkiem to osobna część (jak u zbieracza)
 export const rzemieslnik = cache(strona => {
@@ -286,7 +292,7 @@ export const rarog = cache(strona => {
     c.push(cz(stozek(0.06, 0.5, 4), sx > 0 ? '#ff3a1a' : '#ffb347', sx * 0.06, 0.42, -0.45, -Math.PI / 2 - 0.3, 0, 0));
   }
   c.push(cz(stozek(0.07, 0.6, 4), '#ffd84a', 0, 0.45, -0.5, -Math.PI / 2 - 0.2, 0, 0));
-  return polacz(c);
+  return polacz(c, { wz: { '#ff7a1a': 13, '#ffb347': 13, '#ff8a2a': 13, '#ff3a1a': 13, '#ff6a10': 13, '#ffd84a': 13 } });
 });
 // Leszy: duch puszczy, olbrzym z pnia i gałęzi, z mchem na głowie i świecącymi oczami
 // gałąź (walec) od punktu a do punktu b, grubość r0 przy a i r1 przy b
@@ -340,7 +346,7 @@ export const leszy = cache(strona => {
       c.push(st(cz(kulaG(r, 7, 5), LISC, x, y, z, 0, 0, 0, 1.2, 0.8, 1.1), 2, 0, 0.04), st(cz(kulaG(r * 0.7, 6, 4), MECH2, x + sx * r * 0.6, y + r * 0.3, z + r * 0.4), 2, 0, 0.04));
     c.push(cz(kulaG(0.045, 6, 4), k, sx * 0.3, 3.36, 0.1), cz(kulaG(0.02, 5, 3), '#ffd84a', sx * 0.3, 3.38, 0.13));
   }
-  return polacz(c);
+  return polacz(c, { wz: { [KORA]: 7, [KORA2]: 7, [KORA3]: 7, [TWARZ]: 7, [MECH]: 8, [MECH2]: 8, [LISC]: 8 } });
 });
 // Wilkołak: przygarbiony wilk na dwóch łapach
 export const wilkolak = cache(strona => {
@@ -355,7 +361,7 @@ export const wilkolak = cache(strona => {
     st(cz(kaps(0.07, 0.4, 6), SIERSC, 0, 0.55, -0.38, -0.9, 0, 0), 2, 0, 0.1),
   ];
   for (const sx of [-1, 1]) c.push(st(cz(kaps(0.06, 0.35, 6), SIERSC, sx * 0.26, 0.82, 0.2, -0.5, 0, sx * -0.2), 1, 1.0, sx * 0.7), st(cz(stozek(0.04, 0.1, 4), '#f4f4f4', sx * 0.28, 0.62, 0.4, Math.PI / 2, 0, 0), 1, 1.0, sx * 0.7));
-  return polacz(c);
+  return polacz(c, { wz: { [SIERSC]: 11, [SIERSC2]: 11, [JASNA]: 11 } });
 });
 // Płanetnik: duch chmur w szarym płaszczu, z laską, otoczony chmurkami
 export const planetnik = cache(strona => {
@@ -364,7 +370,7 @@ export const planetnik = cache(strona => {
     ...glowaZ(0, 1.2, 0, '#d8dde3', 0.12, true), ...nakrycie('kaptur', PLASZCZ, '#4a5563', 1.2, 0), cz(stozek(0.09, 0.3, 8), '#eef2f6', 0, 1.0, 0.1, Math.PI, 0, 0),
     cz(cyl(0.025, 0.025, 1.5, 6), BRAZ, 0.3, 0.8, 0.12), cz(kulaG(0.08, 8, 6), '#bfe6ff', 0.3, 1.58, 0.12)];
   for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; c.push(st(cz(kulaG(0.17 + (i % 2) * 0.05, 8, 6), CHMURA, Math.cos(a) * 0.42, 1.55 + (i % 3) * 0.08, Math.sin(a) * 0.42), 2, 0, 0.04)); }
-  return polacz(c);
+  return polacz(c, { wz: { [PLASZCZ]: 9, '#4a5563': 9 } });
 });
 // Żmij: ognisty skrzydlaty wąż (unosi się nad ziemią)
 export const zmij = cache(strona => {
@@ -377,7 +383,7 @@ export const zmij = cache(strona => {
     cz(stozek(0.03, 0.18, 5), LUSKA2, -0.08, 1.0, 0.55, -0.6, 0, 0.3), cz(stozek(0.03, 0.18, 5), LUSKA2, 0.08, 1.0, 0.55, -0.6, 0, -0.3),
     cz(stozek(0.05, 0.16, 4), k, 0, 0.98, 0.62, -0.3, 0, 0), cz(stozek(0.05, 0.14, 4), k, 0, 0.7, 0.1, -0.3, 0, 0));
   for (const sx of [-1, 1]) c.push(st(cz(box(0.75, 0.035, 0.45), LUSKA2, sx * 0.5, 0.62, 0.15, 0, 0, sx * -0.4), 2, 0, 0.12), st(cz(box(0.04, 0.04, 0.5), LUSKA, sx * 0.8, 0.78, 0.15, 0, 0, sx * -0.4), 2, 0, 0.12));
-  return polacz(c);
+  return polacz(c, { wz: { [LUSKA]: 12, '#4f8a3a': 12, [LUSKA2]: 12, [BRZUCH]: 12 } });
 });
 // Rusałka: wodna panna w jasnozielonej sukni, z długimi włosami i wiankiem
 export const rusalka = cache(strona => {
@@ -387,14 +393,14 @@ export const rusalka = cache(strona => {
     cz(new THREE.TorusGeometry(0.115, 0.025, 6, 14), '#4a8f3a', 0, 1.21, 0, Math.PI / 2, 0, 0)];
   for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; c.push(cz(kulaG(0.03, 6, 4), ['#ffffff', '#ffd84a', '#ff9ccc'][i % 3], Math.cos(a) * 0.115, 1.23, Math.sin(a) * 0.115)); }
   for (const sx of [-1, 1]) c.push(st(cz(kaps(0.045, 0.24, 6), '#cfeee4', sx * 0.2, 0.82, 0.05, -0.4, 0, sx * -0.2), 1, 0.95, sx * 0.6), cz(kulaG(0.05, 6, 4), '#7fd0ff', sx * 0.24, 0.68, 0.18));
-  return polacz(c);
+  return polacz(c, { wz: { [SUKNIA]: 14, '#cfeee4': 14 } });
 });
 // Biały Koń Świętowita: wielki biały koń w derce w kolorze strony, ze złotym ogłowiem
 export const konSw = cache(strona => {
   const k = KOLORY_STRON[strona];
   const c = kon(1.3, '#f2f0ea', '#e3d7b8', k);
   c.push(cz(box(0.28, 0.05, 0.05), '#f2c94c', 0, 1.62, 0.8), cz(stozek(0.05, 0.22, 6), '#f2c94c', 0, 1.95, 0.72, -0.3, 0, 0));
-  return polacz(c);
+  return polacz(c, { wz: WZ_KONI });
 });
 // Strzyga: blady nocny upiór w podartym ciemnym płaszczu, z długimi rękami i czerwonymi oczami
 export const strzyga = cache(strona => {
@@ -404,7 +410,7 @@ export const strzyga = cache(strona => {
     cz(kulaG(0.16, 10, 8), SKORA_S, 0, 1.36, 0.06), cz(kulaG(0.035, 6, 4), OCZY_CZ, -0.06, 1.4, 0.2), cz(kulaG(0.035, 6, 4), OCZY_CZ, 0.06, 1.4, 0.2),
     cz(box(0.1, 0.03, 0.02), '#f4f4f4', 0, 1.29, 0.21), cz(czapa(0.18, 1.6), '#1a1824', 0, 1.38, 0.0), cz(kaps(0.12, 0.3, 6), '#1a1824', 0, 1.15, -0.12)];
   for (const sx of [-1, 1]) c.push(st(cz(kaps(0.045, 0.5, 6), SKORA_S, sx * 0.3, 0.95, 0.12, -0.7, 0, sx * -0.25), 1, 1.15, sx * 0.7), st(cz(stozek(0.03, 0.14, 4), '#e8e8e8', sx * 0.36, 0.75, 0.42, Math.PI / 2 + 0.3, 0, 0), 1, 1.15, sx * 0.7));
-  return polacz(c);
+  return polacz(c, { wz: { [PLASZCZ]: 9, '#1a1824': 9, '#2a2638': 9 } });
 });
 // Bies: rogaty, kudłaty demon z Bieszczad
 export const bies = cache(strona => {
@@ -419,7 +425,7 @@ export const bies = cache(strona => {
     c.push(cz(stozek(0.06, 0.38, 6), ROG, sx * 0.2, 1.98, 0.08, -0.2, 0, sx * -0.5), cz(stozek(0.035, 0.2, 5), ROG, sx * 0.35, 2.15, 0.02, -0.5, 0, sx * -1.1));
     c.push(st(cz(kaps(0.09, 0.45, 7), FUTRO, sx * 0.45, 1.1, 0.1, -0.4, 0, sx * -0.2), 1, 1.35, sx * 0.7), st(cz(kulaG(0.1, 6, 4), FUTRO2, sx * 0.5, 0.78, 0.3), 1, 1.35, sx * 0.7));
   }
-  return polacz(c);
+  return polacz(c, { wz: { [FUTRO]: 11, [FUTRO2]: 11, '#5a3d2e': 11 } });
 });
 // ---------- bohaterowie z podań ----------
 const ZLOTO = '#f2c94c', CZERWIEN = '#c8281e';
@@ -430,7 +436,7 @@ export const krak = cache(strona => {
     cz(cyl(0.118, 0.112, 0.06, 16), ZLOTO, 0, 1.075, -0.005)];
   for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; c.push(cz(stozek(0.028, 0.08, 4), ZLOTO, Math.cos(a) * 0.105, 1.14, Math.sin(a) * 0.105), cz(kula(0.016, 5), CZERWIEN, Math.cos(a) * 0.117, 1.075, Math.sin(a) * 0.117)); }
   c.push(cz(box(0.04, 0.62, 0.07), METAL, 0.3, 0.78, 0.15, 0.5, 0, 0), cz(box(0.18, 0.04, 0.06), ZLOTO, 0.27, 0.53, 0.03, 0.5, 0, 0), cz(kula(0.03, 6), ZLOTO, 0.26, 0.48, -0.0));
-  return polacz(c);
+  return polacz(c, { wz: { [CZERWIEN]: 9 } });
 });
 // Waligóra: wielki siłacz z maczugą z pnia
 export const waligora = cache(strona => {
@@ -439,7 +445,7 @@ export const waligora = cache(strona => {
     cz(cyl(0.07, 0.12, 1.0, 7), '#6b4527', 0.32, 0.95, 0.2, 0.6, 0, 0), cz(kula(0.05, 5), '#4a8f3a', 0.32, 1.35, 0.5)], 0, 0, 0, 1.3);
   return polacz(c);
 });
-// Lech: hełm z nosalem, czerwona tarcza z białym orłem, włócznia, czerwony płaszcz
+// Lech: stożkowy hełm, czerwona tarcza z białym orłem, włócznia, czerwony płaszcz
 export const lech = cache(strona => {
   const k = KOLORY_STRON[strona], d = CIEMNIEJ[strona], BIALY = '#f4f4f0';
   const c = [...czlowiek(k, d, 'helm', true, '#5b3a22', true), cz(box(0.4, 0.66, 0.035), CZERWIEN, 0, 0.5, -0.15, 0.1, 0, 0), cz(cyl(0.05, 0.05, 0.04, 8), ZLOTO, -0.15, 0.8, 0.08),
@@ -447,7 +453,7 @@ export const lech = cache(strona => {
     cz(box(0.06, 0.62, 0.46), CZERWIEN, -0.3, 0.62, 0.06),
     cz(kulaG(0.06, 6, 4), BIALY, -0.34, 0.72, 0.06), cz(box(0.02, 0.06, 0.3), BIALY, -0.34, 0.66, 0.06), cz(box(0.02, 0.16, 0.08), BIALY, -0.34, 0.55, 0.06),
     cz(box(0.02, 0.05, 0.05), ZLOTO, -0.34, 0.76, 0.06)];
-  return polacz(c);
+  return polacz(c, { wz: { [CZERWIEN]: 9 } });
 });
 // pociski stworów: ogień (Raróg, Żmij), woda (Rusałka), grad (Płanetnik)
 export const pociskStwora = cache(typ => {

@@ -7,6 +7,18 @@ Słowiańska gra strategiczna o erach i bogach. Gatunek i zasady działania jak 
 a treść pochodzi z dawnych wierzeń i podań z ziem polskich. Co czemu odpowiada: `MITOLOGIA.md`.
 Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age2/`); muzykę i dźwięki gra bierze stamtąd.
 
+## Wersja 36 (29.11.2026)
+
+**Dodane**
+- Malowane faktury zwierząt i stworów w stylu gry (Gemini, `faktury/`):
+  - sierść: konie (gniade, kare, Biały Koń Świętowita, koń przy wozie), wilkołak i kudłaty Bies;
+  - łuski Żmija (ciało, skrzydła i brzuch), pióra Raroga;
+  - Leszy z brył: kora na ciele i twarzy, mech i liście na barkach i gałęziach;
+  - płaszcze Strzygi, Płanetnika, Kraka i Lecha z sukna, suknia Rusałki z lnu.
+
+**Zmienione**
+- Hełmy jeźdźców i Lecha bez nosala (tak jak hełmy wojów w wersji 35).
+
 ## Wersja 35 (29.11.2026)
 
 **Dodane**
