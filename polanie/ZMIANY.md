@@ -17,6 +17,8 @@ Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age
     płatki śniegu przy Mrozie i lodowe kryształy na zamrożonych wrogach, płatki kwiatów przy Zgodzie, smugi wiatru przy Wichurze,
     trujące smugi mgły przy Czadach.
 
+Zapis w repozytorium: `ad9689f`
+
 ## Wersja 36 (29.11.2026)
 
 **Dodane**
