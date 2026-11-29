@@ -17,6 +17,8 @@ Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age
 **Do sprawdzenia**
 - Czy na iPhonie gra chodzi tak samo płynnie (faktury to 5 obrazków po 512 × 512).
 
+Zapis w repozytorium: `561d95f`
+
 ## Wersja 32 (24.11.2026)
 
 **Zmienione**
