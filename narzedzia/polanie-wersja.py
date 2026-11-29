@@ -57,6 +57,7 @@ def main():
         if p == 'gra.js':
             t = t.replace('src="ikony/', 'src="../../ikony/').replace('src=\\"ikony/', 'src=\\"../../ikony/').replace('src=\\"portrety/', 'src=\\"../../portrety/')  # malowane ikony (od wersji 26), portrety w kolejce (od 29)
             t = t.replace("im.src = 'faktury/' +", "im.src = '../../faktury/' +")  # malowane faktury budynków (od wersji 33)
+            t = t.replace("const FOLDER_EFEKTOW = 'efekty/'", "const FOLDER_EFEKTOW = '../../efekty/'")  # malowane efekty (od wersji 37)
             if "'../age2/muzyka/' +" in t:  # do wersji 22 muzyka z Age of Haskap, potem własna (polanie/muzyka/)
                 t = zamien(t, "'../age2/muzyka/' +", "'../../../age2/muzyka/' +", p)
             else:

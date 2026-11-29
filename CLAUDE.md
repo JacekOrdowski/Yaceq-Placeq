@@ -156,6 +156,8 @@ Gdy zmiany w grze są gotowe i zapisywane w repozytorium:
 - Malowane faktury budynków, drzew, ziemi i jednostek: `polanie/faktury/*.jpg` (512 × 512, bezszwowe, średnio szare), jedna tablica tekstur `FAKTURY` w `polanie/gra.js`;
   warstwa = wzór z `WZORY` w `modele.js` minus 1 (drewno, strzecha, gont, cegła, kamień; w drzewach `opcje.drzewo`: 7 kora, 8 liście; 9 sukno w kolorze strony, 10 żelazo; zwierzęta i stwory `opcje.wz = { kolor: wzór }`: 11 sierść, 12 łuski, 13 pióra, 14 len),
   kolor zostaje z modelu. Trawa i ziemia (warstwy 7 i 8) idą na ziemię (`zbudujZiemie`) i klepiska (`MAT_KLEP`).
+  Efekty: cząstki mają malowany kształt z arkusza `polanie/efekty/czastki.png` (`KSZ`, ostatni argument `czastka`),
+  błyskawica i kula ognia to obrazki (`THREE.Sprite`), lód na zamrożonych ma fakturę `efekty/lod.jpg`.
   Stroje postaci: len, sukno i skóra wkładane w fakturę stroju razem z kolorem strony (`farbuj` w `postacie.js`), broń i hełmy: `mat(kolor, rodzaj)`.
 - Realistyczne postacie (Quaternius, CC0): `polanie/postacie.js` (wygląd jednostek `WYGLAD`, przedmioty w rękach, stroje przefarbowane na kolor strony: `farbuj`)
   i pliki w `polanie/postacie/` (robi je `python narzedzia/polanie-postacie.py FOLDER_Z_PACZKAMI` z darmowych paczek itch.io).

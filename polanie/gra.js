@@ -9,10 +9,11 @@ import { portret } from './portrety.js';
 import { SUROWCE, EMOJI_SUR, NAZWY_SUR, ERY, EMOJI_ERY, START, MAKS_LUDNOSC, JEDNOSTKI, BUDYNKI, KOLEJNOSC_BUDYNKOW, NOWA_ERA, LICZA_DO_ERY,
   ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA } from './dane.js';
 
-const WERSJA = 36;
+const WERSJA = 37;
 // wersje do wyboru przy uruchamianiu (najnowsza = ta gra, starsze = kopie w folderze wersje/)
 const WERSJE = [
-  { nr: 36, opis: 'Malowane faktury zwierząt i stworów: sierść koni, wilkołaka i Biesa, łuski Żmija, pióra Raroga, kora Leszego. Do tego wszystko z wersji 35.' },
+  { nr: 37, opis: 'Malowane efekty i moce bogów: dym, płomienie, iskry, liście, śnieżynki, płatki, błyskawica Peruna, kula ognia, lód. Do tego wszystko z wersji 36.' },
+  { nr: 36, opis: 'Malowane faktury zwierząt i stworów: sierść koni, wilkołaka i Biesa, łuski Żmija, pióra Raroga, kora Leszego. Do tego wszystko z wersji 35.', adres: 'wersje/36/' },
   { nr: 35, opis: 'Malowane faktury jednostek: len, sukno, skóra, kute żelazo, tarcze z desek; hełmy bez nosala. Do tego wszystko z wersji 34.', adres: 'wersje/35/' },
   { nr: 34, opis: 'Malowana trawa, ubita ziemia na ścieżkach i pod budynkami, kora i liście drzew. Do tego wszystko z wersji 33.', adres: 'wersje/34/' },
   { nr: 33, opis: 'Malowane faktury budynków: ściany z bali, strzecha, gont, cegła i polne kamienie. Do tego wszystko z wersji 32.', adres: 'wersje/33/' },
@@ -1958,12 +1959,14 @@ function cenyWracaja(dt) { for (let s = 0; s < ileStron(); s++) { const c = ceny
 // każda moc działa raz w grze; moce z celem trzeba wskazać na mapie (gracz: dotknięciem, komputer: sam wybiera)
 let pokazMoce = false, trybMocy = null;
 const WIDOK_CZAROW = []; // błyskawice, ogniste kule, aury (tylko wygląd, nie trafia do zapisu)
-const GEO_PIORUN = new THREE.CylinderGeometry(0.09, 0.16, 26, 6).translate(0, 13, 0);
-const MAT_PIORUN = new THREE.MeshBasicMaterial({ color: '#e8f4ff', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
-const GEO_KULA_OGNIA = new THREE.SphereGeometry(1.1, 14, 10);
-const MAT_KULA_OGNIA = new THREE.MeshBasicMaterial({ color: '#ff7a1a', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+// malowane efekty mocy (Gemini, styl z STYL.md): błyskawica i kula ognia to obrazki zwrócone zawsze do kamery, lód ma malowane kryształy
+const FOLDER_EFEKTOW = 'efekty/', TL_EF = new THREE.TextureLoader();
+const texEfektu = (n, kolorowa = true) => { const t = TL_EF.load(FOLDER_EFEKTOW + n); if (kolorowa) t.colorSpace = THREE.SRGBColorSpace; return t; };
+const MAT_PIORUN = new THREE.SpriteMaterial({ map: texEfektu('piorun.jpg'), color: '#ffffff', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+const MAT_KULA_OGNIA = new THREE.SpriteMaterial({ map: texEfektu('kula_ognia.jpg'), color: '#ffffff', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
 const GEO_AURA = new THREE.SphereGeometry(0.62, 12, 8).translate(0, 0.55, 0);
-const MAT_LOD = new THREE.MeshBasicMaterial({ color: '#bfe6ff', transparent: true, opacity: 0.55, depthWrite: false });
+const TEX_LOD = texEfektu('lod.jpg'); TEX_LOD.wrapS = TEX_LOD.wrapT = THREE.RepeatWrapping; TEX_LOD.repeat.set(2, 1);
+const MAT_LOD = new THREE.MeshBasicMaterial({ map: TEX_LOD, color: '#d8f0ff', transparent: true, opacity: 0.7, depthWrite: false });
 const MAT_ZGODA = new THREE.MeshBasicMaterial({ color: '#ffb3d9', transparent: true, opacity: 0.35, depthWrite: false });
 const wrogiewOkolicy = (strona, x, z, r) => JED.filter(u => wrogowie(strona, u.strona) && Math.hypot(u.x - x, u.z - z) < r);
 const wrogieBudynki = (strona, x, z, r) => BUD.filter(b => wrogowie(strona, b.strona) && dystDoProst(x, z, b) < r);
@@ -1972,7 +1975,7 @@ function piorun(strona, x, z) {
   for (const u of wrogiewOkolicy(strona, x, z, 1.4)) zadaj(u, m.rana, null);
   for (const b of wrogieBudynki(strona, x, z, 1.2)) zadaj(b, m.ranaBud, null);
   if (!symulacja) {
-    const mesh = new THREE.Mesh(GEO_PIORUN, MAT_PIORUN); mesh.position.set(x, 0, z); mesh.rotation.z = lo(-0.08, 0.08); scena.add(mesh);
+    const mesh = new THREE.Sprite(MAT_PIORUN); mesh.center.set(0.5, 0.02); mesh.scale.set(lo(5, 7) * (Math.random() < 0.5 ? -1 : 1), 26, 1); mesh.position.set(x, 0, z); scena.add(mesh);
     WIDOK_CZAROW.push({ mesh, t: 0, T: 0.22 });
     EF.iskry(x, 0.3, z, 14, '#dff2ff'); EF.kurz(x, z, 6, 1.6);
     if (!odglos('walenie', x, z, 0.8, 0)) dzwiek('zniszcz');
@@ -2008,10 +2011,10 @@ function uzyjMocy(strona, id, x, z) {
   }
   if (!symulacja && graczWidzi) {
     // wygląd mocy
-    if (id === 'wichura') for (let i = 0; i < 60; i++) { const a = lo(0, 6.283), r = lo(0.5, d.r); czastka(CZ_NORM, x + Math.cos(a) * r, lo(0.2, 2), z + Math.sin(a) * r, -Math.sin(a) * 4, lo(0.5, 2), Math.cos(a) * 4, lo(0.8, 1.6), 0.3, 1.2, 0.5, '#d8d2c4'); }
-    if (id === 'mroz') for (let i = 0; i < 80; i++) czastka(CZ_SWIAT, x + lo(-d.r, d.r), lo(1, 6), z + lo(-d.r, d.r), lo(-0.3, 0.3), lo(-1.5, -0.6), lo(-0.3, 0.3), lo(1.5, 3), 0.18, 0.08, 1, '#e8f6ff');
-    if (id === 'zgoda') for (let i = 0; i < 50; i++) czastka(CZ_SWIAT, x + lo(-d.r, d.r), lo(0.2, 1.5), z + lo(-d.r, d.r), 0, lo(0.4, 1.2), 0, lo(1.5, 3), 0.25, 0.1, 1, Math.random() < 0.5 ? '#ff9ccc' : '#fff0a8');
-    if (id === 'drzenie') { for (let i = 0; i < 90; i++) czastka(CZ_NORM, x + lo(-d.r, d.r), 0.1, z + lo(-d.r, d.r), lo(-0.6, 0.6), lo(0.2, 1.2), lo(-0.6, 0.6), lo(1, 2.2), 0.4, 1.6, 0.5, '#9a8a70'); odglos('walenie', x, z, 1.4, 0); }
+    if (id === 'wichura') for (let i = 0; i < 60; i++) { const a = lo(0, 6.283), r = lo(0.5, d.r); czastka(CZ_NORM, x + Math.cos(a) * r, lo(0.2, 2), z + Math.sin(a) * r, -Math.sin(a) * 4, lo(0.5, 2), Math.cos(a) * 4, lo(0.8, 1.6), 0.4, 1.4, 0.5, '#d8d2c4', 0, KSZ.mgla); }
+    if (id === 'mroz') for (let i = 0; i < 80; i++) czastka(CZ_SWIAT, x + lo(-d.r, d.r), lo(1, 6), z + lo(-d.r, d.r), lo(-0.3, 0.3), lo(-1.5, -0.6), lo(-0.3, 0.3), lo(1.5, 3), 0.26, 0.12, 1, '#e8f6ff', 0, KSZ.sniezynka);
+    if (id === 'zgoda') for (let i = 0; i < 50; i++) czastka(CZ_SWIAT, x + lo(-d.r, d.r), lo(0.2, 1.5), z + lo(-d.r, d.r), 0, lo(0.4, 1.2), 0, lo(1.5, 3), 0.3, 0.14, 1, Math.random() < 0.5 ? '#ff9ccc' : '#fff0a8', 0, KSZ.platek);
+    if (id === 'drzenie') { for (let i = 0; i < 90; i++) czastka(CZ_NORM, x + lo(-d.r, d.r), 0.1, z + lo(-d.r, d.r), lo(-0.6, 0.6), lo(0.2, 1.2), lo(-0.6, 0.6), lo(1, 2.2), 0.4, 1.6, 0.5, '#9a8a70', 0, KSZ.kurz); odglos('walenie', x, z, 1.4, 0); }
     if (id === 'wiosna' || id === 'urodzaj' || id === 'slonce' || id === 'swietyOgien') { EF.zloto(x, 2, z); EF.fajerwerki(x, z); }
     if (id === 'rog') EF.zloto(x, 1, z);
     if (strona === STRONA_GRACZA) { baner(`${d.emoji} ${d.nazwa}`, d.opis); dzwiek('era'); }
@@ -2030,10 +2033,10 @@ function krokCzarow(dt) {
       if (c.ile <= 0) S.czary.splice(i, 1);
     } else if (c.typ === 'czady') {
       for (const u of wrogiewOkolicy(c.strona, c.x, c.z, d.r)) zadaj(u, d.naSek * dt, null);
-      if (!symulacja && Math.random() < 0.6) for (let k = 0; k < 3; k++) czastka(CZ_NORM, c.x + lo(-d.r, d.r) * 0.8, lo(0.1, 0.6), c.z + lo(-d.r, d.r) * 0.8, lo(-0.2, 0.2), lo(0.1, 0.4), lo(-0.2, 0.2), lo(2, 3.5), 0.8, 2.4, 0.45, Math.random() < 0.5 ? '#6f7a5a' : '#4f5640');
+      if (!symulacja && Math.random() < 0.6) for (let k = 0; k < 3; k++) czastka(CZ_NORM, c.x + lo(-d.r, d.r) * 0.8, lo(0.1, 0.6), c.z + lo(-d.r, d.r) * 0.8, lo(-0.2, 0.2), lo(0.1, 0.4), lo(-0.2, 0.2), lo(2, 3.5), 0.8, 2.4, 0.45, Math.random() < 0.5 ? '#6f7a5a' : '#4f5640', 0, KSZ.mgla);
       if (S.czas > c.koniec) S.czary.splice(i, 1);
     } else if (c.typ === 'ogien') {
-      if (!c.t && !symulacja) { const mesh = new THREE.Mesh(GEO_KULA_OGNIA, MAT_KULA_OGNIA); scena.add(mesh); WIDOK_CZAROW.push({ mesh, t: 0, T: 1.4, spada: [c.x, c.z] }); }
+      if (!c.t && !symulacja) { const mesh = new THREE.Sprite(MAT_KULA_OGNIA); mesh.scale.set(3.4, 3.4, 1); scena.add(mesh); WIDOK_CZAROW.push({ mesh, t: 0, T: 1.4, spada: [c.x, c.z] }); }
       c.t += dt;
       if (!symulacja && Math.random() < 0.8) EF.ogien(c.x + (1.4 - c.t) * 6, (1.4 - c.t) * 18, c.z);
       if (c.t >= 1.4) {
@@ -2311,6 +2314,9 @@ function aiMoce(strona, A, groz, wojsko, osadnicy) {
 }
 
 // ================= efekty: dym, ogień, kurz, iskry, wióry =================
+// każda cząstka ma malowany kształt z arkusza 3 × 3 (Gemini, białe na przezroczystym, kolor daje cząstka):
+const KSZ = { dym: 0, plomien: 1, iskra: 2, kurz: 3, lisc: 4, sniezynka: 5, platek: 6, mgla: 7, blask: 8 };
+const TEX_CZASTEK = texEfektu('czastki.png', false);
 const MAKS_CZ = 2400;
 function systemCzastek(addytywny) {
   const g = new THREE.BufferGeometry();
@@ -2318,31 +2324,37 @@ function systemCzastek(addytywny) {
   g.setAttribute('aKolor', new THREE.Float32BufferAttribute(new Float32Array(MAKS_CZ * 3), 3));
   g.setAttribute('aRozm', new THREE.Float32BufferAttribute(new Float32Array(MAKS_CZ), 1));
   g.setAttribute('aAlfa', new THREE.Float32BufferAttribute(new Float32Array(MAKS_CZ), 1));
+  g.setAttribute('aKsz', new THREE.Float32BufferAttribute(new Float32Array(MAKS_CZ), 1));
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uSkala: { value: 600 } }, transparent: true, depthWrite: false, blending: addytywny ? THREE.AdditiveBlending : THREE.NormalBlending,
-    vertexShader: `attribute vec3 aKolor; attribute float aRozm; attribute float aAlfa; uniform float uSkala; varying vec3 vK; varying float vA;
-      void main() { vK = aKolor; vA = aAlfa; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aRozm * uSkala / max(0.1, -mv.z); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying vec3 vK; varying float vA; void main() { vec2 c = gl_PointCoord - 0.5; float d = length(c); if (d > 0.5) discard; gl_FragColor = vec4(vK, vA * smoothstep(0.5, 0.12, d)); }`,
+    uniforms: { uSkala: { value: 600 }, uArkusz: { value: TEX_CZASTEK } }, transparent: true, depthWrite: false, blending: addytywny ? THREE.AdditiveBlending : THREE.NormalBlending,
+    vertexShader: `attribute vec3 aKolor; attribute float aRozm; attribute float aAlfa; attribute float aKsz; uniform float uSkala; varying vec3 vK; varying float vA; varying float vS;
+      void main() { vK = aKolor; vA = aAlfa; vS = aKsz; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aRozm * uSkala / max(0.1, -mv.z); gl_Position = projectionMatrix * mv; }`,
+    // pole arkusza: kolumna = kształt % 3, wiersz od góry = kształt / 3; jasność obrazka cieniuje kolor cząstki
+    fragmentShader: `uniform sampler2D uArkusz; varying vec3 vK; varying float vA; varying float vS;
+      void main() { float s = floor(vS + 0.5); vec2 pc = clamp(gl_PointCoord, 0.02, 0.98);
+        vec2 uv = vec2((mod(s, 3.0) + pc.x) / 3.0, (2.0 - floor(s / 3.0) + 1.0 - pc.y) / 3.0);
+        vec4 t = texture2D(uArkusz, uv); if (t.a < 0.01) discard;
+        gl_FragColor = vec4(vK * (0.55 + 0.6 * t.r), vA * t.a); }`,
   });
   const pts = new THREE.Points(g, mat); pts.frustumCulled = false; pts.renderOrder = 5;
   return { pts, g, n: 0, x: new Float32Array(MAKS_CZ * 3), v: new Float32Array(MAKS_CZ * 3), t: new Float32Array(MAKS_CZ), T: new Float32Array(MAKS_CZ),
-    r0: new Float32Array(MAKS_CZ), r1: new Float32Array(MAKS_CZ), a0: new Float32Array(MAKS_CZ), k: new Float32Array(MAKS_CZ * 3), gr: new Float32Array(MAKS_CZ) };
+    r0: new Float32Array(MAKS_CZ), r1: new Float32Array(MAKS_CZ), a0: new Float32Array(MAKS_CZ), k: new Float32Array(MAKS_CZ * 3), gr: new Float32Array(MAKS_CZ), ks: new Float32Array(MAKS_CZ), domKsz: addytywny ? KSZ.blask : KSZ.dym };
 }
 const CZ_NORM = systemCzastek(false), CZ_SWIAT = systemCzastek(true);
 const KOL = new THREE.Color();
-// jedna cząstka: miejsce, prędkość, czas życia, rozmiar od-do, przezroczystość, kolor, grawitacja
-function czastka(sys, x, y, z, vx, vy, vz, T, r0, r1, a0, kolor, gr = 0) {
+// jedna cząstka: miejsce, prędkość, czas życia, rozmiar od-do, przezroczystość, kolor, grawitacja, kształt (KSZ)
+function czastka(sys, x, y, z, vx, vy, vz, T, r0, r1, a0, kolor, gr = 0, ksz = sys.domKsz) {
   if (symulacja || sys.n >= MAKS_CZ) return;
   const i = sys.n++; KOL.set(kolor);
   sys.x[i * 3] = x; sys.x[i * 3 + 1] = y; sys.x[i * 3 + 2] = z; sys.v[i * 3] = vx; sys.v[i * 3 + 1] = vy; sys.v[i * 3 + 2] = vz;
-  sys.t[i] = 0; sys.T[i] = T; sys.r0[i] = r0; sys.r1[i] = r1; sys.a0[i] = a0; sys.k[i * 3] = KOL.r; sys.k[i * 3 + 1] = KOL.g; sys.k[i * 3 + 2] = KOL.b; sys.gr[i] = gr;
+  sys.t[i] = 0; sys.T[i] = T; sys.r0[i] = r0; sys.r1[i] = r1; sys.a0[i] = a0; sys.k[i * 3] = KOL.r; sys.k[i * 3 + 1] = KOL.g; sys.k[i * 3 + 2] = KOL.b; sys.gr[i] = gr; sys.ks[i] = ksz;
 }
 function aktualizujCzastki(sys, dt) {
-  const P = sys.g.attributes.position.array, K = sys.g.attributes.aKolor.array, R = sys.g.attributes.aRozm.array, A = sys.g.attributes.aAlfa.array;
+  const P = sys.g.attributes.position.array, K = sys.g.attributes.aKolor.array, R = sys.g.attributes.aRozm.array, A = sys.g.attributes.aAlfa.array, KS = sys.g.attributes.aKsz.array;
   for (let i = 0; i < sys.n; i++) {
     sys.t[i] += dt;
     if (sys.t[i] >= sys.T[i]) { // zamiana z ostatnią
-      const j = --sys.n; if (i !== j) { for (const tab of [sys.x, sys.v, sys.k]) for (let q = 0; q < 3; q++) tab[i * 3 + q] = tab[j * 3 + q]; for (const tab of [sys.t, sys.T, sys.r0, sys.r1, sys.a0, sys.gr]) tab[i] = tab[j]; }
+      const j = --sys.n; if (i !== j) { for (const tab of [sys.x, sys.v, sys.k]) for (let q = 0; q < 3; q++) tab[i * 3 + q] = tab[j * 3 + q]; for (const tab of [sys.t, sys.T, sys.r0, sys.r1, sys.a0, sys.gr, sys.ks]) tab[i] = tab[j]; }
       i--; continue;
     }
     sys.v[i * 3 + 1] -= sys.gr[i] * dt;
@@ -2353,26 +2365,26 @@ function aktualizujCzastki(sys, dt) {
     const f = sys.t[i] / sys.T[i];
     P[i * 3] = sys.x[i * 3]; P[i * 3 + 1] = sys.x[i * 3 + 1]; P[i * 3 + 2] = sys.x[i * 3 + 2];
     K[i * 3] = sys.k[i * 3]; K[i * 3 + 1] = sys.k[i * 3 + 1]; K[i * 3 + 2] = sys.k[i * 3 + 2];
-    R[i] = sys.r0[i] + (sys.r1[i] - sys.r0[i]) * f; A[i] = sys.a0[i] * Math.min(1, f * 6) * (1 - f);
+    R[i] = sys.r0[i] + (sys.r1[i] - sys.r0[i]) * f; A[i] = sys.a0[i] * Math.min(1, f * 6) * (1 - f); KS[i] = sys.ks[i];
   }
   sys.g.setDrawRange(0, sys.n);
-  for (const n of ['position', 'aKolor', 'aRozm', 'aAlfa']) sys.g.attributes[n].needsUpdate = true;
+  for (const n of ['position', 'aKolor', 'aRozm', 'aAlfa', 'aKsz']) sys.g.attributes[n].needsUpdate = true;
 }
 const lo = (a, b) => a + Math.random() * (b - a);
 const EF = {
-  dym(x, y, z, ciemny = false, s = 1) { czastka(CZ_NORM, x + lo(-0.1, 0.1), y, z + lo(-0.1, 0.1), lo(-0.15, 0.15) + 0.25, lo(0.5, 0.9), lo(-0.15, 0.15), lo(2.5, 4), 0.35 * s, 1.6 * s, ciemny ? 0.55 : 0.35, ciemny ? '#3d3a38' : '#d8d8d8'); },
-  ogien(x, y, z) { for (let i = 0; i < 2; i++) czastka(CZ_SWIAT, x + lo(-0.25, 0.25), y, z + lo(-0.25, 0.25), lo(-0.1, 0.1), lo(0.9, 1.7), lo(-0.1, 0.1), lo(0.3, 0.6), 0.32, 0.06, 0.95, ['#ff6a10', '#ff9a2a', '#ffd04a'][Math.floor(Math.random() * 3)]); },
-  iskry(x, y, z, n = 6, kol = '#ffd84a') { for (let i = 0; i < n; i++) czastka(CZ_SWIAT, x, y, z, lo(-1.6, 1.6), lo(0.8, 2.4), lo(-1.6, 1.6), lo(0.25, 0.5), 0.14, 0.05, 1, kol, 6); },
-  kurz(x, z, n = 2, s = 1) { for (let i = 0; i < n; i++) czastka(CZ_NORM, x + lo(-0.15, 0.15), 0.08, z + lo(-0.15, 0.15), lo(-0.3, 0.3), lo(0.1, 0.35), lo(-0.3, 0.3), lo(0.5, 0.9), 0.2 * s, 0.55 * s, 0.35, '#b39a74'); },
-  wiory(x, y, z, kol, n = 4) { for (let i = 0; i < n; i++) czastka(CZ_NORM, x, y, z, lo(-1.2, 1.2), lo(1, 2.2), lo(-1.2, 1.2), lo(0.5, 0.8), 0.12, 0.08, 1, kol, 7); },
+  dym(x, y, z, ciemny = false, s = 1) { czastka(CZ_NORM, x + lo(-0.1, 0.1), y, z + lo(-0.1, 0.1), lo(-0.15, 0.15) + 0.25, lo(0.5, 0.9), lo(-0.15, 0.15), lo(2.5, 4), 0.35 * s, 1.6 * s, ciemny ? 0.65 : 0.45, ciemny ? '#3d3a38' : '#d8d8d8'); },
+  ogien(x, y, z) { for (let i = 0; i < 2; i++) czastka(CZ_SWIAT, x + lo(-0.25, 0.25), y, z + lo(-0.25, 0.25), lo(-0.1, 0.1), lo(0.9, 1.7), lo(-0.1, 0.1), lo(0.3, 0.6), 0.4, 0.08, 0.95, ['#ff6a10', '#ff9a2a', '#ffd04a'][Math.floor(Math.random() * 3)], 0, KSZ.plomien); },
+  iskry(x, y, z, n = 6, kol = '#ffd84a') { for (let i = 0; i < n; i++) czastka(CZ_SWIAT, x, y, z, lo(-1.6, 1.6), lo(0.8, 2.4), lo(-1.6, 1.6), lo(0.25, 0.5), 0.18, 0.06, 1, kol, 6, KSZ.iskra); },
+  kurz(x, z, n = 2, s = 1) { for (let i = 0; i < n; i++) czastka(CZ_NORM, x + lo(-0.15, 0.15), 0.08, z + lo(-0.15, 0.15), lo(-0.3, 0.3), lo(0.1, 0.35), lo(-0.3, 0.3), lo(0.5, 0.9), 0.2 * s, 0.55 * s, 0.35, '#b39a74', 0, KSZ.kurz); },
+  wiory(x, y, z, kol, n = 4) { for (let i = 0; i < n; i++) czastka(CZ_NORM, x, y, z, lo(-1.2, 1.2), lo(1, 2.2), lo(-1.2, 1.2), lo(0.5, 0.8), 0.12, 0.08, 1, kol, 7, KSZ.blask); },
   zawalenie(b) {
     const w = b.w;
     for (let i = 0; i < 26 + w * 10; i++) czastka(CZ_NORM, b.x + lo(-w / 2, w / 2), lo(0.1, 1.2), b.z + lo(-w / 2, w / 2), lo(-1, 1), lo(0.3, 1.4), lo(-1, 1), lo(1.4, 2.6), 0.6, 2.2, 0.55, Math.random() < 0.5 ? '#8f7f6a' : '#6b6259');
-    for (let i = 0; i < 10 + w * 4; i++) czastka(CZ_NORM, b.x + lo(-w / 2, w / 2), lo(0.4, 1.4), b.z + lo(-w / 2, w / 2), lo(-2.5, 2.5), lo(1.5, 4), lo(-2.5, 2.5), lo(0.9, 1.4), 0.2, 0.18, 1, Math.random() < 0.5 ? '#5a3518' : '#7d838c', 9);
+    for (let i = 0; i < 10 + w * 4; i++) czastka(CZ_NORM, b.x + lo(-w / 2, w / 2), lo(0.4, 1.4), b.z + lo(-w / 2, w / 2), lo(-2.5, 2.5), lo(1.5, 4), lo(-2.5, 2.5), lo(0.9, 1.4), 0.2, 0.18, 1, Math.random() < 0.5 ? '#5a3518' : '#7d838c', 9, KSZ.blask);
   },
-  zloto(x, y, z) { for (let i = 0; i < 14; i++) czastka(CZ_SWIAT, x + lo(-0.6, 0.6), y + lo(0, 0.6), z + lo(-0.6, 0.6), lo(-0.4, 0.4), lo(0.6, 1.6), lo(-0.4, 0.4), lo(0.7, 1.2), 0.22, 0.05, 1, Math.random() < 0.5 ? '#ffd84a' : '#fff3a8'); },
-  fajerwerki(x, z) { for (let k = 0; k < 4; k++) { const y = lo(5, 8), cx = x + lo(-2, 2), czz = z + lo(-2, 2), kol = ['#ff5a4a', '#ffd84a', '#7fb2ff', '#7dff9a'][k]; for (let i = 0; i < 28; i++) { const a = lo(0, 6.283), b = lo(-1, 1), v = lo(2.5, 3.5); czastka(CZ_SWIAT, cx, y, czz, Math.cos(a) * Math.sqrt(1 - b * b) * v, b * v, Math.sin(a) * Math.sqrt(1 - b * b) * v, lo(0.9, 1.4), 0.25, 0.05, 1, kol, 2.5); } } },
-  liscie(x, z) { for (let i = 0; i < 14; i++) czastka(CZ_NORM, x + lo(-0.8, 0.8), lo(0.8, 2), z + lo(-0.8, 0.8), lo(-0.8, 0.8), lo(0.2, 0.8), lo(-0.8, 0.8), lo(1.2, 2), 0.14, 0.1, 1, Math.random() < 0.5 ? '#4a8f3a' : '#7fae4c', 1.5); EF.kurz(x, z, 6, 2); },
+  zloto(x, y, z) { for (let i = 0; i < 14; i++) czastka(CZ_SWIAT, x + lo(-0.6, 0.6), y + lo(0, 0.6), z + lo(-0.6, 0.6), lo(-0.4, 0.4), lo(0.6, 1.6), lo(-0.4, 0.4), lo(0.7, 1.2), 0.3, 0.06, 1, Math.random() < 0.5 ? '#ffd84a' : '#fff3a8', 0, KSZ.iskra); },
+  fajerwerki(x, z) { for (let k = 0; k < 4; k++) { const y = lo(5, 8), cx = x + lo(-2, 2), czz = z + lo(-2, 2), kol = ['#ff5a4a', '#ffd84a', '#7fb2ff', '#7dff9a'][k]; for (let i = 0; i < 28; i++) { const a = lo(0, 6.283), b = lo(-1, 1), v = lo(2.5, 3.5); czastka(CZ_SWIAT, cx, y, czz, Math.cos(a) * Math.sqrt(1 - b * b) * v, b * v, Math.sin(a) * Math.sqrt(1 - b * b) * v, lo(0.9, 1.4), 0.3, 0.06, 1, kol, 2.5, KSZ.iskra); } } },
+  liscie(x, z) { for (let i = 0; i < 14; i++) czastka(CZ_NORM, x + lo(-0.8, 0.8), lo(0.8, 2), z + lo(-0.8, 0.8), lo(-0.8, 0.8), lo(0.2, 0.8), lo(-0.8, 0.8), lo(1.2, 2), 0.2, 0.15, 1, Math.random() < 0.5 ? '#4a8f3a' : '#7fae4c', 1.5, KSZ.lisc); EF.kurz(x, z, 6, 2); },
 };
 // skąd leci dym z komina (budynki gracza i komputera są obrócone o pół obrotu)
 const KOMINY = { dom: [[-0.43, 1.92, -0.34]], kuznia: [[0.83, 2.42, -1.05]], ratusz: [] };

@@ -35,3 +35,8 @@ Jeden arkusz 3 × 3 z Gemini (`ui_zburz`, `ui_dalej`, `ui_zapisz`, `ui_wczytaj`,
 
 `../faktury/` (drewno, strzecha, gont, cegla, kamien; od wersji 34 także kora, liscie, trawa, ziemia; od 35 len, welna, skora, metal; od 36 futro, luski, piora): po jednym obrazku z Gemini („bezszwowa tekstura, ręcznie malowana”),
 zszyte bez szwów, zmniejszone do 512 × 512 i wyrównane do szarości (kolor daje model budynku).
+
+## Efekty (od wersji 37)
+
+`../efekty/`: `czastki.png` (arkusz 3 × 3 z Gemini: dym, płomień, iskra, kurz, liść, śnieżynka, płatek, mgła, blask; białe na czarnym,
+wycięte, wyśrodkowane, przezroczystość z jasności), `piorun.jpg` (błyskawica), `kula_ognia.jpg` (ognista kula), `lod.jpg` (lód, bezszwowy).

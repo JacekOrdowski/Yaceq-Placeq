@@ -7,6 +7,16 @@ Słowiańska gra strategiczna o erach i bogach. Gatunek i zasady działania jak 
 a treść pochodzi z dawnych wierzeń i podań z ziem polskich. Co czemu odpowiada: `MITOLOGIA.md`.
 Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age2/`); muzykę i dźwięki gra bierze stamtąd.
 
+## Wersja 37 (29.11.2026)
+
+**Dodane**
+- Malowane efekty w stylu gry (Gemini, folder `efekty/`):
+  - zamiast okrągłych kropek: kłęby dymu z kominów i płonących budynków, języki płomieni, iskry jak gwiazdki (kuźnia,
+    uderzenia, złoto i fajerwerki mocy), obłoczki kurzu spod nóg i kopyt, dębowe liście przy ścinaniu drzew;
+  - moce bogów: malowana biało-błękitna błyskawica Peruna z odgałęzieniami (Grom), ognista kula Swaroga z warkoczem płomieni,
+    płatki śniegu przy Mrozie i lodowe kryształy na zamrożonych wrogach, płatki kwiatów przy Zgodzie, smugi wiatru przy Wichurze,
+    trujące smugi mgły przy Czadach.
+
 ## Wersja 36 (29.11.2026)
 
 **Dodane**
