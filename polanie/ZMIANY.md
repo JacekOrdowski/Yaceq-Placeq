@@ -22,6 +22,8 @@ Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age
 **Do sprawdzenia**
 - Czy na iPhonie gra nadal chodzi płynnie (faktur jest teraz 13, stroje każdej strony są malowane przy starcie).
 
+Zapis w repozytorium: `2ad6e4e`
+
 ## Wersja 34 (29.11.2026)
 
 **Dodane**
