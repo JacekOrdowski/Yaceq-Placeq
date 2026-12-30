@@ -23,7 +23,7 @@ Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age
 **Do sprawdzenia**
 - Czy na iPhonie gra w nocy i w deszczu chodzi płynnie (gdyby nie: przełącznik „Noc i pogoda”).
 
-Zapis w repozytorium: `SKROT38`
+Zapis w repozytorium: `1912c97`
 
 ## Wersja 37 (29.11.2026)
 
