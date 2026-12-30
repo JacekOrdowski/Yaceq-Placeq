@@ -168,6 +168,8 @@ Gdy zmiany w grze są gotowe i zapisywane w repozytorium:
   szybkość gry `zapis.tempo`.
 - Budowle (od wersji 43): Gród ma 4 wyglądy (`grod3D` w `modele.js`), chaty 3 (`dom`, `dom2`, `dom3`), wybiera je `modelBud` według ery strony;
   chaty stoją pod różnym kątem, więc miejsca na budynku (dym, światła) licz przez `naBud`. Wały, bramy i wieże są z bali, ziemi i kamienia (bez cegły).
+- Podania, czyli misje (od wersji 44): `MISJE` w `dane.js` (cele, start gracza, `wrog` = start komputera, `noc`, `bezWroga`), w `gra.js` `S.misja`, `stanCelu`,
+  `sprawdzMisje`, `ludzieMisji`; gwiazdki w `zapis.misje`. Po zmianie misji sprawdź, że gracz, który nic nie robi, przegrywa, a komputer grający za gracza wygrywa.
 - Cud (od wersji 40): budynek `cud` (Świątynia w Arkonie), odliczanie w `S.cuda`, `krokCudow`, `odswiezCud`; kiedy buduje go komputer: `CUD` w `dane.js`.
 - Pory dnia i pogoda (sam wygląd i dźwięk): `polanie/pogoda.js` (doba `DOBA`, szanse na pogodę `SZANSE`, kolory światła), w `gra.js` `rysujPore`;
   światła nocy: `SWIATLA`, `SWIATLO_OGNIA`, `POCHODNIE`; wzór 15 w `modele.js` świeci w nocy. Podgląd: `__polan.wygladPory(noc, zorza, 'deszcz')`.

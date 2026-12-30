@@ -8,12 +8,13 @@ import * as LUDZ from './postacie.js';
 import * as POG from './pogoda.js';
 import { portret } from './portrety.js';
 import { SUROWCE, EMOJI_SUR, NAZWY_SUR, ERY, EMOJI_ERY, START, MAKS_LUDNOSC, JEDNOSTKI, BUDYNKI, KOLEJNOSC_BUDYNKOW, NOWA_ERA, LICZA_DO_ERY,
-  ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA, SKARBY, STRAZNICY, CUD } from './dane.js';
+  ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA, SKARBY, STRAZNICY, CUD, MISJE } from './dane.js';
 
-const WERSJA = 43;
+const WERSJA = 44;
 // wersje do wyboru przy uruchamianiu (najnowsza = ta gra, starsze = kopie w folderze wersje/)
 const WERSJE = [
-  { nr: 43, opis: 'Gród i chaty zmieniają się z każdą erą, słowiańskie wały, bramy i wieże zamiast cegły, nowa dymarka z piecami. Do tego wszystko z wersji 42.' },
+  { nr: 44, opis: 'Podania: sześć misji z polskich legend (Lech, Popiel, Smok Wawelski, Kwiat paproci, Waligóra, Arkona) z gwiazdkami. Do tego wszystko z wersji 43.' },
+  { nr: 43, opis: 'Gród i chaty zmieniają się z każdą erą, słowiańskie wały, bramy i wieże zamiast cegły, nowa dymarka z piecami. Do tego wszystko z wersji 42.', adres: 'wersje/43/' },
   { nr: 42, opis: 'Bohaterowie, jeźdźcy i stwory jako prawdziwe ruszające się postacie, nowe konie, taran i skrzydła Raroga i Żmija. Do tego wszystko z wersji 41.', adres: 'wersje/42/' },
   { nr: 41, opis: 'Dużo płynniej (gra rysuje tylko to, co widać), drużyny I–III, marsz z walką, szyk, szybkość gry i przytrzymywanie przycisków. Do tego wszystko z wersji 40.', adres: 'wersje/41/' },
   { nr: 40, opis: 'Cud: zbuduj Świątynię Świętowita w Arkonie i obroń ją przez 8 minut, a wygrasz; srebro nie znika już po wczytaniu gry. Do tego wszystko z wersji 39.', adres: 'wersje/40/' },
@@ -2649,7 +2650,7 @@ function swiatlaNocy() {
 const DZIEN = { noc: 0, zorza: 0 }, POGODNIE = { rodzaj: null, sila: 0 };
 let POGODA = POGODNIE, blysk = 0, blyskT = 6;
 function rysujPore(dt) {
-  const wl = zapis.pory !== false, p = wl ? (wymusPore || POG.pora(S.czas)) : DZIEN; POGODA = wl ? (wymusPogode || POG.pogoda(S.czas, S.seed, motyw())) : POGODNIE;
+  const wl = zapis.pory !== false, mn = misjaGry(), p = wymusPore || (mn && mn.noc ? { noc: 0.92, zorza: 0 } : wl ? POG.pora(S.czas) : DZIEN); POGODA = wl ? (wymusPogode || POG.pogoda(S.czas, S.seed, motyw())) : POGODNIE;
   NOC.value = p.noc;
   blysk = Math.max(0, blysk - dt * 5);
   if (POGODA.rodzaj === 'burza' && !pauza && (blyskT -= dt) < 0) { blyskT = losowo(7, 16); if (POGODA.sila > 0.5) { blysk = 1; if (zapis.dzwieki && AC) { const op = losowo(0.3, 1.4); szum(2.4, 0.16, 90, op); szum(1.2, 0.09, 240, op); } } }
@@ -2786,9 +2787,74 @@ function sprawdzKoniec() {
     if (s !== STRONA_GRACZA && ileStron() > 2 && !S.aiGracz) { toast(`💥 ${ZNAK_STRON[s]} Osada ${NAZWY_STRON[s]} upadła!`); dzwiek('zniszcz'); }
   }
   if (S.odpadli[STRONA_GRACZA]) { S.wynik = 'przegrana'; koniecGry(); return; }
+  if (S.misja) { sprawdzMisje(); return; }
   let zostali = false; for (let s = 1; s < ileStron(); s++) if (wrogowie(STRONA_GRACZA, s) && !S.odpadli[s]) zostali = true;
   if (!zostali) { S.wynik = 'wygrana'; koniecGry(); }
 }
+
+// ================= podania (misje) =================
+const misjaGry = () => S && S.misja ? MISJE.find(m => m.id === S.misja.id) || null : null;
+function przygotujMisje(m) {
+  for (const [s, o] of [[0, m], [1, m.wrog]]) if (o) {
+    S.era[s] = o.era || 1;
+    if (s) while (S.bogowie[s].length < S.era[s]) S.bogowie[s].push(BOGOWIE[S.bogowie[s][0]].ery[S.bogowie[s].length + 1][0]); else S.bogowie[s].push(...(o.bogowie || []));
+    S.moce[s] = S.bogowie[s].map(b => ({ id: BOGOWIE[b].moc, uzyta: false }));
+    Object.assign(S.zas[s], o.zas || {}); for (const u of o.ulepszenia || []) S.ul[s][u] = true;
+  }
+  if (m.pierwszyAtak) for (const A of S.ai) A.nastAtak = m.pierwszyAtak;
+}
+function ludzieMisji(m, strona = STRONA_GRACZA) {
+  if (m.wrog) ludzieMisji(m.wrog, KOMPUTER);
+  const g = BUD.find(b => b.strona === strona && b.typ === 'ratusz'), zn = strona === STRONA_GRACZA ? 1 : -1;
+  for (const t of m.budynki || []) { const p = aiMiejsce(t, g.x, g.z, 5, 16, 1); if (p) nowyBudynek(strona, t, p[0], p[1], true); }
+  let i = 0; for (const [t, n] of Object.entries(m.ludzie || {})) for (let k = t === 'osadnik' ? 3 : 0; k < n; k++) { const a = (i++) * 0.5, r = 3.6 + (i % 3) * 0.8, c = najblizszaWolna(kom(g.x - Math.cos(a - 0.4) * r * zn, g.z - Math.sin(a - 0.4) * r * zn), 8); if (c >= 0) nowaJednostka(strona, t, ...srodekKom(c)); }
+}
+// ile już zrobione z celu: [ile, z ilu]
+function stanCelu(c) {
+  const moje = t => BUD.filter(b => b.strona === STRONA_GRACZA && b.typ === t && b.gotowy).length;
+  switch (c.typ) {
+    case 'osadnicy': return [JED.filter(u => u.strona === STRONA_GRACZA && u.typ === 'osadnik').length, c.ile];
+    case 'budynek': return [moje(c.b), c.ile];
+    case 'era': return [S.era[STRONA_GRACZA], c.ile];
+    case 'skarby': return [S.skarby.filter(s => s.stan === 'gontyna' && s.strona === STRONA_GRACZA).length, c.ile];
+    case 'skarb': return [maSkarb(STRONA_GRACZA, c.sk) ? 1 : 0, 1];
+    case 'pokonaj': return [JED.some(u => u.strona === DZICY && u.typ === c.j) ? 0 : 1, 1];
+    case 'wygraj': { for (let s = 1; s < ileStron(); s++) if (wrogowie(STRONA_GRACZA, s) && !S.odpadli[s]) return [0, 1]; return [1, 1]; }
+    case 'przetrwaj': return [Math.floor(S.czas), c.ile];
+    default: return [0, 1]; // cud: wygrywa sam (krokCudow)
+  }
+}
+function sprawdzMisje() {
+  const m = misjaGry(); if (!m || S.czas - S.misja.t < 0.5) return; S.misja.t = S.czas;
+  if (m.cele.every(c => { const [a, b] = stanCelu(c); return a >= b; })) { S.wynik = 'wygrana'; koniecGry(); }
+}
+function gwiazdkiMisji(m) {
+  if (m.gwiazdki === 'grod') { const g = BUD.find(b => b.strona === STRONA_GRACZA && b.typ === 'ratusz'), z = g ? g.hp / g.max : 0; return z > 0.9 ? 3 : z > 0.5 ? 2 : 1; }
+  return S.czas <= m.gwiazdki[0] ? 3 : S.czas <= m.gwiazdki[1] ? 2 : 1;
+}
+// cele w ramce u góry: tylko te jeszcze niezrobione
+function opisCelow(m) {
+  return m.cele.map(c => { const [a, b] = stanCelu(c); if (a >= b) return null; return '🎯 ' + (c.typ === 'przetrwaj' ? `${c.opis}: jeszcze ${czasMS(b - a)}` : b > 1 ? `${c.opis}: ${Math.min(a, b)} z ${b}` : c.opis); }).filter(Boolean).join('\n');
+}
+const gwiazdkiTxt = n => '⭐'.repeat(n) + '☆'.repeat(3 - n);
+function pokazMisje() {
+  const l = $('mi-lista'); l.innerHTML = ''; const zrob = zapis.misje || {}, ile = MISJE.filter(m => zrob[m.id]).length;
+  MISJE.forEach((m, i) => {
+    // otwarte są wszystkie skończone i dwie następne
+    const otw = i < ile + 2 || zrob[m.id], d = document.createElement('div'); d.className = 'pozycja' + (otw ? '' : ' zamknieta');
+    d.innerHTML = `<div class="nr">${ik(m.ikona, '📜')}</div><div class="tekst"><b>${i + 1}. ${m.nazwa}</b><small>${MAPY[m.mapa].emoji} ${MAPY[m.mapa].nazwa} · ${zrob[m.id] ? gwiazdkiTxt(zrob[m.id]) : otw ? 'jeszcze nieopowiedziane' : '🔒 najpierw poprzednie'}</small></div>`;
+    if (otw) { const b = document.createElement('button'); b.className = 'maly'; b.textContent = 'Otwórz'; b.onclick = () => { audio(); dzwiek('klik'); otworzMisje(m); }; d.appendChild(b); }
+    l.appendChild(d);
+  });
+  pokazOkno('o-misje');
+}
+let misjaWyb = null;
+function otworzMisje(m) {
+  misjaWyb = m; $('md-tytul').textContent = m.nazwa; $('md-ikona').innerHTML = ik(m.ikona, '📜'); $('md-podanie').textContent = m.podanie;
+  $('md-cele').innerHTML = m.cele.map(c => `<li>🎯 ${c.opis[0].toUpperCase() + c.opis.slice(1)}${c.typ === 'przetrwaj' ? ` przez ${c.ile / 60} minut` : (c.ile || 1) > 1 && c.typ !== 'era' ? ': ' + c.ile : ''}</li>`).join('') + `<li>⭐ ${m.gwiazdki === 'grod' ? '3 gwiazdki, gdy Gród prawie nie ucierpi' : `3 gwiazdki do ${Math.round(m.gwiazdki[0] / 60)} minut, 2 do ${Math.round(m.gwiazdki[1] / 60)}`}</li><li>${BOGOWIE[m.bog].emoji} Twój bóg: ${BOGOWIE[m.bog].nazwa}</li>`;
+  pokazOkno('o-misja');
+}
+function zacznijMisje(m) { nowaGra({ mapa: m.mapa, rozmiar: m.rozmiar || 144, przeciwnicy: m.przeciwnicy || ['latwy'], sojusz: m.sojusz || 'kazdy', bog: m.bog, misja: m }); startuj(); baner(m.nazwa, m.cele.map(c => c.opis).join(' · ')); }
 
 // ================= nowa gra, zapis, wczytanie =================
 // opcje: { mapa: 'dolina' | ... | 'losowa' (MAPY w dane.js), rozmiar: 144 | 192 | 240 | 384, przeciwnicy: ['latwy', ...] (1–3 komputery), sojusz: 'kazdy' | 'razem' }; sam napis = jeden komputer
@@ -2807,6 +2873,7 @@ function nowaGra(opcje = {}) {
   S.bogowie = dla(s => [s === 0 && BOGOWIE[opcje.bog] ? opcje.bog : BOGOWIE_GLOWNI[Math.floor(Math.random() * BOGOWIE_GLOWNI.length)]]);
   S.moce = dla(s => [{ id: BOGOWIE[S.bogowie[s][0]].moc, uzyta: false }]);
   S.buff = dla(() => ({})); S.czary = []; S.osobneBramy = true;
+  const ms = opcje.misja || null; if (ms) S.misja = { id: ms.id, t: 0 };
   S.nextId = generujMape(seed);
   dodatkoweZloza(seed);
   zamknijPolanki();
@@ -2814,11 +2881,14 @@ function nowaGra(opcje = {}) {
   dopelnijStrony();
   if (opcje.dzikie !== false) rozstawSkarby(seed); else S.skarby = [];
   zbudujZiemie();
+  if (ms) przygotujMisje(ms);
   for (let s = 0; s < strony; s++) {
+    if (ms && ms.bezWroga && s > 0) { S.odpadli[s] = true; continue; }
     const [cx, cz] = bazaStrony(s), a0 = Math.atan2(-cx, -cz); // osadnicy stoją od strony środka mapy
     const r = nowyBudynek(s, 'ratusz', cx + POL - 2, cz + POL - 2, true);
     for (let k = 0; k < 3; k++) { const a = a0 + (k - 1) * 0.6; nowaJednostka(s, 'osadnik', r.x + Math.sin(a) * 3.2, r.z + Math.cos(a) * 3.2); }
   }
+  if (ms) ludzieMisji(ms);
   kam.x = BAZA; kam.z = BAZA; kam.d = 30; kam.kat = Math.PI / 4;
   zapiszGre();
 }
@@ -3972,6 +4042,10 @@ function odswiezHud() {
   odswiezCud(); odswiezDruzyny();
 }
 function podpowiedz() {
+  const m = misjaGry(); if (!m) return podpowiedzZwykla();
+  const p = podpowiedzZwykla(); return p.startsWith('⚠️') ? p : opisCelow(m) + (S.czas < 600 && !m.przeciwnicy ? '\n' + p : '');
+}
+function podpowiedzZwykla() {
   const lud = JED.filter(u => u.strona === 0), os = lud.filter(u => u.typ === 'osadnik'), woj = lud.filter(u => u.d.wojsko);
   const bud = BUD.filter(b => b.strona === 0), ma = t => bud.some(b => b.typ === t);
   const ratusz = bud.find(b => b.typ === 'ratusz');
@@ -4075,7 +4149,7 @@ $('b-moce').onclick = () => {
 $('b-obszar').onclick = () => { audio(); trybObszar = !trybObszar; $('b-obszar').classList.toggle('wl', trybObszar); if (trybObszar) toast('Przeciągnij palcem ramkę wokół swoich ludzi'); };
 
 // ================= okna =================
-const OKNA = ['o-menu', 'o-nowa', 'o-pauza', 'o-koniec', 'o-wersje', 'o-bogowie', 'o-zapisy'];
+const OKNA = ['o-menu', 'o-nowa', 'o-pauza', 'o-koniec', 'o-wersje', 'o-bogowie', 'o-zapisy', 'o-misje', 'o-misja'];
 function pokazOkno(id) { for (const o of OKNA) $(o).hidden = o !== id; $('gra-ui').hidden = !!id; }
 function ukryjOkna() { pokazOkno(null); }
 function ustawPrzelaczniki() { $('p-tempo').textContent = '×' + String(tempoGry()).replace('.', ','); $('p-tempo').classList.toggle('wl', tempoGry() > 1); for (const [id, k] of [['m-muz', 'muzyka'], ['m-dzw', 'dzwieki'], ['p-muz', 'muzyka'], ['p-dzw', 'dzwieki'], ['m-pory', 'pory'], ['p-pory', 'pory']]) { const wl = zapis[k] !== false; $(id).textContent = wl ? 'wł.' : 'wył.'; $(id).classList.toggle('wl', wl); } }
@@ -4140,6 +4214,10 @@ $('o-nowa').addEventListener('click', e => {
   else return;
   dzwiek('klik'); rysujNowa();
 });
+$('m-misje').onclick = () => { audio(); dzwiek('klik'); pokazMisje(); };
+$('mi-wroc').onclick = () => { dzwiek('klik'); pokazMenu(); };
+$('md-wroc').onclick = () => { dzwiek('klik'); pokazMisje(); };
+$('md-start').onclick = () => { audio(); dzwiek('klik'); if (misjaWyb) zacznijMisje(misjaWyb); };
 $('m-nowa').onclick = () => { audio(); dzwiek('klik'); nowaOpc = opcjeNowej(); rysujNowa(); pokazOkno('o-nowa'); };
 $('n-start').onclick = () => {
   audio(); dzwiek('klik');
@@ -4177,7 +4255,7 @@ for (const id of ['m-pory', 'p-pory']) $(id).onclick = () => { audio(); zapis.po
 $('p-tempo').onclick = () => { audio(); zapis.tempo = TEMPA[(TEMPA.indexOf(tempoGry()) + 1) % TEMPA.length]; zapiszDysk(); ustawPrzelaczniki(); dzwiek('klik'); };
 $('b-pauza').onclick = () => {
   if (!S) return; audio(); dzwiek('klik'); pauza = true; zapiszGre(); ciszaMuzyki();
-  $('pa-info').textContent = `${MAPY[typMapy()].emoji} ${MAPY[typMapy()].nazwa} · ${S.bogowie[0].map(b => BOGOWIE[b].emoji + ' ' + BOGOWIE[b].nazwa).join(', ')} · ${TRUDNOSC[S.trudnosc].nazwa} · ${Math.floor(S.czas / 60)} min · era ${S.era[0]} · ludzie: ${ludnosc(0)}`;
+  $('pa-info').textContent = `${misjaGry() ? '📜 ' + misjaGry().nazwa + ' · ' : ''}${MAPY[typMapy()].emoji} ${MAPY[typMapy()].nazwa} · ${S.bogowie[0].map(b => BOGOWIE[b].emoji + ' ' + BOGOWIE[b].nazwa).join(', ')} · ${TRUDNOSC[S.trudnosc].nazwa} · ${Math.floor(S.czas / 60)} min · era ${S.era[0]} · ludzie: ${ludnosc(0)}`;
   ustawPrzelaczniki(); pokazOkno('o-pauza');
 };
 $('pa-dalej').onclick = () => { dzwiek('klik'); startuj(); };
@@ -4188,7 +4266,8 @@ function zapisy() { try { const l = JSON.parse(localStorage.getItem(KLUCZ_ZAPISY
 function zapiszZapisy(l) { try { localStorage.setItem(KLUCZ_ZAPISY, JSON.stringify(l)); return true; } catch (e) { return false; } }
 function opisGry(g) {
   const m = MAPY[g.mapaTyp || 'dolina'], bog = g.bogowie && g.bogowie[0] && g.bogowie[0][0] && BOGOWIE[g.bogowie[0][0]];
-  return `${m ? m.emoji + ' ' + m.nazwa : ''} · era ${g.era ? g.era[0] : 1}${bog ? ' · ' + bog.emoji + ' ' + bog.nazwa : ''} · ${Math.floor((g.czas || 0) / 60)} min gry`;
+  const mi = g.misja && MISJE.find(o => o.id === g.misja.id);
+  return `${mi ? '📜 ' + mi.nazwa : m ? m.emoji + ' ' + m.nazwa : ''} · era ${g.era ? g.era[0] : 1}${bog ? ' · ' + bog.emoji + ' ' + bog.nazwa : ''} · ${Math.floor((g.czas || 0) / 60)} min gry`;
 }
 function zapiszDoListy() {
   if (!S || S.wynik) { toast('Nie ma gry do zapisania'); return; }
@@ -4224,19 +4303,23 @@ $('pa-nowa').onclick = () => { dzwiek('klik'); $('m-nowa').onclick(); };
 function koniecGry() {
   if (symulacja) return;
   const wygral = S.wynik === 'wygrana';
-  if (wygral && !S.aiGracz) { zapis.wygrane[S.trudnosc] = (zapis.wygrane[S.trudnosc] || 0) + 1; }
+  const ms = misjaGry(), gw = ms && wygral ? gwiazdkiMisji(ms) : 0;
+  if (gw && !S.aiGracz) { zapis.misje = zapis.misje || {}; zapis.misje[ms.id] = Math.max(zapis.misje[ms.id] || 0, gw); }
+  if (wygral && !ms && !S.aiGracz) { zapis.wygrane[S.trudnosc] = (zapis.wygrane[S.trudnosc] || 0) + 1; }
   zapis.gra = null; zapiszDysk();
   setTimeout(() => {
     pauza = true; ciszaMuzyki();
     dzwiek(wygral ? 'wygrana' : 'przegrana');
     $('k-tytul').textContent = wygral ? '🏆 Wygrana!' : 'Tym razem przegrana';
     $('k-tekst').textContent = S.cudWygral != null ? (wygral ? 'Świątynia Świętowita w Arkonie przetrwała. Bogowie są po twojej stronie!' : 'Komputer obronił swoją Świątynię w Arkonie. Następnym razem zburz ją szybciej!') : wygral ? (ileStron() > 2 ? 'Wszystkie wrogie grody upadły. Twoje plemię rządzi krainą!' : 'Gród komputera upadł. Twoje plemię rządzi krainą!') : 'Komputer zburzył twój Gród. Spróbuj jeszcze raz!';
+    if (ms) { $('k-tytul').textContent = wygral ? gwiazdkiTxt(gw) + ' Podanie spełnione!' : 'Tym razem się nie udało'; if (wygral) $('k-tekst').textContent = `„${ms.nazwa}”: opowiadać o tym będą przez tysiąc lat.`; }
+    $('k-nowa').textContent = ms ? (wygral ? 'Następne podanie' : 'Spróbuj jeszcze raz') : 'Zagraj jeszcze raz';
     const s = S.stat[0];
     $('k-stat').innerHTML = `<span>⏱️ ${Math.floor(S.czas / 60)} min</span><span>🧺 zebrane: ${Math.floor(s.zebrane)}</span><span>🧑‍🌾 wyszkoleni: ${s.wyszkoleni}</span><span>⚔️ pokonani: ${s.pokonani}</span><span>💥 zburzone: ${s.zburzone}</span>`;
     pokazOkno('o-koniec');
   }, 1800);
 }
-$('k-nowa').onclick = () => { dzwiek('klik'); $('m-nowa').onclick(); };
+$('k-nowa').onclick = () => { dzwiek('klik'); const m = misjaGry(); if (!m) $('m-nowa').onclick(); else if (S.wynik === 'wygrana') pokazMisje(); else otworzMisje(m); };
 $('k-menu').onclick = () => { dzwiek('klik'); pokazMenu(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && S && !pauza) { zapiszGre(); $('b-pauza').onclick(); } });
 addEventListener('pagehide', () => zapiszGre());
@@ -4295,7 +4378,7 @@ window.__haskap = window.__polan = {
   nowaGra, krokGry, zapiszGre, wczytajGre, stanDoZapisu, ai, dodajDoKolejki, nowyBudynek, nowaJednostka, miejsceWolne, zaznacz, klik, wskaz, rozkaz, zacznijStawianie, przesunDucha, ustawBrame,
   // komputer gra też za gracza: sprawdzenie, czy gra się kończy i nic się nie psuje
   wolne(strona, x, z) { RUCH = strona; return wolneXZ(x, z); }, TEREN, blok, get N() { return N; }, szukajDrogi, MAPY,
-  uzyjMocy, MOCE, BOGOWIE, SKARBY, rozkazSkarb, rozkazAtak, MAT, MOD, NOC, LUDZ,
+  MISJE, zacznijMisje, stanCelu, uzyjMocy, MOCE, BOGOWIE, SKARBY, rozkazSkarb, rozkazAtak, MAT, MOD, NOC, LUDZ,
   // wygląd pory dnia i pogody na próbę: wygladPory(noc 0–1, zorza 0–1, 'deszcz' | 'burza' | 'snieg' | 'zamiec' | 'mgla' | 'pyl'); bez niczego = zwykła
   wygladPory(noc, zorza = 0, rodzaj = null) { wymusPore = noc == null ? null : { noc, zorza }; wymusPogode = noc == null ? null : { rodzaj, sila: rodzaj ? 1 : 0 }; },
   komputerKontraKomputer(trudnoscGracza = 'sredni') { S.aiGracz = true; S.trudnoscGracza = trudnoscGracza; },

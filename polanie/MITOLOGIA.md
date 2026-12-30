@@ -85,6 +85,12 @@ Leżą na mapie; osadnik albo bohater zanosi je do Gontyny, a tam dają dary (`S
 Strażnicy: wilki, niedźwiedzie, **Topielec** (wodny demon), **Południca** (polna zjawa z sierpem), a na środku krainy **Smok Wawelski**
 (tak jak w podaniu najlepiej radzi sobie z nim Krak: bohaterowie biją go 3 razy mocniej).
 
+## Podania: misje (od wersji 44)
+
+Sześć misji z polskich legend (`MISJE` w `dane.js`): Lech i gniazdo białego orła (Gniezno), Popiel i myszy (Gopło), Krak i Smok Wawelski,
+Kwiat paproci w noc Kupały, Waligóra i Wyrwidąb, Świątynia w Arkonie. Pomysły na następne: Wars i Sawa, Pan Twardowski na kogucie
+(późniejszy, ale lubiany), Boruta z Łęczycy, Piast Kołodziej i dwaj wędrowcy, śpiący rycerze.
+
 ## Cud (od wersji 40)
 
 **Świątynia Świętowita w Arkonie**: kto ją zbuduje i utrzyma przez 8 minut, wygrywa (budynek `cud`, liczby w `CUD` w `dane.js`).

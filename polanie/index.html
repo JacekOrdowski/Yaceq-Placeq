@@ -151,7 +151,7 @@ img.ik.ik-sur { display: inline-block; vertical-align: middle; border-radius: 50
 /* ---------- okna ---------- */
 .okno { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(20, 40, 60, 0.45); padding: 16px; overflow: auto; }
 /* ekran startowy: gród nocą (obraz z Gemini, styl A z STYL.md) */
-#o-menu, #o-wersje, #o-nowa, #o-pauza { background: #0d1a24 url('obrazy/tlo-menu.jpg') center top / cover no-repeat; }
+#o-menu, #o-wersje, #o-nowa, #o-pauza, #o-misje, #o-misja { background: #0d1a24 url('obrazy/tlo-menu.jpg') center top / cover no-repeat; }
 #o-menu .karta, #o-wersje .karta, #o-nowa .karta, #o-pauza .karta { background: rgba(255, 255, 255, 0.8); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .karta { width: min(420px, 100%); background: #fff; border-radius: 26px; padding: 20px 18px 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.3); text-align: center; box-sizing: border-box; }
 .karta h1 { margin: 4px 0 2px; font-family: var(--display); font-weight: 400; font-size: 42px; line-height: 0.95; color: var(--berry); }
@@ -212,7 +212,7 @@ img.ik-przycisk { display: inline-block; width: 32px; height: 32px; border-radiu
 .pozycja .tekst { flex: 1; } .pozycja b { display: block; } .pozycja small { color: var(--ink-soft); font-weight: 800; }
 .maly { padding: 8px 14px; border-radius: 14px; background: var(--green); color: #fff; font-weight: 900; box-shadow: 0 3px 0 var(--green-deep); }
 #k-stat { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; font-weight: 900; font-size: 14px; }
-#k-stat span { background: #eef4fb; border-radius: 10px; padding: 4px 8px; }
+#k-stat span { background: #1d1610; border: 1px solid #4d3a22; border-radius: 10px; padding: 4px 8px; }
 @media (min-width: 700px) { #panel { left: 50%; right: auto; width: 680px; transform: translateX(-50%); } #stawianie { left: 50%; right: auto; width: 520px; transform: translateX(-50%); } }
 
 /* ================= mroczny, słowiański wygląd okien (od wersji 31; styl A z STYL.md) =================
@@ -274,7 +274,12 @@ img.ik-przycisk { display: inline-block; width: 32px; height: 32px; border-radiu
 #druzyny { position: fixed; left: max(8px, env(safe-area-inset-left, 0px)); bottom: calc(var(--panel-h, 200px) + 14px); z-index: 10; display: flex; gap: 9px; }
 #druzyny .okr { width: 42px; height: 42px; border-radius: 13px; font-family: var(--kron); font-weight: 900; font-size: 16px; color: var(--zloto); }
 #druzyny .okr.pusta { opacity: 0.6; }
-#zadanie { pointer-events: auto; }
+#zadanie { pointer-events: auto; white-space: pre-line; }
+#mi-lista .nr { width: 46px; } #mi-lista .nr img.ik { width: 46px; height: 46px; border-radius: 11px; box-shadow: 0 0 0 1px rgba(226, 182, 96, 0.6); }
+#mi-lista .zamknieta { opacity: 0.5; }
+#md-ikona img.ik { width: 120px; height: 120px; margin: 0 auto 8px; border-radius: 18px; box-shadow: 0 0 0 2px rgba(226, 182, 96, 0.6), 0 6px 18px rgba(0, 0, 0, 0.6); }
+#md-podanie { text-align: left; font-size: 15px; color: var(--perg) !important; }
+#md-cele { list-style: none; margin: 0 0 6px; padding: 10px 12px; text-align: left; font-weight: 800; font-size: 15px; line-height: 1.5; background: rgba(30, 22, 15, 0.85); border: 1px solid #4d3a22; border-radius: 12px; }
 #b-pauza { background: radial-gradient(circle at 50% 35%, #4a3322, #1c130b); color: var(--zloto); border: 1px solid var(--zloto-c);
   box-shadow: 0 3px 0 #0d0905, 0 0 10px rgba(0, 0, 0, 0.5); font-family: var(--kron); }
 #zadanie { background: linear-gradient(180deg, rgba(24, 30, 30, 0.9), rgba(12, 16, 17, 0.92)); color: var(--perg); border: 1px solid rgba(226, 182, 96, 0.45);
@@ -379,6 +384,7 @@ img.ik-przycisk { display: inline-block; width: 32px; height: 32px; border-radiu
     <p id="m-stara" hidden>🗺️ Mapa jest teraz 2 razy większa. Twoja poprzednia gra (na małej mapie) czeka w: Inne wersje gry → Wersja 13.</p>
     <div class="drobne" id="m-wygrane"></div>
     <button class="przycisk" id="m-dalej"><img class="ik ik-przycisk" src="ikony/ui_dalej.jpg" alt="">Graj dalej</button>
+    <button class="przycisk" id="m-misje"><img class="ik ik-przycisk" src="ikony/lech.jpg" alt="">Podania (misje)</button>
     <button class="przycisk pomar" id="m-nowa"><img class="ik ik-przycisk" src="ikony/ui_nowa.jpg" alt="">Nowa gra</button>
     <div class="przelacz"><span><img class="ik ik-przycisk" src="ikony/ui_muzyka.jpg" alt="">Muzyka</span> <button id="m-muz">wł.</button></div>
     <div class="przelacz"><span><img class="ik ik-przycisk" src="ikony/ui_dzwieki.jpg" alt="">Dźwięki</span> <button id="m-dzw">wł.</button></div>
@@ -404,6 +410,26 @@ img.ik-przycisk { display: inline-block; width: 32px; height: 32px; border-radiu
     <div class="opcja"><b>Święte skarby i Smok Wawelski</b><div class="wybory" id="n-dzikie"><button class="wyb" data-v="tak">💎 Tak</button><button class="wyb" data-v="nie">Nie</button></div><small class="wkrotce">Na mapie leżą skarby z podań. Pilnują ich wilki, niedźwiedzie i zjawy, a największego Smok Wawelski.</small></div>
     <button class="przycisk" id="n-start">Zaczynamy!</button>
     <button class="przycisk drugi" id="n-wroc">Wróć</button>
+  </div>
+</div>
+
+<div class="okno" id="o-misje" hidden>
+  <div class="karta">
+    <h2>Podania</h2>
+    <p>Misje z dawnych polskich opowieści.</p>
+    <div class="lista" id="mi-lista"></div>
+    <button class="przycisk drugi" id="mi-wroc" style="margin-top:12px">Wróć</button>
+  </div>
+</div>
+
+<div class="okno" id="o-misja" hidden>
+  <div class="karta">
+    <div id="md-ikona"></div>
+    <h2 id="md-tytul"></h2>
+    <p id="md-podanie"></p>
+    <ul id="md-cele"></ul>
+    <button class="przycisk" id="md-start">Zaczynamy!</button>
+    <button class="przycisk drugi" id="md-wroc">Wróć</button>
   </div>
 </div>
 

@@ -7,6 +7,26 @@ Słowiańska gra strategiczna o erach i bogach. Gatunek i zasady działania jak 
 a treść pochodzi z dawnych wierzeń i podań z ziem polskich. Co czemu odpowiada: `MITOLOGIA.md`.
 Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age2/`); muzykę i dźwięki gra bierze stamtąd.
 
+## Wersja 44 (30.12.2026)
+
+**Dodane**
+- Podania: sześć misji z dawnych polskich opowieści (przycisk w menu). Każda ma krótką historię, cele i do 3 gwiazdek:
+  1. Gniazdo białego orła: pomóż Lechowi założyć Gniezno (bez wroga, dobra na naukę gry),
+  2. Popiel i myszy: obejdź jezioro Gopło i zburz gród złego księcia,
+  3. Krak i Smok Wawelski: zbierz drużynę, pokonaj smoka i zabierz jego skarb,
+  4. Kwiat paproci: przez całą noc Kupały szukaj skarbów w puszczy,
+  5. Waligóra i Wyrwidąb: obroń gród w górach przez 18 minut,
+  6. Świątynia w Arkonie: zbuduj Cud i obroń go przed silnym wrogiem.
+- Otwarte są zawsze dwie następne misje. Cele widać u góry ekranu, a misję można zapisać i dokończyć później.
+
+**Zmienione**
+- Czytelne podsumowanie na końcu gry (jasne napisy były na białym tle).
+
+**Do sprawdzenia**
+- Która misja jest za trudna albo za łatwa dla dzieci. Najtrudniejsze są piąta i szósta.
+
+Zapis w repozytorium: `SKROT44`
+
 ## Wersja 43 (30.12.2026)
 
 **Dodane**

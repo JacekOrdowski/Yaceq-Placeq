@@ -108,6 +108,35 @@ export const STRAZNICY = {
   bagno: [['topielec', 'topielec'], ['topielec', 'topielec', 'wilk'], ['wilk', 'wilk', 'wilk']], zima: [['wilk', 'wilk', 'wilk', 'wilk'], ['niedzwiedz'], ['wilk', 'wilk', 'wilk']],
   piasek: [['poludnica', 'poludnica'], ['wilk', 'wilk', 'wilk'], ['poludnica', 'wilk', 'wilk']],
 };
+// ================= podania: misje z polskich legend =================
+// bezWroga: nie ma osady komputera; era, bogowie (dary za kolejne ery), zas, ludzie i budynki: z czym się zaczyna; noc: zawsze noc
+// wrog: z czym zaczyna pierwszy komputer (tak samo: era, zas, ludzie, budynki, ulepszenia)
+// cele: osadnicy, budynek, era, skarby (ile w Gontynie), pokonaj (dziki stwór), wygraj (zburz wszystkie wrogie Grody), przetrwaj (sekundy), cud
+// gwiazdki: [czas na 3 gwiazdki, czas na 2] w sekundach albo 'grod' (liczy się, ile życia zostało Grodowi)
+export const MISJE = [
+  { id: 'gniezno', nazwa: 'Gniazdo białego orła', ikona: 'lech', mapa: 'dolina', bog: 'perun', bezWroga: true,
+    podanie: 'Lech wędrował z braćmi Czechem i Rusem przez puszczę. Na wielkim dębie zobaczył gniazdo białego orła i powiedział: tu zostaniemy! Tak powstało Gniezno. Pomóż mu założyć pierwszy gród.',
+    cele: [{ typ: 'osadnicy', ile: 10, opis: 'osadnicy' }, { typ: 'budynek', b: 'dom', ile: 3, opis: 'chaty' }, { typ: 'budynek', b: 'gontyna', ile: 1, opis: 'Gontyna' }, { typ: 'era', ile: 2, opis: 'era 2 (Gród)' }], gwiazdki: [540, 780] },
+  { id: 'popiel', nazwa: 'Popiel i myszy', ikona: 'wieza', mapa: 'jezioro', bog: 'weles', przeciwnicy: ['latwy'], era: 2, bogowie: ['mokosz'], zas: { jagody: 500, drewno: 500, kamien: 250, zelazo: 200, zloto: 100, laska: 20 }, ludzie: { osadnik: 4, wojownik: 4, procarz: 3 },
+    podanie: 'Nad jeziorem Gopło rządził zły książę Popiel. Był tak okrutny, że w końcu zjadły go myszy w jego własnej wieży. Obejdź jezioro i zburz gród Popiela, zanim zrobią to myszy!',
+    cele: [{ typ: 'wygraj', opis: 'zburz gród Popiela' }], gwiazdki: [1500, 2100] },
+  { id: 'smok', nazwa: 'Krak i Smok Wawelski', ikona: 'smok', mapa: 'dolina', bog: 'swarog', bezWroga: true, era: 2, bogowie: ['dazbog'], zas: { jagody: 500, drewno: 400, kamien: 200, zelazo: 250, zloto: 100, laska: 20 }, ludzie: { osadnik: 5, krak: 1, wojownik: 3 },
+    podanie: 'Pod Wawelem mieszkał smok, który porywał owce, a nawet ludzi. Książę Krak obiecał, że go pokona. Zbierz drużynę (około 15 tarczowników), idź z Krakiem na smoka i zanieś jego skarb do Gontyny.',
+    cele: [{ typ: 'pokonaj', j: 'smok', opis: 'pokonaj Smoka Wawelskiego' }, { typ: 'skarb', sk: 'luska', opis: 'zanieś jego skarb do Gontyny' }], gwiazdki: [900, 1400] },
+  { id: 'kupala', nazwa: 'Kwiat paproci', ikona: 'sk_kwiat', mapa: 'puszcza', bog: 'weles', bezWroga: true, noc: true, era: 2, bogowie: ['jarylo'], zas: { jagody: 400, drewno: 300, kamien: 150, zelazo: 150, zloto: 50, laska: 30 }, ludzie: { osadnik: 5, wojownik: 4, wilkolak: 1 },
+    podanie: 'W najkrótszą noc roku, w noc Kupały, zakwita w puszczy kwiat paproci. Kto go znajdzie, będzie szczęśliwy. Strzegą go leśne stwory. Noc trwa, a na mapie leżą święte skarby: przynieś trzy do Gontyny.',
+    cele: [{ typ: 'budynek', b: 'gontyna', ile: 1, opis: 'Gontyna' }, { typ: 'skarby', ile: 3, opis: 'skarby w Gontynie' }], gwiazdki: [1080, 1600] },
+  { id: 'waligora', nazwa: 'Waligóra i Wyrwidąb', ikona: 'waligora', mapa: 'przelecze', bog: 'perun', przeciwnicy: ['trudny'], pierwszyAtak: 240, era: 3, bogowie: ['jarylo', 'swarozyc'], zas: { jagody: 800, drewno: 900, kamien: 700, zelazo: 400, zloto: 200, laska: 30 },
+    ludzie: { osadnik: 9, waligora: 1, tarczownik: 6, procarz2: 5 }, budynki: ['koszary', 'strzelnica', 'spichlerz', 'dom', 'dom', 'dom', 'dom'], ulepszenia: ['aw_tarczownik', 'aw_procarz2'],
+    wrog: { era: 2, zas: { jagody: 600, drewno: 500, kamien: 200, zelazo: 250, zloto: 50 }, ludzie: { osadnik: 15, tarczownik: 5, procarz2: 4 }, budynki: ['koszary', 'strzelnica', 'kuznia', 'spichlerz', 'tartak', 'dom', 'dom', 'dom', 'dom', 'dom'], ulepszenia: ['aw_tarczownik', 'aw_procarz2'] },
+    podanie: 'Dwaj bracia siłacze, Waligóra i Wyrwidąb, przewracali góry i wyrywali dęby. Teraz ich doliny chce zająć wrogie plemię. Zamknij przełęcze wałem i broń grodu, aż nadejdzie pomoc.',
+    cele: [{ typ: 'przetrwaj', ile: 1080, opis: 'obroń gród' }], gwiazdki: 'grod' },
+  { id: 'arkona', nazwa: 'Świątynia w Arkonie', ikona: 'cud', mapa: 'rzeka', bog: 'perun', przeciwnicy: ['sredni'], pierwszyAtak: 150, era: 4, bogowie: ['dazbog', 'strzybog', 'swietowit'], zas: { jagody: 1200, drewno: 1200, kamien: 900, zelazo: 500, zloto: 400, laska: 60 },
+    ludzie: { osadnik: 12, lech: 1, obronca: 5, kusznik: 5 }, budynki: ['koszary', 'strzelnica', 'gontyna', 'kuznia', 'spichlerz', 'tartak', 'dom', 'dom', 'dom', 'dom', 'dom'], ulepszenia: ['aw_tarczownik', 'aw_obronca', 'aw_procarz2', 'aw_kusznik'],
+    wrog: { era: 3, zas: { jagody: 700, drewno: 600, kamien: 300, zelazo: 400, zloto: 150 }, ludzie: { osadnik: 16, obronca: 7, kusznik: 6, jezdziec: 3 }, budynki: ['koszary', 'strzelnica', 'stajnia', 'kuznia', 'spichlerz', 'tartak', 'dom', 'dom', 'dom', 'dom', 'dom', 'dom'], ulepszenia: ['aw_tarczownik', 'aw_obronca', 'aw_procarz2', 'aw_kusznik', 'aw_jezdziec'] },
+    podanie: 'Na wyspie Rugii, w Arkonie, stała świątynia czterolicego Świętowita z białym koniem i wielkim rogiem. Zbuduj ją i obroń przez 8 minut przed wrogami zza rzeki.',
+    cele: [{ typ: 'cud', opis: 'zbuduj i obroń świątynię' }], gwiazdki: [960, 1500] },
+];
 // naprawa przez rzemieślnika: pełna naprawa kosztuje połowę ceny budynku i trwa dwa razy dłużej niż jego budowa
 export const NAPRAWA = { koszt: 0.5, wolniej: 2 };
 // liczby nowszych ulepszeń (rodzaje jak w znanych grach o erach, nazwy i liczby nasze)
