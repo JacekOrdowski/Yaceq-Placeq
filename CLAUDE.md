@@ -161,7 +161,8 @@ Gdy zmiany w grze są gotowe i zapisywane w repozytorium:
   Stroje postaci: len, sukno i skóra wkładane w fakturę stroju razem z kolorem strony (`farbuj` w `postacie.js`), broń i hełmy: `mat(kolor, rodzaj)`.
 - Święte skarby i dzikie stwory (od wersji 39): `SKARBY`, `STRAZNICY` i jednostki z `dzikie: true` w `dane.js`; w `gra.js` `S.skarby`, `rozstawSkarby`,
   `niesSkarb`, `krokSkarbow`, `aiSkarby`. Dzicy to strona `DZICY` = 4 (poza `ileStron()`), tablice stron dopełnia `dopelnijStrony`; śpiących
-  stworów wojsko samo nie zaczepia (`zlyDziki`). Ikony bez Gemini: render modelu na nocnym tle (księżyc, puszcza, ciepłe światło z przodu), 160 × 160.
+  stworów wojsko samo nie zaczepia (`zlyDziki`). Ikony bez Gemini: `narzedzia/polanie-ikona.js` (render modelu na nocnym tle, 160 × 160).
+- Cud (od wersji 40): budynek `cud` (Świątynia w Arkonie), odliczanie w `S.cuda`, `krokCudow`, `odswiezCud`; kiedy buduje go komputer: `CUD` w `dane.js`.
 - Pory dnia i pogoda (sam wygląd i dźwięk): `polanie/pogoda.js` (doba `DOBA`, szanse na pogodę `SZANSE`, kolory światła), w `gra.js` `rysujPore`;
   światła nocy: `SWIATLA`, `SWIATLO_OGNIA`, `POCHODNIE`; wzór 15 w `modele.js` świeci w nocy. Podgląd: `__polan.wygladPory(noc, zorza, 'deszcz')`.
 - Realistyczne postacie (Quaternius, CC0): `polanie/postacie.js` (wygląd jednostek `WYGLAD`, przedmioty w rękach, stroje przefarbowane na kolor strony: `farbuj`)

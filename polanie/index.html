@@ -269,6 +269,8 @@ img.ik-przycisk { display: inline-block; width: 32px; height: 32px; border-radiu
   font-family: var(--kron); font-weight: 700; font-size: 15px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4); }
 .chip.pelno { background: linear-gradient(180deg, #8e2f1f, #5e1c12); border-color: #e0a05a; }
 #h-era { font-family: var(--kron); font-weight: 700; font-size: 12px; color: var(--zloto); }
+#h-cud { pointer-events: auto; margin-top: 5px; font-size: 13px; color: var(--zloto); }
+#h-cud.pelno { color: #ffe2d0; }
 #b-pauza { background: radial-gradient(circle at 50% 35%, #4a3322, #1c130b); color: var(--zloto); border: 1px solid var(--zloto-c);
   box-shadow: 0 3px 0 #0d0905, 0 0 10px rgba(0, 0, 0, 0.5); font-family: var(--kron); }
 #zadanie { background: linear-gradient(180deg, rgba(24, 30, 30, 0.9), rgba(12, 16, 17, 0.92)); color: var(--perg); border: 1px solid rgba(226, 182, 96, 0.45);
@@ -337,6 +339,7 @@ img.ik-przycisk { display: inline-block; width: 32px; height: 32px; border-radiu
       <div class="chip" id="h-era">🪵 Era 1: Czasy Plemion</div>
       <div id="zadanie"></div>
     </div>
+    <button class="chip" id="h-cud" hidden></button>
   </div>
   <div id="boczne">
     <button class="okr" id="b-moce" aria-label="Moce bogów"><img class="ik ik-btn" src="ikony/ui_moce.jpg" alt=""><b>0</b></button>

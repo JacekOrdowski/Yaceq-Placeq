@@ -7,6 +7,24 @@ Słowiańska gra strategiczna o erach i bogach. Gatunek i zasady działania jak 
 a treść pochodzi z dawnych wierzeń i podań z ziem polskich. Co czemu odpowiada: `MITOLOGIA.md`.
 Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age2/`); muzykę i dźwięki gra bierze stamtąd.
 
+## Wersja 40 (30.12.2026)
+
+**Dodane**
+- Druga droga do zwycięstwa: Cud, czyli Świątynia Świętowita w Arkonie (era 4, trzeba mieć Gontynę). Zbuduj ją i obroń przez 8 minut,
+  a wygrasz bez burzenia wszystkich Grodów. U góry ekranu widać, ile zostało; dotknięcie tego paska pokazuje świątynię.
+- Średni i trudny komputer też buduje świątynię, gdy gra trwa długo (średni po 45 minutach, trudny po 35). Gra ostrzega od początku budowy:
+  trzeba ją zburzyć, zanim minie 8 minut. Łatwy komputer nigdy jej nie buduje.
+- Komputer atakuje świątynię gracza, gdy tylko ją zauważy.
+
+**Zmienione**
+- Naprawiony poważny błąd: po każdym wczytaniu gry („Graj dalej” albo zapisana gra) całe srebro zamieniało się w żelazo.
+  Teraz srebro zostaje.
+
+**Do sprawdzenia**
+- Czy 8 minut obrony to w sam raz, nie za krótko i nie za długo.
+
+Zapis w repozytorium: `SKROT40`
+
 ## Wersja 39 (30.12.2026)
 
 **Dodane**

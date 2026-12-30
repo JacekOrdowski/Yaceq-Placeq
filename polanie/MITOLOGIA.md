@@ -85,9 +85,14 @@ Leżą na mapie; osadnik albo bohater zanosi je do Gontyny, a tam dają dary (`S
 Strażnicy: wilki, niedźwiedzie, **Topielec** (wodny demon), **Południca** (polna zjawa z sierpem), a na środku krainy **Smok Wawelski**
 (tak jak w podaniu najlepiej radzi sobie z nim Krak: bohaterowie biją go 3 razy mocniej).
 
+## Cud (od wersji 40)
+
+**Świątynia Świętowita w Arkonie**: kto ją zbuduje i utrzyma przez 8 minut, wygrywa (budynek `cud`, liczby w `CUD` w `dane.js`).
+Prawdziwa stała na Rugii do 1168 roku: drewniana, z rzeźbionymi ścianami i czerwonym dachem, a w środku czterolicy posąg z rogiem
+(opisał ją kronikarz Saxo Gramatyk).
+
 ## Na później (następne kawałki)
 
-- **Cud**: Świątynia Świętowita w Arkonie. Kto ją zbuduje i utrzyma, wygrywa.
 - Więcej stworów z naszych podań: Boruta z Łęczycy, Bazyliszek (Warszawa),
   Licho, Zmora, Mamuna, Baba Jaga, Złota Kaczka.
 - Łodzie (dłubanki) na jeziorach i rzekach.

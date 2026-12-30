@@ -8,12 +8,13 @@ import * as LUDZ from './postacie.js';
 import * as POG from './pogoda.js';
 import { portret } from './portrety.js';
 import { SUROWCE, EMOJI_SUR, NAZWY_SUR, ERY, EMOJI_ERY, START, MAKS_LUDNOSC, JEDNOSTKI, BUDYNKI, KOLEJNOSC_BUDYNKOW, NOWA_ERA, LICZA_DO_ERY,
-  ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA, SKARBY, STRAZNICY } from './dane.js';
+  ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA, SKARBY, STRAZNICY, CUD } from './dane.js';
 
-const WERSJA = 39;
+const WERSJA = 40;
 // wersje do wyboru przy uruchamianiu (najnowsza = ta gra, starsze = kopie w folderze wersje/)
 const WERSJE = [
-  { nr: 39, opis: 'Święte skarby z polskich podań na mapie, ich strażnicy (wilki, niedźwiedzie, Topielec, Południca) i Smok Wawelski. Do tego wszystko z wersji 38.' },
+  { nr: 40, opis: 'Cud: zbuduj Świątynię Świętowita w Arkonie i obroń ją przez 8 minut, a wygrasz; srebro nie znika już po wczytaniu gry. Do tego wszystko z wersji 39.' },
+  { nr: 39, opis: 'Święte skarby z polskich podań na mapie, ich strażnicy (wilki, niedźwiedzie, Topielec, Południca) i Smok Wawelski. Do tego wszystko z wersji 38.', adres: 'wersje/39/' },
   { nr: 38, opis: 'Pory dnia i pogoda: zmierzch, noc ze światłem okien i ognisk, świetliki, deszcz, burza, mgła i śnieg. Do tego wszystko z wersji 37.', adres: 'wersje/38/' },
   { nr: 37, opis: 'Malowane efekty i moce bogów: dym, płomienie, iskry, liście, śnieżynki, płatki, błyskawica Peruna, kula ognia, lód. Do tego wszystko z wersji 36.', adres: 'wersje/37/' },
   { nr: 36, opis: 'Malowane faktury zwierząt i stworów: sierść koni, wilkołaka i Biesa, łuski Żmija, pióra Raroga, kora Leszego. Do tego wszystko z wersji 35.', adres: 'wersje/36/' },
@@ -1205,7 +1206,7 @@ const nazwaBud = b => b.typ === 'wieza' ? WIEZA_POZIOMY[b.poziom || 1].nazwa : b
 const IKONY = new Set(['osadnik', 'wojownik', 'tarczownik', 'obronca', 'wlocznik', 'pikinier', 'procarz', 'procarz2', 'kusznik', 'zwiadowca', 'jezdziec', 'rycerz',
   'taran', 'katapulta', 'woz', 'rzemieslnik', 'krak', 'waligora', 'lech', 'rarog', 'leszy', 'wilkolak', 'planetnik', 'zmij', 'rusalka', 'kon', 'strzyga', 'bies',
   'wilk', 'niedzwiedz', 'topielec', 'poludnica', 'smok', 'sk_kwiat', 'sk_mis', 'sk_kaczka', 'sk_rog', 'sk_posazek', 'sk_luska',
-  'ratusz', 'dom', 'spichlerz', 'tartak', 'szopa', 'kopalnia', 'jarmark', 'pole', 'koszary', 'strzelnica', 'stajnia', 'kuznia', 'wieza', 'mur', 'brama', 'gontyna', 'warsztat']);
+  'ratusz', 'dom', 'spichlerz', 'tartak', 'szopa', 'kopalnia', 'jarmark', 'pole', 'koszary', 'strzelnica', 'stajnia', 'kuznia', 'wieza', 'mur', 'brama', 'gontyna', 'warsztat', 'cud']);
 // od wersji 27: ikony ulepszeń (ul_...) i mocy bogów (moc_...); awanse i dary dla stworów biorą ikonę jednostki
 for (const n of ['balistyka', 'bartnictwo', 'blanki', 'brama_kamien', 'brama_wal', 'bron1', 'bron2', 'bron3', 'budowniczowie', 'dar_slonca', 'deski', 'inzynierowie', 'jare_zboze', 'kilof', 'kilof_z', 'kosz', 'kupala', 'kuznia_swaroga', 'len_mokoszy', 'lunety', 'mistrz', 'monety', 'mrozoodporne', 'mur_cegla', 'mur_stal', 'murarze', 'nawadnianie', 'ogniste', 'pila', 'plecak1', 'plecak2', 'plecak3', 'pobor', 'poborcy', 'pociski1', 'pociski2', 'pociski3', 'rekawice', 'sciolka', 'siekiera_z', 'stada_welesa', 'swiety_zar', 'szyb', 'taczka', 'tarcze1', 'tarcze2', 'tarcze3', 'topor_peruna', 'trzy_swiaty', 'umocnienie', 'wagi', 'wiatr_w_plecy', 'wozek', 'wrzatek', 'zaprzeg', 'zbroja1', 'zbroja2', 'zbroja3', 'zimowe_futra']) IKONY.add('ul_' + n);
 for (const n of ['czady', 'drzenie', 'grom', 'mroz', 'ogien', 'rog', 'slonce', 'swietyOgien', 'urodzaj', 'wichura', 'wiosna', 'zgoda']) IKONY.add('moc_' + n);
@@ -1502,6 +1503,7 @@ function zniszczBudynek(b, wlasnaReka = false, od = null) {
   if (naEkranie(b)) EF.zawalenie(b);
   if (naEkranie(b) && !odglos('walenie', b.x, b.z, 1.2, 0)) dzwiek('zniszcz');
   if (b.typ === 'gontyna') skarbyZGontyny(b);
+  if (b.d.cud) cudUpadl(b);
   if (!wlasnaReka) {
     if (od && S.stat[od.strona]) S.stat[od.strona].zburzone++;
     // zostają ruiny (bez placu budowy); komputer odczeka, zanim postawi taki budynek znowu
@@ -1709,7 +1711,7 @@ function atakuj(u, dt) {
 }
 
 // ================= budynki =================
-function wysokoscBud(b) { return b.typ === 'wieza' ? [0, 4.2, 4.6, 5.4][b.poziom || 1] : { ratusz: 5.6, dom: 2.1, pole: 0.6, mur: 1.3, brama: 2.2 }[b.typ] || 2.0; }
+function wysokoscBud(b) { return b.typ === 'wieza' ? [0, 4.2, 4.6, 5.4][b.poziom || 1] : { ratusz: 5.6, cud: 5.8, dom: 2.1, pole: 0.6, mur: 1.3, brama: 2.2 }[b.typ] || 2.0; }
 function miejsceWolne(typ, i0, j0, margines = 0) {
   const w = BUDYNKI[typ].w;
   for (let j = j0 - margines; j < j0 + w + margines; j++) for (let i = i0 - margines; i < i0 + w + margines; i++) {
@@ -1804,6 +1806,7 @@ function ukonczBudynek(b) {
   if (b.plac) { b.mesh.remove(b.plac); b.plac = null; }
   if (b.strona === STRONA_GRACZA && !S.aiGracz) { dzwiek('buduj'); odglos(b.d.brama ? 'brama' : 'skrzyp', b.x, b.z, 0.7); toast(b.d.emoji + ' Gotowe: ' + b.d.nazwa); }
   S.stat[b.strona].budynki++;
+  if (b.d.cud) cudGotowy(b);
 }
 function ludnosc(strona) { let n = 0; for (const u of JED) if (u.strona === strona) n++; return n; }
 function limitLudnosci(strona) { let n = 0; for (const b of BUD) if (b.strona === strona && b.gotowy && b.d.ludnosc) n += b.d.ludnosc; return Math.min(MAKS_LUDNOSC, n); }
@@ -1815,6 +1818,7 @@ function budynkiDoEry(strona) { return BUD.filter(b => b.strona === strona && b.
 function brakBudynku(strona, typ) {
   const d = BUDYNKI[typ];
   if (d.era > S.era[strona]) return '🔒 Era ' + d.era;
+  if (d.cud && BUD.some(b => b.strona === strona && b.d.cud)) return 'Masz już tę świątynię';
   if (d.wymaga && !BUD.some(b => b.strona === strona && b.typ === d.wymaga && b.gotowy)) return '🔒 Najpierw: ' + BUDYNKI[d.wymaga].nazwa;
   return null;
 }
@@ -1968,6 +1972,38 @@ function aktualizujBudynek(b, dt) {
     }
   }
 }
+
+// ================= Cud: Świątynia w Arkonie =================
+// S.cuda: { id budynku: ile sekund zostało do zwycięstwa }; plac budowy ogłasza się od razu, żeby każdy zdążył zaatakować
+const czasMS = s => Math.floor(Math.max(0, s) / 60) + ':' + String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0');
+const czyjCud = strona => strona === STRONA_GRACZA ? 'Twoja' : ileStron() > 2 ? `${ZNAK_STRON[strona]} ${NAZWY_STRON[strona][0].toUpperCase() + NAZWY_STRON[strona].slice(1)}` : 'Wroga';
+function cudGotowy(b) {
+  (S.cuda || (S.cuda = {}))[b.id] = CUD.czas;
+  if (S.aiGracz) return;
+  if (b.strona === STRONA_GRACZA) { baner('🛕 Świątynia w Arkonie stoi!', `Obroń ją przez ${Math.round(CUD.czas / 60)} minut, a wygrasz`); dzwiek('era'); EF.fajerwerki(b.x, b.z); }
+  else { baner('🛕 ' + czyjCud(b.strona) + ' świątynia stoi!', wrogowie(STRONA_GRACZA, b.strona) ? `Zburz ją w ciągu ${Math.round(CUD.czas / 60)} minut, bo przegrasz!` : 'Twój sojusznik jest blisko zwycięstwa'); dzwiek('alarm'); ping = { x: b.x, z: b.z, t: 6 }; }
+}
+function cudUpadl(b) {
+  if (S.cuda) delete S.cuda[b.id];
+  if (!S.aiGracz) { toast(b.strona === STRONA_GRACZA ? '💥 Twoja Świątynia w Arkonie upadła!' : `💥 ${ZNAK_STRON[b.strona]} Świątynia komputera zburzona!`); }
+}
+function krokCudow(dt) {
+  for (const id in S.cuda || {}) {
+    const b = E.get(+id); if (!b) { delete S.cuda[id]; continue; }
+    const bylo = S.cuda[id]; S.cuda[id] -= dt;
+    if (!S.aiGracz) for (const p of [240, 60]) if (bylo > p && S.cuda[id] <= p) { toast(`🛕 ${czyjCud(b.strona)} świątynia: zostało ${p / 60} min`); dzwiek(b.strona === STRONA_GRACZA ? 'era' : 'alarm'); }
+    if (S.cuda[id] <= 0) { S.cudWygral = b.strona; S.wynik = wrogowie(STRONA_GRACZA, b.strona) ? 'przegrana' : 'wygrana'; koniecGry(); return; }
+  }
+}
+// ile zostało do końca: pasek pod nazwą ery (najpierw ten cud, któremu zostało najmniej)
+function odswiezCud() {
+  const el = $('h-cud'), l = Object.entries(S.cuda || {}).map(([id, t]) => [t, E.get(+id)]).filter(([, b]) => b).sort((a, b) => a[0] - b[0]);
+  const plac = !l.length && BUD.find(b => b.d.cud && !b.gotowy);
+  el.hidden = !l.length && !plac; if (el.hidden) return;
+  const b = plac || l[0][1]; el.classList.toggle('pelno', wrogowie(STRONA_GRACZA, b.strona));
+  el.textContent = `🛕 ${czyjCud(b.strona)} świątynia: ${plac ? 'budowa ' + Math.floor(b.postep * 100) + '%' : czasMS(l[0][0])}`; el.dataset.x = b.x; el.dataset.z = b.z;
+}
+$('h-cud').onclick = () => { const el = $('h-cud'); if (!el.dataset.x) return; kam.x = +el.dataset.x; kam.z = +el.dataset.z; dzwiek('klik'); };
 
 // ================= święte skarby i dzikie stwory =================
 // S.skarby: { id, typ, x, z, stan: 'lezy' | 'niesie' | 'gontyna', uid (kto niesie), bid i strona (w której Gontynie) }
@@ -2272,6 +2308,7 @@ function najblizszyWrog(strona, od) {
 }
 // cel fali ataku: losowo jeden z wrogich Dworków, bliższe częściej (przy kilku komputerach nie idą wszyscy na gracza)
 function celAtaku(strona, od) {
+  const cud = BUD.filter(b => b.d.cud && wrogowie(strona, b.strona)).sort((a, b) => (S.cuda && S.cuda[a.id] || 999) - (S.cuda && S.cuda[b.id] || 999))[0]; if (cud) return cud;
   const L = BUD.filter(b => b.typ === 'ratusz' && wrogowie(strona, b.strona));
   if (L.length < 2) return L[0] || null;
   const w = L.map(b => 1 / Math.max(1, dyst(b, od)) ** 2), suma = w.reduce((a, b) => a + b, 0);
@@ -2293,7 +2330,9 @@ function ai(strona, dt) {
   // rezerwa na nową erę
   const nastEra = NOWA_ERA[era + 1], celOs = T.osadnicy[era];
   const oszczedza = nastEra && osadnicy.length >= celOs - 3 && budynkiDoEry(strona) >= nastEra.budynki;
-  const rez = oszczedza ? nastEra.koszt : {};
+  // na Cud odkłada wszystko, ale dopiero gdy ma czym się bronić
+  const cudOd = CUD.komputer[trudnoscStrony(strona)], chceCud = era >= 4 && cudOd != null && S.czas > cudOd && !ma('cud') && !brakBudynku(strona, 'cud');
+  const rez = oszczedza ? nastEra.koszt : chceCud && wojsko.length >= 20 ? BUDYNKI.cud.koszt : {};
   const stacR = k => Object.entries(k).every(([s, v]) => zas[s] >= v + (rez[s] || 0));
 
   // 1. obrona: wrogowie blisko bazy
@@ -2308,7 +2347,7 @@ function ai(strona, dt) {
   // 2. budowniczowie
   for (const b of budowane) {
     const ilu = osadnicy.filter(o => o.zad && o.zad.typ === 'buduj' && o.zad.bid === b.id).length;
-    if (ilu < (b.w >= 3 ? 2 : 1)) {
+    if (ilu < (b.d.cud ? 6 : b.w >= 3 ? 2 : 1)) {
       const o = osadnicy.filter(o => !o.zad || o.zad.typ === 'zbieraj' && o.zad.sur !== 'zelazo').sort((a, c) => dyst(a, b) - dyst(c, b))[0];
       if (o) rozkazBuduj(o, b);
     }
@@ -2416,6 +2455,10 @@ function ai(strona, dt) {
     // żelaza bywa mało (złoża się kończą): dokupuje je za złoto, żeby robić lepsze wojsko i ulepszenia
     else if (zas.zelazo < 400 && zas.zloto >= cenaKupna(strona, 'zelazo') + 150) handluj(strona, 'zelazo', true);
   }
+  // 7c. Cud: gdy gra trwa długo, komputer (średni i trudny) buduje Świątynię w Arkonie
+  if (chceCud && !groz) {
+    if (stac(strona, BUDYNKI.cud.koszt)) { const b = aiPostaw(strona, 'cud', aiMiejsce('cud', ratusz.x - kier[0] * 9, ratusz.z - kier[1] * 9, 0, 12, 1, { x: ratusz.x, z: ratusz.z, r: 5.5 }), osadnicy); if (b && !S.aiGracz && wrogowie(STRONA_GRACZA, strona)) { toast(`${ZNAK_STRON[strona]} Komputer buduje Świątynię w Arkonie! Zburz ją, zanim będzie gotowa`); dzwiek('alarm'); ping = { x: b.x, z: b.z, t: 6 }; } }
+  }
   // 7b. rozbudowa ambon
   for (const w of moje) if (w.typ === 'wieza' && w.gotowy && !w.kolejka.length && !brakRozbudowy(w) && stacR(WIEZA_POZIOMY[(w.poziom || 1) + 1].koszt)) { dodajDoKolejki(w, 'rozb'); break; }
   // 8. nowa era
@@ -2442,11 +2485,15 @@ function ai(strona, dt) {
   }
   // 11. atak na wroga
   const gotowi = wojsko.filter(w => !w.zad || w.zad.typ === 'idz');
-  if (wrogi && S.czas >= A.nastAtak && !groz && gotowi.length >= Math.min(30, T.fala(A.fala))) {
+  // wrogi Cud: atakuje od razu, gdy ma choć 10 wojaków, i co minutę ponawia
+  if (S.cuda && Object.keys(S.cuda).some(id => { const b = E.get(+id); return b && wrogowie(strona, b.strona); })) A.nastAtak = Math.min(A.nastAtak, (A.cudAtak || -99) + 60);
+  if (wrogi && S.czas >= A.nastAtak && !groz && gotowi.length >= (A.nastAtak === (A.cudAtak || -99) + 60 ? 10 : Math.min(30, T.fala(A.fala)))) {
+    A.cudAtak = S.czas;
     // na łatwym poziomie komputer nie wysyła całego wojska naraz
     const wyslij = T.maksFala ? gotowi.slice(0, T.maksFala(A.fala)) : gotowi;
     const cel = celAtaku(strona, ratusz) || wrogi;
-    for (const w of wyslij) rozkazNaprzod(w, cel.x, cel.z);
+    // na wrogi Cud co drugi (i machiny) idzie prosto burzyć, reszta walczy z obrońcami
+    wyslij.forEach((w, i) => { if (cel.d.cud && (i % 2 || w.d.tylkoBudynki || w.d.oblezenie)) rozkazAtak(w, cel, { typ: 'naprzod', x: cel.x, z: cel.z }); else rozkazNaprzod(w, cel.x, cel.z); });
     A.fala++; A.nastAtak = S.czas + T.odstep; A.celAtaku = { x: cel.x, z: cel.z, t: S.czas };
     if (cel.strona === STRONA_GRACZA && strona !== STRONA_GRACZA && !S.aiGracz) { toast(`${ZNAK_STRON[strona]} Wojsko komputera rusza na twoją osadę!`); dzwiek('alarm'); }
   }
@@ -2553,7 +2600,7 @@ const EF = {
 // skąd leci dym z komina (budynki gracza i komputera są obrócone o pół obrotu)
 const KOMINY = { dom: [[-0.43, 1.92, -0.34]], kuznia: [[0.83, 2.42, -1.05]], ratusz: [] };
 // pochodnie zapalane o zmierzchu (słupki są w modelach) i zasięg ciepłego światła na ziemi w nocy
-const POCHODNIE = { ratusz: [[0.9, 1.28, 2.4], [-0.9, 1.28, 2.4]] };
+const POCHODNIE = { cud: [[1.25, 1.55, 1.75], [-1.25, 1.55, 1.75]], ratusz: [[0.9, 1.28, 2.4], [-0.9, 1.28, 2.4]] };
 const SWIATLA = { ratusz: [[0, 1.2, 5.6]], gontyna: [[-0.76, 1.03, 3.6], [0, 0, 2.6]], dom: [[0.1, 0.5, 2.5]], kuznia: [[0.4, 0.3, 3.4]], koszary: [[0, 0.6, 3]], wieza: [[0, 0.3, 2.6]], jarmark: [[0, 0, 3]],
   spichlerz: [[0, 0.6, 2.4]], stajnia: [[0, 0.2, 2.5]], strzelnica: [[-0.5, 0, 2.4]], kopalnia: [[-0.8, 0.8, 2.3]], cud: [[0, 0, 7]] };
 const SWIATLO_OGNIA = { ratusz: [0, 1.9, 3.4, 16], gontyna: [-0.76, 1, 1.5, 11], kuznia: [0.4, 1, 0.9, 9], cud: [0, 2.5, 3.6, 20] };
@@ -2621,6 +2668,7 @@ function emitujEfekty(dt) {
     // ognisko przy Gontynie pali się zawsze, pochodnie przy Grodzie i na Strażnicach od zmierzchu
     if (b.typ === 'gontyna' && b.gotowy) { if (Math.random() < 0.8) EF.ogien(b.x - 0.76 * obr, 0.22, b.z + 1.03 * obr); if (Math.random() < 0.12) EF.dym(b.x - 0.76 * obr, 0.6, b.z + 1.03 * obr, false, 0.6); }
     if (NOC.value > 0.25 && b.gotowy && kam.d < 60) for (const [ox, oy, oz] of POCHODNIE[b.typ] || []) if (Math.random() < 0.75) czastka(CZ_SWIAT, b.x + ox * obr + lo(-0.03, 0.03), oy, b.z + oz * obr + lo(-0.03, 0.03), 0, lo(0.4, 0.9), 0, lo(0.25, 0.45), 0.26, 0.06, 0.95, Math.random() < 0.5 ? '#ff8a2a' : '#ffc04a', 0, KSZ.plomien);
+    if (b.d.cud && b.gotowy && Math.random() < 0.7) czastka(CZ_SWIAT, b.x + lo(-0.5, 0.5), lo(4.2, 5.4), b.z - 0.65 * obr + lo(-0.5, 0.5), 0, lo(0.6, 1.4), 0, lo(1.2, 2.2), 0.3, 0.05, 1, Math.random() < 0.5 ? '#ffd84a' : '#fff3a8', 0, KSZ.iskra);
     const z = b.hp / b.max;
     if (b.gotowy && z < 0.6 && Math.random() < 0.5) EF.dym(b.x + lo(-b.w / 3, b.w / 3), wysokoscBud(b) * 0.7, b.z + lo(-b.w / 3, b.w / 3), true, 1 + b.w * 0.15);
     if (b.gotowy && z < 0.35) for (let i = 0; i < 2; i++) EF.ogien(b.x + lo(-b.w / 3, b.w / 3), wysokoscBud(b) * lo(0.4, 0.8), b.z + lo(-b.w / 3, b.w / 3));
@@ -2678,7 +2726,7 @@ function krokGry(dt) {
       scena.remove(p.mesh); POC.splice(i, 1);
     }
   }
-  cenyWracaja(dt); podatki(dt); krokCzarow(dt); krokSkarbow(dt);
+  cenyWracaja(dt); podatki(dt); krokCzarow(dt); krokSkarbow(dt); krokCudow(dt);
   for (let s = 1; s < ileStron(); s++) if (!(S.odpadli && S.odpadli[s])) ai(s, dt);
   if (S.aiGracz) ai(STRONA_GRACZA, dt);
   if ((S.sprzatanie = (S.sprzatanie || 0) + dt) > 20) { S.sprzatanie = 0; sprzatnijListy(); }
@@ -2912,18 +2960,7 @@ function zapiszGre() {
   zapis.gra = S.wynik ? null : stanDoZapisu();
   zapiszDysk();
 }
-// zapis z wersji 1: złoto zamieniamy na żelazo
-function przerobStaryZapis(o) {
-  const zm = z => { if (z && 'zloto' in z) { z.zelazo = (z.zelazo || 0) + z.zloto; delete z.zloto; } };
-  for (const z of o.zas || []) zm(z);
-  const zad = z => { if (!z) return; if (z.sur === 'zloto') z.sur = 'zelazo'; zad(z.potem); };
-  for (const j of o.jed || []) { if (j[6] === 'zloto') j[6] = 'zelazo'; zad(j[8]); }
-  o.v = 2;
-  // zapis sprzed złota: dokładamy złoto i ceny na Jarmarku
-  for (const z of o.zas || []) if (!('zloto' in z)) z.zloto = 0;
-}
 function wczytajGre(o) {
-  przerobStaryZapis(o);
   ustawMape(o.mapa || 192);
   wyczyscSwiat();
   S = { ...o }; delete S.zasoby; delete S.bud; delete S.jed; delete S.kamera;
@@ -3293,7 +3330,7 @@ function rysujMini() {
     for (const z0 of ZAS.values()) { const [x, y] = naMini(z0.x, z0.z); t.fillStyle = kol[z0.rodzaj]; t.fillRect(x - 0.8, y - 0.8, z0.rodzaj === 'drzewo' ? 1.6 : 2.2, z0.rodzaj === 'drzewo' ? 1.6 : 2.2); }
   }
   c.clearRect(0, 0, MINI, MINI); c.drawImage(miniTlo, 0, 0, MINI, MINI);
-  for (const b of BUD) { const [x, y] = naMini(b.x, b.z), r = b.w * MK * 0.75; c.fillStyle = MOD.KOLORY_STRON[b.strona]; c.fillRect(x - r, y - r, r * 2, r * 2); }
+  for (const b of BUD) { const [x, y] = naMini(b.x, b.z), r = b.w * MK * 0.75; c.fillStyle = MOD.KOLORY_STRON[b.strona]; c.fillRect(x - r, y - r, r * 2, r * 2); if (b.d.cud) { c.strokeStyle = '#ffd84a'; c.lineWidth = 1.5; c.strokeRect(x - r - 1.5, y - r - 1.5, r * 2 + 3, r * 2 + 3); } }
   for (const u of JED) { const [x, y] = naMini(u.x, u.z); c.fillStyle = KOLORY_MINI[u.strona] || '#ff6a5a'; c.fillRect(x - 1, y - 1, 2.2, 2.2); }
   for (const s of S.skarby || []) if (s.stan === 'lezy') { const [x, y] = naMini(s.x, s.z); c.fillStyle = '#2a1a05'; c.beginPath(); c.arc(x, y, s.typ === 'luska' ? 3.4 : 2.7, 0, 7); c.fill(); c.fillStyle = s.typ === 'luska' ? '#7dff6a' : '#ffd84a'; c.beginPath(); c.arc(x, y, s.typ === 'luska' ? 2.5 : 1.9, 0, 7); c.fill(); }
   // co widać na ekranie: od góry ekranu do panelu na dole (to, co zasłania panel, się nie liczy);
@@ -3881,6 +3918,7 @@ function odswiezHud() {
   $('b-bezczynni').querySelector('b').textContent = bezcz; $('b-bezczynni').classList.toggle('jest', bezcz > 0);
   $('b-wojsko').querySelector('b').textContent = JED.filter(u => u.strona === 0 && u.d.wojsko).length;
   $('zadanie').textContent = podpowiedz();
+  odswiezCud();
 }
 function podpowiedz() {
   const lud = JED.filter(u => u.strona === 0), os = lud.filter(u => u.typ === 'osadnik'), woj = lud.filter(u => u.d.wojsko);
@@ -3904,6 +3942,7 @@ function podpowiedz() {
   if (woj.length < 8) return '🛡️ Szkol wojsko w Dworze drużyny';
   if (S.era[0] === 2) return '🏯 Dotknij Grodu: następna era to Czasy Bohaterów';
   if (S.era[0] === 3 && woj.length >= 12) return '🏯 Dotknij Grodu: następna era to Czasy Bogów';
+  if (S.era[0] === 4 && !ma('cud') && woj.length >= 15 && Math.floor(S.czas / 20) % 2) return '🛕 Możesz też wygrać inaczej: zbuduj Świątynię w Arkonie i obroń ją przez 8 minut';
   return '🚩 Zaznacz wojsko ⚔️ i dotknij Grodu komputera';
 }
 let toastT = null;
@@ -4083,7 +4122,7 @@ function koniecGry() {
     pauza = true; ciszaMuzyki();
     dzwiek(wygral ? 'wygrana' : 'przegrana');
     $('k-tytul').textContent = wygral ? '🏆 Wygrana!' : 'Tym razem przegrana';
-    $('k-tekst').textContent = wygral ? (ileStron() > 2 ? 'Wszystkie wrogie grody upadły. Twoje plemię rządzi krainą!' : 'Gród komputera upadł. Twoje plemię rządzi krainą!') : 'Komputer zburzył twój Gród. Spróbuj jeszcze raz!';
+    $('k-tekst').textContent = S.cudWygral != null ? (wygral ? 'Świątynia Świętowita w Arkonie przetrwała. Bogowie są po twojej stronie!' : 'Komputer obronił swoją Świątynię w Arkonie. Następnym razem zburz ją szybciej!') : wygral ? (ileStron() > 2 ? 'Wszystkie wrogie grody upadły. Twoje plemię rządzi krainą!' : 'Gród komputera upadł. Twoje plemię rządzi krainą!') : 'Komputer zburzył twój Gród. Spróbuj jeszcze raz!';
     const s = S.stat[0];
     $('k-stat').innerHTML = `<span>⏱️ ${Math.floor(S.czas / 60)} min</span><span>🧺 zebrane: ${Math.floor(s.zebrane)}</span><span>🧑‍🌾 wyszkoleni: ${s.wyszkoleni}</span><span>⚔️ pokonani: ${s.pokonani}</span><span>💥 zburzone: ${s.zburzone}</span>`;
     pokazOkno('o-koniec');

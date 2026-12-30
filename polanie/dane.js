@@ -150,14 +150,19 @@ export const BUDYNKI = {
   gontyna: { nazwa: 'Gontyna', emoji: '🛕', w: 3, hp: 650, koszt: { drewno: 120, kamien: 30 }, czas: 30, era: 1, gontyna: true,
     opis: 'Świątynia z posągiem boga: osadnicy modlą się tu o łaskę ✨, tu przychodzą stwory' },
   warsztat: { nazwa: 'Warsztat', emoji: '🛠️', w: 3, hp: 600, koszt: { drewno: 200 }, czas: 35, era: 3, wymaga: 'kuznia', opis: 'Buduje tarany i katapulty' },
+  // Cud: kto ją zbuduje i utrzyma przez CUD.czas sekund, wygrywa grę (jedna na stronę)
+  cud: { nazwa: 'Świątynia w Arkonie', emoji: '🛕', w: 5, hp: 3000, koszt: { jagody: 1000, drewno: 1200, kamien: 1000, zelazo: 400, zloto: 400, laska: 50 }, czas: 600, era: 4, wymaga: 'gontyna', cud: true,
+    opis: 'Cud: zbuduj ją i obroń przez 8 minut, a wygrasz grę' },
 };
+// Cud: ile sekund trzeba go utrzymać i od kiedy (sekundy gry) może go budować komputer (null = nigdy)
+export const CUD = { czas: 480, komputer: { latwy: null, sredni: 2700, trudny: 2100 } };
 // rozbudowa strażnicy (w samej strażnicy): każdy stopień ma więcej życia, strzela dalej, mocniej i częściej
 export const WIEZA_POZIOMY = [null,
   { nazwa: 'Strażnica', emoji: '🗼', hp: 800, atak: 5, zasieg: 7.5, odstep: 1.6 },
   { nazwa: 'Wieża z kamienia', emoji: '🧱', hp: 1300, atak: 7, zasieg: 8.5, odstep: 1.4, era: 3, koszt: { kamien: 150, drewno: 50 }, czas: 40, opis: 'Grube kamienne ściany, strzela dalej i mocniej' },
   { nazwa: 'Gródek warowny', emoji: '🏰', hp: 2000, atak: 10, zasieg: 9.5, odstep: 1.2, era: 4, koszt: { kamien: 300, zelazo: 100, zloto: 100 }, czas: 60, opis: 'Najmocniejsza wieża w całej krainie' },
 ];
-export const KOLEJNOSC_BUDYNKOW = ['dom', 'spichlerz', 'tartak', 'szopa', 'kopalnia', 'pole', 'koszary', 'gontyna', 'mur', 'brama', 'strzelnica', 'stajnia', 'kuznia', 'jarmark', 'wieza', 'warsztat', 'ratusz'];
+export const KOLEJNOSC_BUDYNKOW = ['dom', 'spichlerz', 'tartak', 'szopa', 'kopalnia', 'pole', 'koszary', 'gontyna', 'mur', 'brama', 'strzelnica', 'stajnia', 'kuznia', 'jarmark', 'wieza', 'warsztat', 'ratusz', 'cud'];
 // handel na Targowisku: kupno i sprzedaż po 100 sztuk; ceny w srebrze zmieniają się po każdej transakcji i powoli wracają
 export const HANDEL = { ilosc: 100, ceny: { jagody: 100, drewno: 100, kamien: 120, zelazo: 150 }, sprzedaz: 0.6, zmiana: 0.06,
   // zysk z kursu wozu rośnie szybciej niż odległość, więc dalekie Targowisko daje więcej srebra na minutę

@@ -1044,6 +1044,35 @@ const BUD = {
     for (const [x, z] of [[-1.15, -1.2], [1.15, -1.2], [-1.15, 0.45]]) c.push(cz(cyl(0.04, 0.05, 1.3, 6), BAL, x, 0.65, z), st(cz(box(0.03, 0.4, 0.08), k, x + 0.04, 1.1, z), 2, 0, 0.06), cz(kula(0.05, 5), '#f2c94c', x, 1.33, z));
     return c;
   },
+  // Cud: Świątynia Świętowita w Arkonie: kamienny taras, świątynia z rzeźbionych bali z czerwonym, piętrowym dachem,
+  // ogrodzenie z rzeźbionych słupów, przed wejściem wielki czterolicy posąg z rogiem i dwa kosze z ogniem
+  cud(k, d) {
+    const Z = '#f2c94c', CZ = '#a5452f', c = [cz(box(4.7, 0.2, 4.7), KAMIEN2, 0, 0.1, 0), cz(box(4.2, 0.2, 4.2), KAMIEN, 0, 0.3, -0.1), cz(box(1.5, 0.14, 0.5), KAMIEN, 0, 0.14, 2.35),
+      ...zrab(0, -0.65, 2.7, 2.5, 1.5, 0.09, 0.4), cz(box(3.1, 0.1, 2.9), k, 0, 1.98, -0.65),
+      cz(dach4(2.6, 1.3), CZ, 0, 2.65, -0.65, 0, Math.PI / 4), ...zrab(0, -0.65, 1.25, 1.15, 0.55, 0.07, 2.85), cz(box(1.5, 0.09, 1.4), k, 0, 3.46, -0.65), cz(dach4(1.35, 1.5), CZ, 0, 4.25, -0.65, 0, Math.PI / 4),
+      cz(cyl(0.03, 0.05, 0.7, 6), Z, 0, 5.2, -0.65), cz(new THREE.TorusGeometry(0.2, 0.035, 6, 18), Z, 0, 5.5, -0.65), cz(kulaG(0.08, 8, 6), '#ffe39a', 0, 5.5, -0.65),
+      ...drzwi(0, 0.4, 0.68, 0.7, 1.05), ...okno(k, -0.9, 1.25, 0.7, 0, 1.2), ...okno(k, 0.9, 1.25, 0.7, 0, 1.2), ...okno(k, 1.45, 1.25, -0.65, Math.PI / 2, 1.2), ...okno(k, -1.45, 1.25, -0.65, -Math.PI / 2, 1.2)];
+    // złote gałki na rogach dachów
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) c.push(cz(kulaG(0.09, 7, 5), Z, x * 1.82, 2.05, -0.65 + z * 1.82),
+      cz(cyl(0.11, 0.13, 1.6, 8), BAL, x * 1.15, 1.2, -0.65 + z * 1.15 + (z > 0 ? 0.25 : -0.1)), cz(box(0.3, 0.12, 0.3), Z, x * 1.15, 1.92, -0.65 + z * 1.15 + (z > 0 ? 0.25 : -0.1)));
+    // sześciopłatkowa rozeta nad drzwiami
+    c.push(cz(cyl(0.26, 0.26, 0.05, 16), BIEL, 0, 1.68, 0.74, Math.PI / 2, 0, 0)); for (let i = 0; i < 6; i++) c.push(cz(kulaG(0.1, 6, 4), k, Math.cos(i * 1.047) * 0.13, 1.68 + Math.sin(i * 1.047) * 0.13, 0.77, 0, 0, i * 1.047, 1.1, 0.45, 0.3));
+    // wielki posąg Świętowita: cztery twarze, spiczasta czapa, róg w ręce, pas
+    const px = 0, pz = 1.62;
+    c.push(cz(box(0.95, 0.3, 0.7), KAMIEN2, px, 0.5, pz), cz(cyl(0.24, 0.33, 1.5, 8), '#b9a27a', px, 1.35, pz), cz(cyl(0.3, 0.3, 0.1, 8), k, px, 1.35, pz), cz(cyl(0.3, 0.24, 0.35, 8), '#a08a6e', px, 2.2, pz), cz(box(0.46, 0.5, 0.46), '#b9a27a', px, 2.6, pz));
+    for (let r = 0; r < 4; r++) { const a = r * Math.PI / 2, s = Math.sin(a), co = Math.cos(a), w = (u, y, o) => [px + s * o + co * u, y, pz + co * o - s * u];
+      c.push(cz(box(0.07, 0.2, 0.07), '#a08a6e', ...w(0, 2.6, 0.25), 0, a, 0), cz(box(0.36, 0.05, 0.05), '#7d6a52', ...w(0, 2.74, 0.245), 0, a, 0), cz(box(0.09, 0.045, 0.03), '#ffe39a', ...w(-0.11, 2.67, 0.24), 0, a, 0), cz(box(0.09, 0.045, 0.03), '#ffe39a', ...w(0.11, 2.67, 0.24), 0, a, 0),
+        cz(box(0.2, 0.04, 0.03), '#5a4a36', ...w(0, 2.46, 0.24), 0, a, 0), cz(stozek(0.1, 0.22, 5), '#7d6a52', ...w(0, 2.32, 0.22), Math.PI, a, 0)); }
+    c.push(cz(cyl(0.36, 0.33, 0.1, 10), '#7a4a26', px, 2.89, pz), cz(stozek(0.3, 0.5, 10), '#8a5c32', px, 3.18, pz), cz(kulaG(0.07, 7, 5), Z, px, 3.46, pz));
+    c.push(cz(new THREE.TorusGeometry(0.22, 0.05, 6, 12, Math.PI * 0.8), Z, px + 0.36, 1.75, pz + 0.16, 0, 0.3, 0.6), cz(box(0.08, 0.95, 0.03), METAL, px - 0.36, 1.35, pz + 0.12, 0, 0, 0.12), cz(box(0.26, 0.06, 0.06), Z, px - 0.42, 1.82, pz + 0.12, 0, 0, 0.12));
+    // ogrodzenie: rzeźbione słupy z głowami orłów i żerdzie; z przodu wejście
+    const sl = []; for (let i = -2; i <= 2; i++) { sl.push([i * 1.12, -2.25]); if (Math.abs(i) === 2) for (let j = -1; j <= 2; j++) sl.push([i * 1.12, j * 1.12]); if (Math.abs(i) === 1) sl.push([i * 1.2, 2.25]); }
+    for (const [x, z] of sl) c.push(cz(cyl(0.07, 0.09, 0.95, 6), BAL2, x, 0.6, z), cz(box(0.16, 0.12, 0.16), k, x, 0.85, z), cz(kulaG(0.09, 7, 5), '#a87443', x, 1.13, z), cz(stozek(0.04, 0.12, 5), Z, x, 1.12, z + 0.11, Math.PI / 2, 0, 0));
+    for (const y of [0.45, 0.72]) c.push(cz(box(4.48, 0.05, 0.05), BAL, 0, y, -2.25), cz(box(0.05, 0.05, 4.48), BAL, -2.24, y, 0), cz(box(0.05, 0.05, 4.48), BAL, 2.24, y, 0));
+    // kosze z ogniem i chorągwie
+    for (const sx of [-1, 1]) c.push(cz(cyl(0.05, 0.07, 0.9, 6), '#4a4f57', sx * 1.25, 0.8, 1.75), cz(cyl(0.2, 0.1, 0.2, 8), '#555b63', sx * 1.25, 1.32, 1.75), cz(stozek(0.14, 0.26, 6), OGIEN, sx * 1.25, 1.52, 1.75), ...flaga(k, sx * 2.05, 0.2, 2.15, 2.3));
+    return c;
+  },
   warsztat(k, d) {
     const c = [];
     for (const [x, z] of [[-1.15, -1.1], [1.15, -1.1], [-1.15, 0.3], [1.15, 0.3]]) c.push(cz(cyl(0.08, 0.09, 1.5, 6), BAL, x, 0.75, z));
