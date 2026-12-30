@@ -109,8 +109,9 @@ function tylkoGlowa(scena) {
 }
 const SKORA = '#f3d2b8', WLOSY = ['#6b4528', '#c9a46a', '#8a4a22', '#3a2a1e', '#a08a70'];
 function przygotuj() {
+  P.cialo_m = { scene: SU.clone(P.glowa_m.scene) }; // całe umięśnione ciało (Wilkołak, Bies); głowy niżej są z niego wycinane
   tylkoGlowa(P.glowa_m.scene); tylkoGlowa(P.glowa_k.scene);
-  for (const n of PLIKI) P[n].scene.traverse(m => {
+  for (const n of [...PLIKI, 'cialo_m']) P[n].scene.traverse(m => {
     if (!m.isMesh) return;
     const skora = /regular|superhero/i.test(m.material.name || '') || /regular|superhero/i.test(m.material.map && m.material.map.name || '');
     m.material = lambert(m.material, skora ? SKORA : null);
@@ -154,13 +155,50 @@ const PRZEDMIOTY = {
   miecz: () => [bryla(new THREE.BoxGeometry(0.05, 0.012, 0.7), MET, 0, 0, 0.42), bryla(new THREE.BoxGeometry(0.2, 0.03, 0.03), '#5a3518', 0, 0, 0.07), bryla(new THREE.CylinderGeometry(0.016, 0.016, 0.12, 6), DRZ, 0, 0, 0, Math.PI / 2)],
   topor: () => [bryla(new THREE.CylinderGeometry(0.02, 0.024, 0.8, 6), DRZ, 0, 0, 0.24, Math.PI / 2), bryla(new THREE.BoxGeometry(0.02, 0.22, 0.14), MET, 0, 0.08, 0.58)],
   wlocznia: () => [bryla(new THREE.CylinderGeometry(0.016, 0.016, 1.9, 6), DRZ, 0, 0, 0.35, Math.PI / 2), bryla(new THREE.ConeGeometry(0.035, 0.2, 6), MET, 0, 0, 1.38, Math.PI / 2)],
+  sierp2: () => [bryla(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 6), DRZ, 0, 0, 0.06, Math.PI / 2), bryla(new THREE.TorusGeometry(0.2, 0.02, 4, 14, Math.PI * 1.15), MET, 0, 0.12, 0.3, 0, Math.PI / 2, 0)],
+  pien: () => [bryla(new THREE.CylinderGeometry(0.05, 0.13, 1.05, 8), '#6b4527', 0, 0, 0.42, Math.PI / 2), ...[0.55, 0.75, 0.9].map((z, i) => bryla(new THREE.ConeGeometry(0.03, 0.12, 5), DRZ, Math.cos(i * 2.2) * 0.11, Math.sin(i * 2.2) * 0.11, z, i ? 0 : Math.PI, 0, -Math.PI / 2 + i * 2.2))],
+  laska: () => [bryla(new THREE.CylinderGeometry(0.018, 0.024, 1.7, 6), DRZ, 0, 0, 0.25, Math.PI / 2), bryla(new THREE.IcosahedronGeometry(0.075), '#bfe6ff', 0, 0, 1.12)],
+  kopia: () => [bryla(new THREE.CylinderGeometry(0.018, 0.02, 2.3, 6), DRZ, 0, 0, 0.5, Math.PI / 2), bryla(new THREE.ConeGeometry(0.04, 0.24, 6), MET, 0, 0, 1.76, Math.PI / 2)],
   proca: () => [bryla(new THREE.SphereGeometry(0.035, 6, 4), '#7d838c', 0, -0.04, 0.05)],
   luk: () => [bryla(new THREE.TorusGeometry(0.42, 0.014, 4, 16, Math.PI * 0.9), DRZ, 0, 0, 0, 0, Math.PI / 2, Math.PI / 2 - Math.PI * 0.45)],
 };
 // tarcza z desek pomalowana na kolor strony, na lewej ręce
-function tarcza(strona) { const g = new THREE.Group(); g.add(bryla(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 16), KOLORY_STRON[strona], 0, 0, 0, 0, 0, Math.PI / 2, 'drewno'), bryla(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 10), MET, -0.02, 0, 0, 0, 0, Math.PI / 2), bryla(new THREE.TorusGeometry(0.24, 0.015, 4, 20), DRZ, 0, 0, 0, 0, Math.PI / 2, 0)); return g; }
+// tarcza Lecha: czerwona z białym orłem
+function tarczaOrla() {
+  const g = tarcza(1, '#b3261e'), B = '#f4f4f0';
+  g.add(bryla(new THREE.SphereGeometry(0.05, 7, 5), B, -0.03, 0.1, 0), bryla(new THREE.BoxGeometry(0.02, 0.17, 0.09), B, -0.03, 0, 0), ...[-1, 1].map(s => bryla(new THREE.BoxGeometry(0.02, 0.15, 0.09), B, -0.03, 0.03, s * 0.1, s * 0.5)), bryla(new THREE.BoxGeometry(0.02, 0.07, 0.12), B, -0.03, -0.12, 0));
+  return g;
+}
+function tarcza(strona, kolor) { const g = new THREE.Group(); g.add(bryla(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 16), kolor || KOLORY_STRON[strona], 0, 0, 0, 0, 0, Math.PI / 2, 'drewno'), bryla(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 10), MET, -0.02, 0, 0, 0, 0, Math.PI / 2), bryla(new THREE.TorusGeometry(0.24, 0.015, 4, 20), DRZ, 0, 0, 0, 0, Math.PI / 2, 0)); return g; }
 // stożkowy hełm (szyszak) bez nosala: słowiański, nie wikiński (STYL.md)
 function helm() { const g = new THREE.Group(); g.add(bryla(new THREE.ConeGeometry(0.115, 0.2, 12), MET, 0, 0.14, -0.01), bryla(new THREE.CylinderGeometry(0.117, 0.117, 0.03, 12), MET2, 0, 0.045, -0.01), bryla(new THREE.SphereGeometry(0.02, 6, 4), MET, 0, 0.25, -0.01)); return g; }
+// ---------- ozdoby bohaterów i stworów ----------
+const dwustronny = new Map();
+const matD = (k, rodzaj) => { const klucz = k + rodzaj; if (!dwustronny.has(klucz)) { const m = mat(k, rodzaj).clone(); m.side = THREE.DoubleSide; dwustronny.set(klucz, m); } return dwustronny.get(klucz); };
+const swieci = new Map(); const matSwiatla = k => { if (!swieci.has(k)) swieci.set(k, new THREE.MeshBasicMaterial({ color: k })); return swieci.get(k); };
+function korona() { const g = new THREE.Group(), Z = '#f2c94c'; g.add(bryla(new THREE.CylinderGeometry(0.115, 0.108, 0.07, 16, 1, true), Z, 0, 0, 0)); g.children[0].material = matD(Z, 'metal'); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; g.add(bryla(new THREE.ConeGeometry(0.028, 0.09, 4), Z, Math.cos(a) * 0.108, 0.07, Math.sin(a) * 0.108), bryla(new THREE.SphereGeometry(0.014, 5, 4), i % 2 ? '#c2263a' : '#4a78c8', Math.cos(a) * 0.116, 0, Math.sin(a) * 0.116)); } return g; }
+// płaszcz: lekko wygięta płachta od ramion do łydek
+function plaszcz(kolor, dl = 1.05) { const geo = new THREE.CylinderGeometry(0.2, 0.31, dl, 10, 4, true, Math.PI * 0.6, Math.PI * 0.8).translate(0, -dl / 2, 0).rotateX(-0.3), m = new THREE.Mesh(geo, matD(kolor, 'welna')); return m; }
+function suknia(kolor, brzeg) { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.41, 0.94, 18, 1, true), matD(kolor, 'len')), new THREE.Mesh(new THREE.CylinderGeometry(0.402, 0.415, 0.05, 18, 1, true).translate(0, -0.44, 0), matD(brzeg, 'welna'))); return g; }
+function wianek(typ) { const g = new THREE.Group(); g.add(bryla(new THREE.TorusGeometry(0.115, 0.022, 5, 16), typ === 'klosy' ? '#b98d2e' : '#4a8f3a', 0, 0, 0, Math.PI / 2));
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, x = Math.cos(a) * 0.118, z = Math.sin(a) * 0.118; g.add(typ === 'klosy' ? bryla(new THREE.ConeGeometry(0.018, 0.13, 4), i % 3 ? '#e2b65a' : '#c2263a', x, 0.06, z, Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5) : bryla(new THREE.SphereGeometry(0.032, 6, 4), ['#ffffff', '#ffd84a', '#ff9ccc'][i % 3], x, 0.015, z)); } return g; }
+function oczyStwora(kolor, r = 0.02, y = 0.09, z = 0.105, x = 0.034) { const g = new THREE.Group(); for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 6, 5), matSwiatla(kolor)); m.position.set(s * x, y, z); g.add(m); } return g; }
+// głowa wilka: pysk, uszy, zęby, żółte oczy; głowa Biesa: rogi, pysk, czerwone oczy
+function glowaWilka(k, k2) { const g = new THREE.Group(), f = 'futro';
+  g.add(bryla(new THREE.SphereGeometry(0.15, 12, 9), k, 0, 0.1, 0.01, 0, 0, 0, f), bryla(new THREE.CylinderGeometry(0.05, 0.095, 0.2, 9), k, 0, 0.06, 0.2, Math.PI / 2, 0, 0, f), bryla(new THREE.SphereGeometry(0.03, 6, 5), '#17120f', 0, 0.085, 0.31), bryla(new THREE.BoxGeometry(0.075, 0.02, 0.14), '#f4f0e6', 0, 0.015, 0.21), bryla(new THREE.CylinderGeometry(0.035, 0.06, 0.15, 8), k2, 0, -0.015, 0.17, Math.PI / 2 + 0.25, 0, 0, f));
+  for (const s of [-1, 1]) g.add(bryla(new THREE.ConeGeometry(0.05, 0.17, 5), k2, s * 0.09, 0.27, -0.02, -0.15, 0, s * -0.2, f)); 
+  for (let i = 0; i < 6; i++) g.add(bryla(new THREE.ConeGeometry(0.05, 0.2, 5), k2, Math.cos(i * 0.63) * 0.13, -0.04, -0.08 + Math.sin(i * 0.63) * -0.05, Math.PI + 0.5, 0, Math.cos(i * 0.63) * 0.6, f));
+  g.add(oczyStwora('#ffe14a', 0.024, 0.14, 0.125, 0.06)); return g; }
+function glowaBiesa(k, k2) { const g = new THREE.Group(), f = 'futro', R = '#d9c7a3';
+  g.add(bryla(new THREE.SphereGeometry(0.16, 12, 9), k, 0, 0.09, 0, 0, 0, 0, f), bryla(new THREE.SphereGeometry(0.085, 9, 7), k2, 0, 0.03, 0.13, 0, 0, 0, f), bryla(new THREE.BoxGeometry(0.1, 0.022, 0.03), '#f4f0e6', 0, 0, 0.2), bryla(new THREE.BoxGeometry(0.2, 0.035, 0.05), k2, 0, 0.17, 0.13, 0, 0, 0, f));
+  for (const s of [-1, 1]) { g.add(bryla(new THREE.CylinderGeometry(0.03, 0.05, 0.2, 7), R, s * 0.16, 0.24, 0, 0, 0, s * -0.9), bryla(new THREE.CylinderGeometry(0.018, 0.03, 0.17, 7), R, s * 0.255, 0.36, 0.02, 0.2, 0, s * -0.25), bryla(new THREE.ConeGeometry(0.018, 0.14, 6), R, s * 0.25, 0.5, 0.06, 0.4, 0, s * 0.35), bryla(new THREE.ConeGeometry(0.035, 0.14, 5), k2, s * 0.17, 0.1, -0.01, 0, 0, s * -1.5, f)); }
+  g.add(bryla(new THREE.ConeGeometry(0.07, 0.24, 7), k2, 0, -0.13, 0.12, Math.PI - 0.2, 0, 0, f), oczyStwora('#ff3a2a', 0.019, 0.115, 0.148, 0.055)); return g; }
+function ogon(k, dl, chwost) { const g = new THREE.Group(); g.add(bryla(new THREE.CapsuleGeometry(chwost ? 0.025 : 0.06, dl, 3, 7), k, 0, -dl * 0.4, -dl * 0.35, 0.7, 0, 0, 'futro')); if (chwost) g.add(bryla(new THREE.SphereGeometry(0.07, 7, 5), k, 0, -dl * 0.82, -dl * 0.72, 0, 0, 0, 'futro')); return g; }
+function chmury() { const g = new THREE.Group(), m = mat('#e4eaf2', 'len'), k = new THREE.SphereGeometry(1, 9, 7); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; for (const [dx, dy, r] of [[0, 0, 0.17], [0.13, -0.03, 0.12], [-0.13, -0.02, 0.13]]) { const c = new THREE.Mesh(k, m); c.position.set(Math.cos(a) * 0.55 + dx * -Math.sin(a), 2.05 + (i % 3) * 0.1 + dy, Math.sin(a) * 0.55 + dx * Math.cos(a)); c.scale.set(r, r * 0.75, r); g.add(c); } } return g; }
+const MAT_FUTRA = new Map();
+function matFutra(k) { if (!MAT_FUTRA.has(k)) { const t = new THREE.TextureLoader().load(FOLDER_FAKTUR + 'futro.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 5); MAT_FUTRA.set(k, new THREE.MeshLambertMaterial({ color: new THREE.Color(k).multiplyScalar(2.1), map: t })); } return MAT_FUTRA.get(k); }
+const ODCIENIE = new Map();
+function odcien(m, k) { const klucz = m.uuid + k; if (!ODCIENIE.has(klucz)) { const n = m.clone(); n.color.multiply(new THREE.Color(k)); ODCIENIE.set(klucz, n); } return ODCIENIE.get(klucz); }
 // stroje w kolorze strony: w fakturze przefarbowujemy jasną lnianą koszulę chłopa i zielone części stroju myśliwego
 // (cieniowanie zostaje, zmienia się tylko barwa), po tym widać, czyj to człowiek. Do tego malowane faktury:
 // splot lnu na koszuli, sukno na kaftanach i spodniach, skóra na pasach, butach i torbach (powtarzane co FAKT_KAFEL pikseli)
@@ -186,10 +224,10 @@ function farbuj(obraz, mysliwy, kolor) {
   c.putImageData(d, 0, 0);
   const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-function materialStrony(m, strona) {
-  const klucz = m.uuid + '|' + strona;
+function materialStrony(m, strona, kolor) {
+  const klucz = m.uuid + '|' + (kolor || strona);
   if (!MAT_STRONY.has(klucz)) {
-    const mapa = farbuj(m.map.image, /ranger/i.test(m.map.name), KOLORY_STRON[strona]);
+    const mapa = farbuj(m.map.image, /ranger/i.test(m.map.name), kolor || KOLORY_STRON[strona]);
     MAT_STRONY.set(klucz, new THREE.MeshLambertMaterial({ map: mapa, color: m.color.clone(), side: THREE.DoubleSide }));
   }
   return MAT_STRONY.get(klucz);
@@ -208,6 +246,21 @@ const WYGLAD = {
   procarz: w => ({ stroj: w % 3 === 2 ? 'mysliwa' : 'mysliwy', kobieta: w % 3 === 2, broda: w % 2 === 0, prawa: 'proca' }),
   procarz2: w => ({ stroj: w % 3 === 2 ? 'mysliwa' : 'mysliwy', kobieta: w % 3 === 2, broda: w % 2 === 0, lewa: 'luk' }),
   kusznik: w => ({ stroj: 'mysliwy', broda: true, helm: true, lewa: 'luk' }),
+  // jeźdźcy: jazda = siedzi w siodle, konia rysuje gra (konJezdzca w modele.js)
+  zwiadowca: w => ({ stroj: 'mysliwy', broda: w % 2 === 0, wlosy: 'wlosy_krotkie', prawa: 'kopia', jazda: 1 }),
+  jezdziec: w => ({ stroj: 'mysliwy', broda: true, helm: true, prawa: 'kopia', tarcza: true, jazda: 1 }),
+  rycerz: w => ({ stroj: 'mysliwy', broda: true, helm: true, prawa: 'miecz', tarcza: true, jazda: 1.12, plaszcz: '#8e2f1f' }),
+  // bohaterowie z podań
+  krak: () => ({ stroj: 'mysliwy', broda: true, wlosy: 'wlosy_krotkie', kolorWlosow: '#7a4e2c', prawa: 'miecz', korona: true, bezKaptura: true, plaszcz: '#b3261e', skala: 1.14 }),
+  waligora: () => ({ stroj: 'chlop', broda: true, wlosy: 'wlosy_sciete', kolorWlosow: '#a8632e', prawa: 'pien', skala: 1.42, futro: '#7a5a3c' }),
+  lech: () => ({ stroj: 'mysliwy', broda: true, helm: true, prawa: 'kopia', tarcza: 'orzel', bezKaptura: true, plaszcz: '#ece6d8', skala: 1.18 }),
+  // stwory w ludzkiej postaci; kolor = strój (zamiast koloru strony, wtedy strona to szarfa), odcien = skóra
+  rusalka: () => ({ stroj: 'chlopka', kobieta: true, wlosy: 'wlosy_dlugie', kolorWlosow: '#3f9a72', kolor: '#7fc8b4', odcien: '#cdeee2', suknia: '#8fd4c2', wianek: 'kwiaty', szarfa: true, czar: true, skala: 1.05 }),
+  poludnica: () => ({ stroj: 'chlopka', kobieta: true, wlosy: 'wlosy_dlugie', kolorWlosow: '#e0c46a', kolor: '#efe6d0', suknia: '#efe6d0', brzeg: '#b3261e', wianek: 'klosy', prawa: 'sierp2', skala: 1.1 }),
+  strzyga: () => ({ stroj: 'chlopka', kobieta: true, wlosy: 'wlosy_dlugie', kolorWlosow: '#15131c', kolor: '#6d6394', odcien: '#d3e4f4', suknia: '#453c63', plaszcz: '#2f2946', oczy: '#ff3a2a', szarfa: true, atak: 'Punch_Cross', skala: 1.14 }),
+  planetnik: () => ({ stroj: 'chlop', broda: true, wlosy: 'wlosy_dlugie', kolorWlosow: '#dfe6ec', kolor: '#5f6b7a', suknia: '#55616f', brzeg: '#c9d6e2', plaszcz: '#3f4a57', prawa: 'laska', chmury: true, szarfa: true, czar: true, skala: 1.08 }),
+  wilkolak: () => ({ cialo: '#6f6a68', cialo2: '#4a4644', glowa: 'wilk', ogon: 0.4, szarfa: true, atak: 'Punch_Cross', idle: 'Sword_Idle', skala: 1.26 }),
+  bies: () => ({ cialo: '#523a2b', cialo2: '#33241b', glowa: 'bies', ogon: 0.6, chwost: true, szarfa: true, atak: 'Sword_Attack', idle: 'Sword_Idle', skala: 1.72 }),
 };
 export const ma = typ => !!WYGLAD[typ] || stworyGotowe && !!STW[typ];
 
@@ -236,12 +289,15 @@ export function stworz(typ, strona, w = 0) {
   if (stworyGotowe && STW[typ]) return stworzStwora(typ, strona, w);
   if (!gotowe || !WYGLAD[typ]) return null;
   const opis = WYGLAD[typ](w);
-  const obj = new THREE.Group(), cialo = SU.clone(P[opis.stroj].scene);
-  obj.add(cialo); cialo.scale.setScalar(SKALA); cialo.updateMatrixWorld(true);
+  const obj = new THREE.Group(), cialo = SU.clone(P[opis.cialo ? 'cialo_m' : opis.stroj].scene);
+  obj.add(cialo); cialo.scale.setScalar(SKALA * (opis.skala || 1)); cialo.updateMatrixWorld(true);
   const kosci = {}; cialo.traverse(n => { if (n.isBone) kosci[n.name] = n; });
-  dolacz(cialo, kosci, opis.kobieta ? P.glowa_k : P.glowa_m);
-  if (opis.wlosy && !opis.helm) dolacz(cialo, kosci, P[opis.wlosy], WLOSY[(w + strona) % WLOSY.length]);
-  if (opis.broda) dolacz(cialo, kosci, P.broda, WLOSY[(w + strona) % WLOSY.length]);
+  if (opis.bezKaptura) cialo.traverse(m => { if (/hood/i.test(m.name)) m.visible = false; });
+  const kWl = opis.kolorWlosow || WLOSY[(w + strona) % WLOSY.length];
+  if (!opis.cialo) dolacz(cialo, kosci, opis.kobieta ? P.glowa_k : P.glowa_m);
+  if (opis.wlosy && !opis.helm) dolacz(cialo, kosci, P[opis.wlosy], kWl);
+  if (opis.broda) dolacz(cialo, kosci, P.broda, kWl);
+  if (opis.odcien) cialo.traverse(m => { if (m.isMesh && !/hair/i.test(m.material.map && m.material.map.name || '')) m.material = odcien(m.material, opis.odcien); });
   // przedmioty w pozycji spoczynkowej: modele mają ręce opuszczone (lekko na boki), dłonie przy biodrach
   const cialoOdwr = new THREE.Matrix4().copy(cialo.matrixWorld).invert();
   const wModelu = kosc => { kosc.updateWorldMatrix(true, false); return new THREE.Matrix4().multiplyMatrices(cialoOdwr, kosc.matrixWorld); };
@@ -259,22 +315,38 @@ export function stworz(typ, strona, w = 0) {
   if (opis.prawa) przedmioty.prawa = wDloni('hand_r', opis.prawa);
   if (opis.lewa) przedmioty.lewa = wDloni('hand_l', opis.lewa);
   if (opis.tarcza && kosci.lowerarm_l) {
-    const t = tarcza(strona), m = wModelu(kosci.lowerarm_l), p = new THREE.Vector3().setFromMatrixPosition(m);
+    const t = opis.tarcza === 'orzel' ? tarczaOrla() : tarcza(strona), m = wModelu(kosci.lowerarm_l), p = new THREE.Vector3().setFromMatrixPosition(m);
     t.position.set(p.x - 0.09, p.y - 0.05, p.z + 0.05); t.updateMatrix(); t.applyMatrix4(new THREE.Matrix4().copy(m).invert()); kosci.lowerarm_l.add(t);
   }
   if (opis.helm && kosci.Head) {
     const h = helm(), m = wModelu(kosci.Head), p = new THREE.Vector3().setFromMatrixPosition(m);
     h.position.set(p.x, p.y + 0.07, p.z + 0.01); h.scale.setScalar(1.12); h.updateMatrix(); h.applyMatrix4(new THREE.Matrix4().copy(m).invert()); kosci.Head.add(h);
   }
+  // ozdoby przypięte do kości, położenie liczone od kości w pozycji spoczynkowej
+  const naKosc = (nazwa, g, x, y, z) => { const kosc = kosci[nazwa]; if (!kosc) return; const m = wModelu(kosc), p = new THREE.Vector3().setFromMatrixPosition(m); g.position.set(p.x + x, p.y + y, p.z + z); g.updateMatrix(); g.applyMatrix4(new THREE.Matrix4().copy(m).invert()); kosc.add(g); };
+  if (opis.korona) naKosc('Head', korona(), 0, 0.19, 0.0);
+  if (opis.wianek) naKosc('Head', wianek(opis.wianek), 0, 0.17, 0.0);
+  if (opis.oczy) naKosc('Head', oczyStwora(opis.oczy), 0, 0, 0);
+  if (opis.glowa) { const g = opis.glowa === 'wilk' ? glowaWilka(opis.cialo, opis.cialo2) : glowaBiesa(opis.cialo, opis.cialo2); g.scale.setScalar(1.2); naKosc('Head', g, 0, 0, 0.01); }
+  if (opis.plaszcz) naKosc('spine_03', plaszcz(opis.plaszcz, opis.jazda ? 0.7 : 1.05), 0, 0.19, 0.03);
+  if (opis.futro) { for (const s of [-1, 1]) naKosc('spine_03', bryla(new THREE.SphereGeometry(0.125, 9, 6).scale(1.15, 0.6, 1.2), opis.futro, 0, 0, 0, 0, 0, s * -0.3, 'futro'), s * 0.15, 0.17, -0.02); }
+  if (opis.suknia) naKosc('pelvis', suknia(opis.suknia, opis.brzeg || KOLORY_STRON[strona]), 0, -0.36, 0);
+  if (opis.szarfa) { const g = new THREE.Group(); g.add(bryla(new THREE.TorusGeometry(opis.cialo ? 0.148 : 0.2, 0.024, 6, 20), KOLORY_STRON[strona], 0, 0, 0, Math.PI / 2, 0, 0, 'welna'), bryla(new THREE.BoxGeometry(0.09, 0.34, 0.03), KOLORY_STRON[strona], 0.07, -0.17, opis.cialo ? 0.14 : 0.21, -0.1, 0, 0.08, 'welna')); g.scale.set(opis.cialo ? 1.12 : 1, 1, opis.cialo ? 1.05 : 0.9); naKosc('pelvis', g, 0, 0.07, 0); }
+  if (opis.ogon) naKosc('pelvis', ogon(opis.cialo2, opis.ogon, opis.chwost), 0, 0, -0.12);
+  if (opis.chmury) { const g = chmury(); g.scale.setScalar(SKALA * 1.05); obj.add(g); obj.userData.chmury = g; }
+  if (opis.cialo) { const f = matFutra(opis.cialo); cialo.traverse(m => { if (m.isSkinnedMesh) m.material = f; }); }
   // kolor strony: koszula chłopa albo zielone części stroju myśliwego są przefarbowane na kolor strony
-  cialo.traverse(m => { if (m.isMesh && m.material.map && /peasant|ranger/i.test(m.material.map.name || '')) m.material = materialStrony(m.material, strona); });
+  cialo.traverse(m => { if (m.isMesh && m.material.map && /peasant|ranger/i.test(m.material.map.name || '')) m.material = opis.odcien ? odcien(materialStrony(m.material, strona, opis.kolor), opis.odcien) : materialStrony(m.material, strona, opis.kolor); });
   const mixer = new THREE.AnimationMixer(cialo);
   const akcje = {};
   let teraz = [], terazNazwa = null;
   // graj('TRENING') = bieg bokserski: nogi truchtają w miejscu, a ręce na zmianę wyprowadzają ciosy (dwa ruchy naraz)
   function graj(nazwa, szybkosc = 1, raz = false) {
+    if (raz && obj.userData.chmury) obj.userData.chmury.visible = false; // Płanetnik pada, chmurki znikają
     if (terazNazwa === nazwa) { for (const a of teraz) a.timeScale = a.userData && a.userData.stala ? a.timeScale : szybkosc; return; }
-    const klipy = nazwa === 'TRENING' ? [czescRuchu('Jog_Fwd_Loop', false), ciosyNaZmiane()] : [RUCHY[nazwa]];
+    // jeźdźcy siedzą, a zjawy w długich sukniach suną nad ziemią: nogi osobno, góra ciała rusza się normalnie
+    const chodzi = /^(Walk|Jog)/.test(nazwa);
+    const klipy = (opis.jazda || opis.suknia) && !raz ? [opis.jazda ? pozaJazdy() : czescRuchu('Idle_Loop', false), czescRuchu(chodzi || !RUCHY[nazwa] ? (opis.suknia ? 'Walk_Loop' : 'Idle_Loop') : nazwa, true)] : nazwa === 'TRENING' ? [czescRuchu('Jog_Fwd_Loop', false), ciosyNaZmiane()] : [RUCHY[nazwa]];
     if (!klipy[0]) return;
     const nowe = klipy.map((k, i) => {
       let a = akcje[k.name];
@@ -282,6 +354,7 @@ export function stworz(typ, strona, w = 0) {
       // bieg bokserski: jeden krok = jedno uderzenie; w biegu są 2 kroki na powtórzenie, w ciosach 2 uderzenia (lewa, prawa)
       a.timeScale = nazwa === 'TRENING' ? KROKI_NA_SEKUNDE / 2 * k.duration : szybkosc;
       a.userData = { stala: nazwa === 'TRENING' };
+      if (teraz.includes(a)) return a; // nogi jeźdźca zostają w siodle
       a.reset().fadeIn(0.22).play();
       return a;
     });
@@ -292,6 +365,20 @@ export function stworz(typ, strona, w = 0) {
     teraz = nowe; terazNazwa = nazwa;
   }
   return { obj, mixer, graj, przedmioty, opis, typ, kosci };
+}
+// jeździec: uda do przodu i na boki, łydki w dół (liczone raz ze szkieletu w spoczynku), góra ciała rusza się zwykłymi ruchami
+function pozaJazdy() {
+  if (CZESCI.has('jazda')) return CZESCI.get('jazda');
+  const o = SU.clone(P.mysliwy.scene), mx = new THREE.AnimationMixer(o); mx.clipAction(RUCHY.Idle_Loop).play(); mx.setTime(0.01); o.updateMatrixWorld(true);
+  const kosc = {}, slady = [], X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), q = () => new THREE.Quaternion(); o.traverse(n => { if (n.isBone) kosc[n.name] = n; });
+  for (const s of ['l', 'r']) {
+    const udo = kosc['thigh_' + s], lyd = kosc['calf_' + s], zn = Math.sign(udo.getWorldPosition(new THREE.Vector3()).x) || 1, rozkrok = q().setFromAxisAngle(Y, zn * 0.62);
+    const wUdo = udo.getWorldQuaternion(q()), wLyd = lyd.getWorldQuaternion(q()), rodzic = udo.parent.getWorldQuaternion(q());
+    const nUdo = rozkrok.clone().multiply(q().setFromAxisAngle(X, -1.05)).multiply(wUdo), nLyd = rozkrok.clone().multiply(q().setFromAxisAngle(X, 0.15)).multiply(wLyd);
+    const lok = [[udo, rodzic.invert().multiply(nUdo.clone())], [lyd, nUdo.clone().invert().multiply(nLyd)]];
+    for (const [k, l] of lok) slady.push(new THREE.QuaternionKeyframeTrack(k.name + '.quaternion', [0, 1], [...l.toArray(), ...l.toArray()]));
+  }
+  const c = new THREE.AnimationClip('jazda', 1, slady); CZESCI.set('jazda', c); return c;
 }
 // części ruchu: nogi (miednica, uda, łydki, stopy) albo góra ciała (kręgosłup, ręce, głowa)
 const NOGI = /^(root|pelvis|thigh|calf|foot|ball)/;

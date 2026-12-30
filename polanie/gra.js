@@ -10,10 +10,11 @@ import { portret } from './portrety.js';
 import { SUROWCE, EMOJI_SUR, NAZWY_SUR, ERY, EMOJI_ERY, START, MAKS_LUDNOSC, JEDNOSTKI, BUDYNKI, KOLEJNOSC_BUDYNKOW, NOWA_ERA, LICZA_DO_ERY,
   ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA, SKARBY, STRAZNICY, CUD } from './dane.js';
 
-const WERSJA = 41;
+const WERSJA = 42;
 // wersje do wyboru przy uruchamianiu (najnowsza = ta gra, starsze = kopie w folderze wersje/)
 const WERSJE = [
-  { nr: 41, opis: 'Dużo płynniej (gra rysuje tylko to, co widać), drużyny I–III, marsz z walką, szyk, szybkość gry i przytrzymywanie przycisków. Do tego wszystko z wersji 40.' },
+  { nr: 42, opis: 'Bohaterowie, jeźdźcy i stwory jako prawdziwe ruszające się postacie, nowe konie, taran i skrzydła Raroga i Żmija. Do tego wszystko z wersji 41.' },
+  { nr: 41, opis: 'Dużo płynniej (gra rysuje tylko to, co widać), drużyny I–III, marsz z walką, szyk, szybkość gry i przytrzymywanie przycisków. Do tego wszystko z wersji 40.', adres: 'wersje/41/' },
   { nr: 40, opis: 'Cud: zbuduj Świątynię Świętowita w Arkonie i obroń ją przez 8 minut, a wygrasz; srebro nie znika już po wczytaniu gry. Do tego wszystko z wersji 39.', adres: 'wersje/40/' },
   { nr: 39, opis: 'Święte skarby z polskich podań na mapie, ich strażnicy (wilki, niedźwiedzie, Topielec, Południca) i Smok Wawelski. Do tego wszystko z wersji 38.', adres: 'wersje/39/' },
   { nr: 38, opis: 'Pory dnia i pogoda: zmierzch, noc ze światłem okien i ognisk, świetliki, deszcz, burza, mgła i śnieg. Do tego wszystko z wersji 37.', adres: 'wersje/38/' },
@@ -202,6 +203,9 @@ if (staw.x > 0.5 && staw.x < 1.5) {
   #endif
   float wys = max(0.0, transformed.y - 0.25);
   transformed.x += sin(uCzas * 1.7 + ph) * staw.z * wys; transformed.z += cos(uCzas * 1.3 + ph * 1.3) * staw.z * 0.6 * wys;
+} else if (staw.x > 3.5) {
+  // machanie skrzydeł: im dalej od ciała (staw.y), tym wyżej i niżej; staw.z = tempo, staw.w = siła
+  float dal = max(0.0, abs(transformed.x) - staw.y), mach = sin(uCzas * staw.z - dal * 0.9); transformed.y += dal * mach * staw.w; transformed.x -= sign(transformed.x) * dal * abs(mach) * 0.12;
 } else if (staw.x > 2.5) {
   float a = uKolo; float yy = transformed.y - staw.y, zz = transformed.z - staw.w;
   transformed.y = staw.y + yy * cos(a) - zz * sin(a); transformed.z = staw.w + yy * sin(a) + zz * cos(a);
@@ -242,7 +246,7 @@ uniform mediump sampler2DArray uFakt; uniform float uFaktJest; uniform float uNo
   diffuseColor.rgb *= m;
 }`);
 };
-MAT.customProgramCacheKey = () => 'polan-faktury-3';
+MAT.customProgramCacheKey = () => 'polan-faktury-4';
 const MAT_RING = [new THREE.MeshBasicMaterial({ color: '#4cff7a', transparent: true, opacity: 0.9, depthWrite: false }), new THREE.MeshBasicMaterial({ color: '#ff5a4a', transparent: true, opacity: 0.9, depthWrite: false })];
 const MAT_PLAC = new THREE.MeshLambertMaterial({ color: '#b0814f' });
 const MAT_ZNACZNIK = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthWrite: false });
@@ -1260,7 +1264,7 @@ function awansuj(strona, nowy) {
   for (const u of JED) if (u.strona === strona && u.d.linia === d.linia && (u.d.st || 1) < d.st) {
     const p = u.hp / u.max; u.typ = nowy; u.d = d; u.max = maxHpJ(strona, nowy); u.hp = u.max * p;
     u.mesh.geometry = MOD.JEDNOSTKI3D[nowy](strona);
-    if (u.ludz) { scena.remove(u.ludz.obj); u.ludz = null; } // nowy wygląd zrobi się przy rysowaniu
+    u.konny = false; if (u.ludz) { scena.remove(u.ludz.obj); u.ludz = null; } // nowy wygląd zrobi się przy rysowaniu
   }
 }
 
@@ -1487,7 +1491,7 @@ function zabij(u, od) {
   E.delete(u.id); JED.splice(JED.indexOf(u), 1);
   wybrane = wybrane.filter(e => e !== u);
   // realistyczna postać pada z prawdziwym ruchem, prosta bryła przewraca się jak dotąd
-  if (u.ludz && u.ludz.obj.visible) { scena.remove(u.mesh); u.ludz.graj('Death01', 1, true); UMIERA.push({ mesh: u.ludz.obj, ludz: u.ludz, t: 0, j: 2 }); }
+  if (u.ludz && u.ludz.obj.visible) { if (u.konny) UMIERA.push({ mesh: u.mesh, t: 0, j: true, ry: u.ry }); else scena.remove(u.mesh); if (u.konny) u.ludz.opis.jazda = 0; u.ludz.obj.position.y = 0; u.ludz.graj('Death01', 1, true); UMIERA.push({ mesh: u.ludz.obj, ludz: u.ludz, t: 0, j: 2 }); }
   else { if (u.ludz) scena.remove(u.ludz.obj); UMIERA.push({ mesh: u.mesh, t: 0, j: true, ry: u.ry }); }
   if (od && S.stat[od.strona]) S.stat[od.strona].pokonani++;
   if (od && u.d.wojsko && bogMa(od.strona, 'perun')) dodajLaske(od.strona, LASKA.zaWroga);
@@ -3164,23 +3168,25 @@ const KROK_STWORA = 1.7; // przy tej szybkości stwór (Leszy) biegnie w zwykły
 // który ruch gra postać: praca, walka, chodzenie (szybkość nóg dopasowana do szybkości jednostki), stanie
 function ruchLudzia(u, dt) {
   const L = u.ludz, z = u.zad, os = u.typ === 'osadnik';
-  L.obj.position.set(u.mesh.position.x, 0, u.mesh.position.z); L.obj.rotation.y = u.mesh.rotation.y;
+  L.obj.position.set(u.mesh.position.x, L.opis.jazda ? 0.41 * L.opis.jazda + (L.opis.jazda - 1) * 0.6 + u.mesh.position.y : u.d.lata ? u.mesh.position.y - 0.1 : 0, u.mesh.position.z); L.obj.rotation.y = u.mesh.rotation.y;
   let nazwa = 'Idle_Loop', szyb = 1, narz = null;
   if (u.pracuje && z) {
     if (z.typ === 'zbieraj') { if (z.sur === 'drewno') { nazwa = 'TreeChopping_Loop'; narz = 'siekiera'; } else if (z.sur === 'jagody') nazwa = 'Farm_Harvest'; else { nazwa = 'TreeChopping_Loop'; narz = 'kilof'; } }
     else if (z.typ === 'farma') { nazwa = 'Farm_Harvest'; narz = 'sierp'; }
     else if (z.typ === 'buduj' || z.typ === 'naprawiaj') { nazwa = 'Fixing_Kneeling'; narz = 'mlotek'; }
     else if (z.typ === 'modl') nazwa = 'TRENING';
-    else if (z.typ === 'atakuj') { nazwa = u.d.zasieg ? 'OverhandThrow' : L.opis.tarcza ? 'Sword_Regular_A' : 'Sword_Attack'; szyb = Math.min(2, Math.max(0.7, (L.dlugosc || LUDZ.dlugosc)(nazwa) / Math.max(0.6, u.d.odstep))); }
+    else if (z.typ === 'atakuj') { nazwa = L.opis.czar ? 'Spell_Simple_Shoot' : L.opis.atak ? L.opis.atak : u.d.zasieg ? 'OverhandThrow' : L.opis.tarcza ? 'Sword_Regular_A' : 'Sword_Attack'; szyb = Math.min(2, Math.max(0.7, (L.dlugosc || LUDZ.dlugosc)(nazwa) / Math.max(0.6, u.d.odstep))); }
   } else if (u.idzie) {
     const v = predkosc(u);
     if (os && u.niesie.ile > 0.5) { nazwa = 'Walk_Carry_Loop'; szyb = Math.min(1.9, v / 1.15); }
     else if (v > 1.6) { nazwa = 'Jog_Fwd_Loop'; szyb = v / 2.3; }
     else { nazwa = 'Walk_Loop'; szyb = v / 1.1; }
-  } else if (u.d.wojsko && !u.d.zasieg) nazwa = L.opis.tarcza ? 'Idle_Shield_Loop' : 'Sword_Idle';
+  } else if (L.opis.idle) nazwa = L.opis.idle;
+  else if (u.d.wojsko && !u.d.zasieg) nazwa = L.opis.tarcza ? 'Idle_Shield_Loop' : 'Sword_Idle';
   if (L.stwor && u.idzie) szyb = predkosc(u) / KROK_STWORA;
   if (u.zamarz > S.czas || u.spokoj > S.czas) szyb = u.zamarz > S.czas ? 0 : 0.4;
   L.graj(nazwa, szyb);
+  if (L.obj.userData.chmury) L.obj.userData.chmury.rotation.y += dt * 0.5;
   if (os) for (const n of NARZ_LUDZ) if (L.przedmioty[n]) L.przedmioty[n].visible = n === narz;
   // z daleka (małe postacie) ruch liczymy co drugą klatkę: oszczędza telefon, a wygląda tak samo
   L.zaleg = (L.zaleg || 0) + dt;
@@ -3224,7 +3230,10 @@ function rysuj(dt) {
     if (blisko && !u.ludz) { u.ludz = LUDZ.stworz(u.typ, u.strona, u.id % 12); if (u.ludz) scena.add(u.ludz.obj); }
     const realna = blisko && !!u.ludz;
     if (u.ludz) u.ludz.obj.visible = realna;
-    m.material = realna ? MAT_UKRYTY : MAT;
+    // jeździec: człowiek jest postacią, a koń dalej bryłą z ruchem nóg
+    const konny = realna && !!u.ludz.opis.jazda;
+    if (konny !== !!u.konny) { u.konny = konny; m.geometry = konny ? MOD.konJezdzca(u.typ, u.strona) : MOD.JEDNOSTKI3D[u.typ](u.strona); }
+    m.material = realna && !konny ? MAT_UKRYTY : MAT;
     if (u.ramie) u.ramie.visible = u.ramie.visible && !realna; if (u.koszBok) u.koszBok.visible = u.koszBok.visible && !realna;
     if (u.piesci) for (const g of u.piesci) g.visible = !realna;
     if (realna) { ileLudzi++; ruchLudzia(u, dt); }
@@ -4278,7 +4287,7 @@ window.__haskap = window.__polan = {
   nowaGra, krokGry, zapiszGre, wczytajGre, stanDoZapisu, ai, dodajDoKolejki, nowyBudynek, nowaJednostka, miejsceWolne, zaznacz, klik, wskaz, rozkaz, zacznijStawianie, przesunDucha, ustawBrame,
   // komputer gra też za gracza: sprawdzenie, czy gra się kończy i nic się nie psuje
   wolne(strona, x, z) { RUCH = strona; return wolneXZ(x, z); }, TEREN, blok, get N() { return N; }, szukajDrogi, MAPY,
-  uzyjMocy, MOCE, BOGOWIE, SKARBY, rozkazSkarb, rozkazAtak, MAT, MOD, NOC,
+  uzyjMocy, MOCE, BOGOWIE, SKARBY, rozkazSkarb, rozkazAtak, MAT, MOD, NOC, LUDZ,
   // wygląd pory dnia i pogody na próbę: wygladPory(noc 0–1, zorza 0–1, 'deszcz' | 'burza' | 'snieg' | 'zamiec' | 'mgla' | 'pyl'); bez niczego = zwykła
   wygladPory(noc, zorza = 0, rodzaj = null) { wymusPore = noc == null ? null : { noc, zorza }; wymusPogode = noc == null ? null : { rodzaj, sila: rodzaj ? 1 : 0 }; },
   komputerKontraKomputer(trudnoscGracza = 'sredni') { S.aiGracz = true; S.trudnoscGracza = trudnoscGracza; },

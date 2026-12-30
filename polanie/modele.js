@@ -189,22 +189,25 @@ export const kusznik = cache(strona => {
   return polacz([...czlowiek(k, d, 'helm'), cz(box(0.06, 0.06, 0.6), BRAZ, 0.22, 0.75, 0.25), cz(box(0.6, 0.04, 0.04), METAL, 0.22, 0.75, 0.48), cz(box(0.16, 0.36, 0.1), BRAZ, -0.12, 0.6, -0.2)]);
 });
 // sierść koni (do opcje.wz): gniady, kary, biały, grzywy
-const WZ_KONI = { '#8a5a32': 11, '#6b4428': 11, '#2e2420': 11, '#f2f0ea': 11, '#2e2018': 11, '#141010': 11, '#e3d7b8': 11 };
+const WZ_KONI = { '#6b4428': 11, '#2e2420': 11, '#f2f0ea': 11, '#2e2018': 11, '#141010': 11, '#e3d7b8': 11 };
 // koń (gniady, kary albo biały); s = wielkość; zwraca części konia (głowa w stronę +z); kapa: derka w kolorze strony
 function kon(s, sierc, grzywa, kapa = null) {
   const nogi = sierc, kopyto = '#2a2420';
   const c = [
-    cz(kaps(0.23 * s, 0.55 * s, 12), sierc, 0, 0.8 * s, -0.02, Math.PI / 2, 0, 0),
-    cz(kaps(0.1 * s, 0.34 * s, 8), sierc, 0, 1.08 * s, 0.42 * s, -0.75, 0, 0),
-    cz(kulaG(0.13 * s, 12, 8), sierc, 0, 1.28 * s, 0.6 * s, 0.5, 0, 0, 0.75, 0.8, 1.6),
-    cz(kulaG(0.08 * s, 8, 6), '#3a2a22', 0, 1.2 * s, 0.78 * s, 0, 0, 0, 1, 0.8, 1),
-    cz(kulaG(0.022, 6, 4), OCZY, -0.08 * s, 1.33 * s, 0.62 * s), cz(kulaG(0.022, 6, 4), OCZY, 0.08 * s, 1.33 * s, 0.62 * s),
-    cz(stozek(0.035 * s, 0.12 * s, 5), sierc, -0.06 * s, 1.45 * s, 0.52 * s, -0.2, 0, 0.2), cz(stozek(0.035 * s, 0.12 * s, 5), sierc, 0.06 * s, 1.45 * s, 0.52 * s, -0.2, 0, -0.2),
-    // grzywa i ogon
-    cz(box(0.06 * s, 0.1 * s, 0.42 * s), grzywa, 0, 1.2 * s, 0.32 * s, -0.75, 0, 0), cz(box(0.07 * s, 0.07 * s, 0.1 * s), grzywa, 0, 1.4 * s, 0.56 * s),
-    st(cz(kaps(0.06 * s, 0.38 * s, 6), grzywa, 0, 0.72 * s, -0.55 * s, 0.5, 0, 0), 2, 0, 0.08),
+    // tułów: zad, brzuch i pierś; szyja z karkiem, głowa z policzkiem i chrapami
+    cz(kaps(0.215 * s, 0.5 * s, 14), sierc, 0, 0.83 * s, 0, Math.PI / 2, 0, 0, 1, 1, 1.05), cz(kulaG(0.25 * s, 12, 9), sierc, 0, 0.87 * s, -0.3 * s, 0, 0, 0, 0.96, 1, 1.05), cz(kulaG(0.235 * s, 12, 9), sierc, 0, 0.86 * s, 0.3 * s, 0, 0, 0, 0.92, 1.08, 0.95),
+    galaz([0, 0.92 * s, 0.36 * s], [0, 1.2 * s, 0.56 * s], 0.18 * s, 0.13 * s, sierc, 10), galaz([0, 1.18 * s, 0.54 * s], [0, 1.4 * s, 0.68 * s], 0.135 * s, 0.095 * s, sierc, 10),
+    cz(kulaG(0.115 * s, 10, 8), sierc, 0, 1.42 * s, 0.72 * s, 0, 0, 0, 0.8, 1, 1.1), galaz([0, 1.41 * s, 0.74 * s], [0, 1.24 * s, 0.98 * s], 0.095 * s, 0.062 * s, sierc, 9), cz(kulaG(0.068 * s, 8, 6), '#3a2a22', 0, 1.23 * s, 0.99 * s, 0, 0, 0, 0.95, 0.9, 1),
+    cz(kulaG(0.022 * s, 6, 4), OCZY, -0.083 * s, 1.44 * s, 0.77 * s), cz(kulaG(0.022 * s, 6, 4), OCZY, 0.083 * s, 1.44 * s, 0.77 * s),
+    cz(stozek(0.032 * s, 0.13 * s, 5), sierc, -0.055 * s, 1.56 * s, 0.68 * s, -0.1, 0, 0.18), cz(stozek(0.032 * s, 0.13 * s, 5), sierc, 0.055 * s, 1.56 * s, 0.68 * s, -0.1, 0, -0.18),
+    // uzda, grzywa w kosmykach, ogon
+    cz(box(0.155 * s, 0.022 * s, 0.022 * s), '#5a3518', 0, 1.3 * s, 0.9 * s, 0.6, 0, 0), cz(box(0.19 * s, 0.022 * s, 0.022 * s), '#5a3518', 0, 1.5 * s, 0.75 * s),
+    cz(box(0.05 * s, 0.12 * s, 0.1 * s), grzywa, 0, 1.52 * s, 0.76 * s, 0.7, 0, 0),
+    ...[0, 1, 2, 3, 4].map(i => st(cz(box(0.05 * s, 0.2 * s, 0.12 * s), grzywa, (i % 2 ? 0.045 : -0.02) * s, (1.47 - i * 0.105) * s, (0.6 - i * 0.075) * s, -0.6, 0, i % 2 ? -0.35 : 0.1), 2, 0, 0.03)),
+    st(galaz([0, 0.98 * s, -0.5 * s], [0, 0.8 * s, -0.68 * s], 0.05 * s, 0.075 * s, grzywa, 7), 2, 0, 0.05), st(galaz([0, 0.82 * s, -0.67 * s], [0, 0.36 * s, -0.7 * s], 0.08 * s, 0.03 * s, grzywa, 7), 2, 0, 0.09),
   ];
-  for (const sx of [-0.12, 0.12]) for (const sz of [-0.34, 0.34]) { const zn = sx * sz > 0 ? 1 : -1; c.push(st(cz(cyl(0.05 * s, 0.04 * s, 0.6 * s, 8), nogi, sx * s, 0.32 * s, sz * s), 1, 0.62 * s, zn, sz * s), st(cz(cyl(0.055 * s, 0.055 * s, 0.07, 8), kopyto, sx * s, 0.035, sz * s), 1, 0.62 * s, zn, sz * s)); }
+  // nogi: mocne udo, cieńsza pęcina, kopyto
+  for (const sx of [-0.125, 0.125]) for (const sz of [-0.34, 0.33]) { const zn = sx * sz > 0 ? 1 : -1, N = [0.72 * s, zn, sz * s]; c.push(st(galaz([sx * s, 0.8 * s, sz * s], [sx * s, 0.42 * s, (sz + (sz < 0 ? -0.04 : 0.02)) * s], 0.1 * s, 0.05 * s, nogi, 8), 1, ...N), st(galaz([sx * s, 0.43 * s, (sz + (sz < 0 ? -0.04 : 0.02)) * s], [sx * s, 0.08 * s, sz * s], 0.045 * s, 0.036 * s, nogi, 7), 1, ...N), st(cz(cyl(0.045 * s, 0.062 * s, 0.09 * s, 8), kopyto, sx * s, 0.045 * s, (sz + 0.015) * s), 1, ...N)); }
   if (kapa) c.push(cz(box(0.52 * s, 0.34 * s, 0.75 * s), kapa, 0, 0.78 * s, -0.05 * s), cz(box(0.53 * s, 0.05 * s, 0.76 * s), '#f2c94c', 0, 0.62 * s, -0.05 * s));
   return c;
 }
@@ -228,6 +231,16 @@ function jazda(strona, zwierze, zbroja) {
   else c.push(...nakrycie('kaptur', k, d, b + 0.56, -0.02), cz(kaps(0.048, 0.2), k, 0.2, b + 0.22, 0.08, -0.9, 0, 0.2), cz(cyl(0.02, 0.02, 0.7), BRAZ, 0.22, b + 0.3, 0.2, 1.0, 0, 0));
   return polacz(c);
 }
+// sam koń z siodłem (gdy jeździec jest realistyczną postacią z postacie.js)
+export const konJezdzca = cache((typ, strona) => {
+  const k = KOLORY_STRON[strona], s = typ === 'rycerz' ? 1.12 : 1, S = typ === 'rycerz' ? '#2e2420' : typ === 'jezdziec' ? '#6b4428' : '#8a5a32', G = typ === 'rycerz' ? '#141010' : '#2e2018', c = kon(s, S, G);
+  c.push(cz(box(0.47 * s, 0.05 * s, 0.5 * s), k, 0, 1.03 * s, -0.02), cz(box(0.03, 0.3 * s, 0.5 * s), k, -0.235 * s, 0.9 * s, -0.02, 0, 0, -0.1), cz(box(0.03, 0.3 * s, 0.5 * s), k, 0.235 * s, 0.9 * s, -0.02, 0, 0, 0.1),
+    cz(kulaG(0.17 * s, 10, 6), '#7a4a26', 0, 1.05 * s, 0, 0, 0, 0, 0.9, 0.4, 1.2), cz(box(0.2 * s, 0.1 * s, 0.05 * s), '#7a4a26', 0, 1.12 * s, -0.2 * s, -0.2, 0, 0));
+  if (typ === 'rycerz') for (const [z, r] of [[0.31, 0.255], [-0.31, 0.27]]) c.push(cz(kulaG(r * s, 14, 9), k, 0, 0.86 * s, z * s, 0, 0, 0, 0.98, 1.08, 1.05));
+  if (typ === 'rycerz') for (const sx of [-1, 1]) for (const z of [0.31, -0.32]) c.push(cz(box(0.025, 0.34 * s, 0.36 * s), k, sx * 0.25 * s, 0.68 * s, z * s, 0, 0, sx * 0.08), cz(box(0.032, 0.04 * s, 0.37 * s), '#f2c94c', sx * 0.265 * s, 0.52 * s, z * s, 0, 0, sx * 0.08));
+  if (typ === 'rycerz') c.push( cz(box(0.13 * s, 0.03, 0.26 * s), METAL, 0, 1.4 * s, 0.87 * s, 0.62, 0, 0));
+  return polacz(c, { wz: { ...WZ_KONI, '#8a5a32': 11 } });
+});
 export const zwiadowca = cache(strona => jazda(strona, 'renifer', false));
 export const jezdziec = cache(strona => jazda(strona, 'renifer', true));
 export const rycerz = cache(strona => jazda(strona, 'los', true));
@@ -241,8 +254,12 @@ export const katapulta = cache(strona => {
 });
 export const taran = cache(strona => {
   const k = KOLORY_STRON[strona];
-  const c = [cz(box(0.9, 0.12, 1.6), DREWNO, 0, 0.35, 0), cz(dach4(0.95, 0.7), k, 0, 1.05, 0, 0, Math.PI / 4, 0, 1, 1, 1.75),
-    cz(cyl(0.13, 0.13, 1.9, 8), BRAZ, 0, 0.6, 0.15, Math.PI / 2, 0, 0), cz(cyl(0.17, 0.13, 0.25, 8), METAL, 0, 0.6, 1.15, Math.PI / 2, 0, 0)];
+  // wóz na czterech kołach pod daszkiem z gontu; w środku na linach wisi pień okuty żelazną głową barana
+  const c = [cz(box(0.1, 0.12, 1.7), DREWNO, -0.36, 0.35, 0), cz(box(0.1, 0.12, 1.7), DREWNO, 0.36, 0.35, 0), cz(box(0.8, 0.1, 0.12), DREWNO, 0, 0.35, -0.7), cz(box(0.8, 0.1, 0.12), DREWNO, 0, 0.35, 0.7),
+    ...obroc(dach(0, 0, 1.12, 1.75, 0.62, 0.42, GONT, k, 0, BAL, true), Math.PI / 2),
+    cz(cyl(0.13, 0.13, 1.9, 10), BRAZ, 0, 0.66, 0.2, Math.PI / 2, 0, 0), cz(cyl(0.15, 0.15, 0.08, 10), '#555b63', 0, 0.66, 0.75, Math.PI / 2, 0, 0), cz(cyl(0.12, 0.17, 0.26, 10), METAL, 0, 0.66, 1.24, Math.PI / 2, 0, 0)];
+  for (const sx of [-1, 1]) c.push(cz(new THREE.TorusGeometry(0.1, 0.035, 6, 12, Math.PI * 1.5), '#8f949c', sx * 0.17, 0.7, 1.24, 0, Math.PI / 2, 0.6), cz(box(0.03, 0.3, 0.5), k, sx * 0.44, 0.92, 0));
+  for (const z of [-0.45, 0.5]) c.push(cz(cyl(0.015, 0.015, 0.5, 4), '#d9c79e', -0.1, 0.92, z, 0, 0, 0.25), cz(cyl(0.015, 0.015, 0.5, 4), '#d9c79e', 0.1, 0.92, z, 0, 0, -0.25));
   for (const sx of [-0.5, 0.5]) for (const sz of [-0.5, 0.5]) c.push(st(cz(cyl(0.2, 0.2, 0.1, 10), CIEMNE, sx, 0.2, sz, 0, 0, Math.PI / 2), 3, 0.2, 1, sz), st(cz(box(0.11, 0.36, 0.05), '#6b4527', sx, 0.2, sz), 3, 0.2, 1, sz));
   for (const sx of [-0.4, 0.4]) for (const sz of [-0.7, 0.7]) c.push(cz(box(0.08, 0.7, 0.08), BRAZ, sx, 0.7, sz));
   return polacz(c);
@@ -289,7 +306,9 @@ export const rarog = cache(strona => {
     cz(stozek(0.05, 0.22, 5), '#ff3a1a', 0, 0.86, 0.2, -0.4, 0, 0), cz(stozek(0.04, 0.18, 5), '#ffd84a', -0.06, 0.82, 0.16, -0.6, 0, 0.3), cz(stozek(0.04, 0.18, 5), '#ffd84a', 0.06, 0.82, 0.16, -0.6, 0, -0.3),
     cz(cyl(0.2, 0.2, 0.05, 10), k, 0, 0.58, 0.05, 0.3, 0, 0)];
   for (const sx of [-1, 1]) {
-    c.push(st(cz(box(0.6, 0.04, 0.3), '#ff6a10', sx * 0.45, 0.55, -0.02, 0, 0, sx * -0.35), 2, 0, 0.14), st(cz(box(0.4, 0.035, 0.22), '#ffd84a', sx * 0.78, 0.66, -0.06, 0, 0, sx * -0.5), 2, 0, 0.16));
+    // skrzydło z długich piór (macha: ruch 4), im dalej od ciała, tym jaśniejsze
+    for (let i = 0; i < 7; i++) { const x0 = 0.12 + i * 0.13, t = i / 6; c.push(st(cz(blona([sx * x0, 0.56 + t * 0.12, 0.16 - t * 0.05], [sx * (x0 + 0.24), 0.6 + t * 0.14, 0.12 - t * 0.1], [sx * (x0 + 0.16 + t * 0.12), 0.5 + t * 0.12, -0.36 - t * 0.12 + t * t * 0.25]), ['#ff3a1a', '#ff6a10', '#ff6a10', '#ff8a2a', '#ffb347', '#ffb347', '#ffd84a'][i]), 4, 0.12, 6, 0.55)); }
+    c.push(st(galaz([sx * 0.1, 0.56, 0.14], [sx * 1.1, 0.74, 0.06], 0.05, 0.02, '#ff6a10', 6), 4, 0.12, 6, 0.55));
     c.push(cz(stozek(0.06, 0.5, 4), sx > 0 ? '#ff3a1a' : '#ffb347', sx * 0.06, 0.42, -0.45, -Math.PI / 2 - 0.3, 0, 0));
   }
   c.push(cz(stozek(0.07, 0.6, 4), '#ffd84a', 0, 0.45, -0.5, -Math.PI / 2 - 0.2, 0, 0));
@@ -383,7 +402,12 @@ export const zmij = cache(strona => {
     cz(kulaG(0.03, 6, 4), OCZY_ZAR, -0.08, 0.9, 0.72), cz(kulaG(0.03, 6, 4), OCZY_ZAR, 0.08, 0.9, 0.72),
     cz(stozek(0.03, 0.18, 5), LUSKA2, -0.08, 1.0, 0.55, -0.6, 0, 0.3), cz(stozek(0.03, 0.18, 5), LUSKA2, 0.08, 1.0, 0.55, -0.6, 0, -0.3),
     cz(stozek(0.05, 0.16, 4), k, 0, 0.98, 0.62, -0.3, 0, 0), cz(stozek(0.05, 0.14, 4), k, 0, 0.7, 0.1, -0.3, 0, 0));
-  for (const sx of [-1, 1]) c.push(st(cz(box(0.75, 0.035, 0.45), LUSKA2, sx * 0.5, 0.62, 0.15, 0, 0, sx * -0.4), 2, 0, 0.12), st(cz(box(0.04, 0.04, 0.5), LUSKA, sx * 0.8, 0.78, 0.15, 0, 0, sx * -0.4), 2, 0, 0.12));
+  // skrzydła z błony na długich palcach (machają: ruch 4)
+  for (const sx of [-1, 1]) {
+    const B = [sx * 0.12, 0.55, 0.3], L0 = [sx * 0.55, 0.9, 0.4], P1 = [sx * 1.25, 0.85, 0.1], P2 = [sx * 1.1, 0.7, -0.35], P3 = [sx * 0.65, 0.62, -0.5], T = [sx * 0.1, 0.5, -0.2], F = [4, 0.1, 4.2, 0.6];
+    for (const [a, b, r] of [[B, L0, 0.05], [L0, P1, 0.035], [L0, P2, 0.03], [L0, P3, 0.03]]) c.push(st(galaz(a, b, r, r * 0.4, LUSKA, 5), ...F));
+    for (const [a, b, d, kol] of [[L0, P1, P2, LUSKA2], [L0, P2, P3, BRZUCH], [L0, P3, T, LUSKA2], [B, L0, T, BRZUCH]]) c.push(st(cz(blona(a, b, d), kol), ...F));
+  }
   return polacz(c, { wz: { [LUSKA]: 12, '#4f8a3a': 12, [LUSKA2]: 12, [BRZUCH]: 12 } });
 });
 // Rusałka: wodna panna w jasnozielonej sukni, z długimi włosami i wiankiem

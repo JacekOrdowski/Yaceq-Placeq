@@ -7,6 +7,24 @@ Słowiańska gra strategiczna o erach i bogach. Gatunek i zasady działania jak 
 a treść pochodzi z dawnych wierzeń i podań z ziem polskich. Co czemu odpowiada: `MITOLOGIA.md`.
 Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age2/`); muzykę i dźwięki gra bierze stamtąd.
 
+## Wersja 42 (30.12.2026)
+
+**Dodane**
+- Bohaterowie jako prawdziwe, ruszające się postacie: Krak w złotej koronie i czerwonym płaszczu, wielki Waligóra z pniem zamiast maczugi,
+  Lech z tarczą z białym orłem.
+- Stwory z prawdziwym ruchem: Rusałka w wianku, Południca z sierpem, blada Strzyga i Płanetnik z chmurami suną nad ziemią w długich szatach,
+  a kudłaty Wilkołak i rogaty Bies naprawdę biją i biegają.
+- Jeźdźcy siedzą w siodle i walczą kopią albo mieczem; nowe, zgrabniejsze konie z uzdą, grzywą i ogonem, pancerny koń w okryciu w kolorze strony.
+- Raróg ma skrzydła z ognistych piór, a Żmij z błony na długich palcach; oba nimi machają.
+
+**Zmienione**
+- Nowy taran: wóz pod dachem z gontu, a w środku pień na linach z żelazną głową barana (wcześniej wielka płaska płachta).
+
+**Do sprawdzenia**
+- Czy duże bitwy na iPhonie dalej są płynne (postaci z ruchem jest teraz więcej).
+
+Zapis w repozytorium: `SKROT42`
+
 ## Wersja 41 (30.12.2026)
 
 **Dodane**
