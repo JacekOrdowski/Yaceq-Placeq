@@ -7,6 +7,29 @@ Słowiańska gra strategiczna o erach i bogach. Gatunek i zasady działania jak 
 a treść pochodzi z dawnych wierzeń i podań z ziem polskich. Co czemu odpowiada: `MITOLOGIA.md`.
 Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age2/`); muzykę i dźwięki gra bierze stamtąd.
 
+## Wersja 45 (30.12.2026)
+
+**Dodane**
+- Łucznicy i wieże strzelają prawdziwymi strzałami, katapulta wielkim kamieniem, a ogniste pociski ciągną za sobą płomienie.
+- Głosy stworów: ryk Smoka, wycie wilków (w nocy słychać je z daleka), warczenie niedźwiedzia i Biesa, szept zjaw.
+
+**Zmienione**
+- Dużo lżejsze postacie: każdy człowiek to teraz jeden kawałek zamiast kilkunastu i 2–5 razy mniej szczegółów, których i tak nie widać.
+  Ludzi poza ekranem gra w ogóle nie rysuje. Wygląd prawie bez zmian.
+- Poprawione błędy:
+  - w nowej grze nie działał alarm o ataku, jeśli poprzednia gra trwała dłużej,
+  - pamięć telefonu nie zwalniała się w pełni po każdej kolejnej grze,
+  - po przytrzymaniu przycisku następne dotknięcie czasem nie działało,
+  - gdy iPhone oszczędza baterię, obraz nie robi się już niepotrzebnie nieostry,
+  - Smok pokonany mocą boga też daje nagrodę,
+  - misja z Waligórą kończy się od razu, gdy zburzysz gród wroga,
+  - po wczytaniu gry idący ludzie idą dalej, zamiast stawać.
+
+**Do sprawdzenia**
+- Czy duże bitwy na iPhonie są płynne i czy telefon mniej się grzeje.
+
+Zapis w repozytorium: `SKROT45`
+
 ## Wersja 44 (30.12.2026)
 
 **Dodane**

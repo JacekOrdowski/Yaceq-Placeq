@@ -1246,6 +1246,9 @@ export const skala = cache(rodzaj => {
   if (rodzaj === 'ruda') c.push(cz(new THREE.OctahedronGeometry(0.11), '#c4622d', -0.05, 0.55, 0.25), cz(new THREE.OctahedronGeometry(0.09), '#d9773a', 0.3, 0.3, -0.25), cz(new THREE.OctahedronGeometry(0.07), '#c4622d', -0.3, 0.42, -0.1));
   return polacz(c);
 });
+// strzała (grot w stronę +z) i kamień z katapulty
+export const strzala = cache(() => polacz([cz(cyl(0.012, 0.012, 0.62, 5), BRAZ, 0, 0, 0, Math.PI / 2, 0, 0), cz(stozek(0.03, 0.1, 5), METAL, 0, 0, 0.36, Math.PI / 2, 0, 0), cz(box(0.07, 0.006, 0.13), '#efe6d2', 0, 0, -0.25), cz(box(0.006, 0.07, 0.13), '#c2263a', 0, 0, -0.25)]));
+export const kamienMachiny = cache(() => polacz([cz(new THREE.DodecahedronGeometry(0.2), KAMIEN, 0, 0, 0), cz(new THREE.DodecahedronGeometry(0.13), KAMIEN2, 0.09, 0.06, 0.05)]));
 export const kamyk = cache(() => polacz([cz(kula(0.09, 5), KAMIEN2)]));
 // skały, przez które nie da się przejść (grzbiety na mapie Skalne Przełęcze); w śniegu z białymi czapami, na piasku z piaskowca
 export const glaz = cache(motyw => {

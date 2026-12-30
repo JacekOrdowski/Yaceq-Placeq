@@ -170,6 +170,8 @@ Gdy zmiany w grze są gotowe i zapisywane w repozytorium:
   chaty stoją pod różnym kątem, więc miejsca na budynku (dym, światła) licz przez `naBud`. Wały, bramy i wieże są z bali, ziemi i kamienia (bez cegły).
 - Podania, czyli misje (od wersji 44): `MISJE` w `dane.js` (cele, start gracza, `wrog` = start komputera, `noc`, `bezWroga`), w `gra.js` `S.misja`, `stanCelu`,
   `sprawdzMisje`, `ludzieMisji`; gwiazdki w `zapis.misje`. Po zmianie misji sprawdź, że gracz, który nic nie robi, przegrywa, a komputer grający za gracza wygrywa.
+- Lekkie postacie (od wersji 45): `zbuduj` w `postacie.js` składa postać z części tylko jako wzór, a `sklej` robi z niej jedną siatkę z jednym szkieletem
+  (bez palców, `UPROSC` = jak drobne szczegóły zostają; druga, prostsza wersja z daleka). Ozdoby dodawaj w `zbuduj`; po usunięciu postaci wołaj `usunLudzia`.
 - Cud (od wersji 40): budynek `cud` (Świątynia w Arkonie), odliczanie w `S.cuda`, `krokCudow`, `odswiezCud`; kiedy buduje go komputer: `CUD` w `dane.js`.
 - Pory dnia i pogoda (sam wygląd i dźwięk): `polanie/pogoda.js` (doba `DOBA`, szanse na pogodę `SZANSE`, kolory światła), w `gra.js` `rysujPore`;
   światła nocy: `SWIATLA`, `SWIATLO_OGNIA`, `POCHODNIE`; wzór 15 w `modele.js` świeci w nocy. Podgląd: `__polan.wygladPory(noc, zorza, 'deszcz')`.

@@ -21,13 +21,15 @@ export function wczytaj() {
   wczytajStwory();
   wczytywanie = Promise.all([...PLIKI.map(n => jeden(n + '.gltf')), jeden('ruchy.glb'), wczytajFakturyStroju()]).then(w => {
     PLIKI.forEach((n, i) => { P[n] = w[i]; });
-    for (const a of w[PLIKI.length].animations) RUCHY[a.name] = a;
+    // tylko kości, które zostają w lekkiej postaci (bez palców), i bez zmian wielkości: ruchy liczą się szybciej
+    for (const a of w[PLIKI.length].animations) { a.tracks = a.tracks.filter(t => { const [k, co] = t.name.split('.'); return KOSCI.has(k) && co !== 'scale'; }); RUCHY[a.name] = a; }
     przygotuj();
     gotowe = true;
   }).catch(e => { console.warn('Postacie nie wczytały się, zostają proste bryły', e); });
   return wczytywanie;
 }
 const RUCHY = {};
+const KOSCI = new Set(['root', 'pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head', ...['l', 'r'].flatMap(s => ['clavicle', 'upperarm', 'lowerarm', 'hand', 'thigh', 'calf', 'foot', 'ball'].map(n => n + '_' + s))]);
 
 // ---------- stwory z gotowych modeli FBX: Leszy w dwóch wyglądach (drzewne potwory z paczki Free Treant Pack, CC0) ----------
 const STW = {}, STWORY_PLIKI = { leszy: ['leszy1', 'leszy2'] }, WYSOKOSC_STW = { leszy: 3.3 };
@@ -197,6 +199,7 @@ function ogon(k, dl, chwost) { const g = new THREE.Group(); g.add(bryla(new THRE
 function chmury() { const g = new THREE.Group(), m = mat('#e4eaf2', 'len'), k = new THREE.SphereGeometry(1, 9, 7); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; for (const [dx, dy, r] of [[0, 0, 0.17], [0.13, -0.03, 0.12], [-0.13, -0.02, 0.13]]) { const c = new THREE.Mesh(k, m); c.position.set(Math.cos(a) * 0.55 + dx * -Math.sin(a), 2.05 + (i % 3) * 0.1 + dy, Math.sin(a) * 0.55 + dx * Math.cos(a)); c.scale.set(r, r * 0.75, r); g.add(c); } } return g; }
 const MAT_FUTRA = new Map();
 function matFutra(k) { if (!MAT_FUTRA.has(k)) { const t = new THREE.TextureLoader().load(FOLDER_FAKTUR + 'futro.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 5); MAT_FUTRA.set(k, new THREE.MeshLambertMaterial({ color: new THREE.Color(k).multiplyScalar(2.1), map: t })); } return MAT_FUTRA.get(k); }
+let CHMURKI = null;
 const ODCIENIE = new Map();
 function odcien(m, k) { const klucz = m.uuid + k; if (!ODCIENIE.has(klucz)) { const n = m.clone(); n.color.multiply(new THREE.Color(k)); ODCIENIE.set(klucz, n); } return ODCIENIE.get(klucz); }
 // stroje w kolorze strony: w fakturze przefarbowujemy jasną lnianą koszulę chłopa i zielone części stroju myśliwego
@@ -284,10 +287,8 @@ function przypnij(kosc, obiekt, x, y, z, ry = 0) {
   return obiekt;
 }
 
-// nowa postać: { obj, mixer, graj(nazwa, szybkosc), przedmioty, typ }
-export function stworz(typ, strona, w = 0) {
-  if (stworyGotowe && STW[typ]) return stworzStwora(typ, strona, w);
-  if (!gotowe || !WYGLAD[typ]) return null;
+// pełna postać z części (strój, głowa, włosy, broń, ozdoby): dużo siatek, dlatego służy tylko jako wzór do sklejenia (sklej)
+function zbuduj(typ, strona, w) {
   const opis = WYGLAD[typ](w);
   const obj = new THREE.Group(), cialo = SU.clone(P[opis.cialo ? 'cialo_m' : opis.stroj].scene);
   obj.add(cialo); cialo.scale.setScalar(SKALA * (opis.skala || 1)); cialo.updateMatrixWorld(true);
@@ -333,10 +334,115 @@ export function stworz(typ, strona, w = 0) {
   if (opis.suknia) naKosc('pelvis', suknia(opis.suknia, opis.brzeg || KOLORY_STRON[strona]), 0, -0.36, 0);
   if (opis.szarfa) { const g = new THREE.Group(); g.add(bryla(new THREE.TorusGeometry(opis.cialo ? 0.148 : 0.2, 0.024, 6, 20), KOLORY_STRON[strona], 0, 0, 0, Math.PI / 2, 0, 0, 'welna'), bryla(new THREE.BoxGeometry(0.09, 0.34, 0.03), KOLORY_STRON[strona], 0.07, -0.17, opis.cialo ? 0.14 : 0.21, -0.1, 0, 0.08, 'welna')); g.scale.set(opis.cialo ? 1.12 : 1, 1, opis.cialo ? 1.05 : 0.9); naKosc('pelvis', g, 0, 0.07, 0); }
   if (opis.ogon) naKosc('pelvis', ogon(opis.cialo2, opis.ogon, opis.chwost), 0, 0, -0.12);
-  if (opis.chmury) { const g = chmury(); g.scale.setScalar(SKALA * 1.05); obj.add(g); obj.userData.chmury = g; }
   if (opis.cialo) { const f = matFutra(opis.cialo); cialo.traverse(m => { if (m.isSkinnedMesh) m.material = f; }); }
   // kolor strony: koszula chłopa albo zielone części stroju myśliwego są przefarbowane na kolor strony
   cialo.traverse(m => { if (m.isMesh && m.material.map && /peasant|ranger/i.test(m.material.map.name || '')) m.material = opis.odcien ? odcien(materialStrony(m.material, strona, opis.kolor), opis.odcien) : materialStrony(m.material, strona, opis.kolor); });
+  return { obj, cialo, kosci, przedmioty, opis };
+}
+
+// ---------- lekka postać: wszystkie części sklejone w jedną siatkę z jednym szkieletem ----------
+// Strój zostaje na swojej fakturze, reszta (głowa, włosy, hełm, broń, płaszcz) dostaje kolory w wierzchołkach i pokazuje na jasny punkt faktury;
+// drobne trójkąty są łączone (UPROSC w jednostkach modelu, człowiek ma 1,8). Jedna postać = jedno rysowanie zamiast kilkunastu.
+const UPROSC = { stroj: 0.024, reszta: 0.017, zDaleka: 2.1 }, WZORCE = new Map(), PIKSELE = new Map(), BIEL_FAKTURY = new Map();
+function piksele(im) {
+  if (!PIKSELE.has(im)) { const R = 256, cv = document.createElement('canvas'); cv.width = cv.height = R; const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(im, 0, 0, R, R); PIKSELE.set(im, c.getImageData(0, 0, R, R).data); }
+  return PIKSELE.get(im);
+}
+const doLin = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+// kolor materiału w punkcie faktury (liniowy); faktury rzeczy (żelazo, drewno, sukno) są średnio szare, więc biorą sam kolor
+function kolorPunktu(m, uv, i, cel) {
+  cel.copy(m.color); const t = m.map; if (!t) return cel;
+  const im = t.image; if (!im || t.colorSpace !== THREE.SRGBColorSpace || !(im.width || im.videoWidth)) return cel.multiplyScalar(0.5);
+  const d = piksele(im), R = 256, fr = v => v - Math.floor(v), x = Math.min(R - 1, fr(uv.getX(i)) * R | 0), y = Math.min(R - 1, (t.flipY ? 1 - fr(uv.getY(i)) : fr(uv.getY(i))) * R | 0), k = (y * R + x) * 4;
+  cel.r *= doLin(d[k] / 255); cel.g *= doLin(d[k + 1] / 255); cel.b *= doLin(d[k + 2] / 255); return cel;
+}
+// wolne miejsce na fakturze stroju (żaden trójkąt go nie używa) malujemy na biało: tam pokazują części z kolorem w wierzchołkach
+function bialyPunkt(tex, siatki) {
+  if (BIEL_FAKTURY.has(tex)) return BIEL_FAKTURY.get(tex);
+  const K = 32, zaj = new Uint8Array(K * K), W = tex.image.width;
+  for (const s of siatki) { const uv = s.geometry.attributes.uv, ix = s.geometry.index, n = ix ? ix.count : uv.count; for (let i = 0; i < n; i += 3) { let a = 1, b = 0, c = 1, d = 0; for (let k = 0; k < 3; k++) { const v = ix ? ix.getX(i + k) : i + k, x = uv.getX(v), y = uv.getY(v); a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); } for (let y = Math.max(0, c * K | 0); y <= Math.min(K - 1, d * K | 0); y++) for (let x = Math.max(0, a * K | 0); x <= Math.min(K - 1, b * K | 0); x++) zaj[y * K + x] = 1; } }
+  let p = -1; for (let y = 0; y < K && p < 0; y++) for (let x = 0; x < K; x++) if (!zaj[y * K + x]) { p = y * K + x; break; }
+  if (p < 0) p = K * K - 1; const px = p % K, py = (p / K) | 0, c = tex.image.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(px * W / K, py * W / K, W / K, W / K); tex.needsUpdate = true;
+  const r = [(px + 0.5) / K, (py + 0.5) / K]; BIEL_FAKTURY.set(tex, r); return r;
+}
+const kosciUp = n => { while (n && !(n.isBone && KOSCI.has(n.name))) n = n.parent; return n; };
+function sklej(z) {
+  const { cialo, kosci, przedmioty } = z; z.obj.updateMatrixWorld(true);
+  const odwr = new THREE.Matrix4().copy(cialo.matrixWorld).invert(), nazwy = [...KOSCI].filter(n => kosci[n]), nr = Object.fromEntries(nazwy.map((n, i) => [n, i]));
+  const ukryte = new Set(Object.entries(przedmioty).filter(([, g]) => g && g.visible === false).map(([, g]) => g)), siatki = [];
+  (function idz(n) { if (n.visible === false || ukryte.has(n)) return; if (n.isMesh) siatki.push(n); n.children.forEach(idz); })(cialo);
+  // główna faktura: strój (płótno z kolorem strony) albo futro
+  const mapy = new Map(); for (const s of siatki) if (s.isSkinnedMesh && s.material.map) mapy.set(s.material.map, (mapy.get(s.material.map) || 0) + (s.material.map.isCanvasTexture || z.opis.cialo ? 1e6 : 0) + s.geometry.attributes.position.count);
+  const glowna = [...mapy].sort((a, b) => b[1] - a[1])[0][0], biel = glowna.isCanvasTexture ? bialyPunkt(glowna, siatki.filter(s => s.material.map === glowna)) : [0.5, 0.5], jasn = glowna.isCanvasTexture ? 1 : 2;
+  const v = new THREE.Vector3(), n3 = new THREE.Vector3(), kol = new THREE.Color(), M = new THREE.Matrix4(), NM = new THREE.Matrix3();
+  // dwie wersje: dokładna i uproszczona (gdy kamera jest dalej)
+  const zrob = razy => {
+  const P3 = [], N3 = [], U2 = [], K3 = [], SI = [], SW = [], IX = [];
+  for (const s of siatki) {
+    const g = s.geometry, pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, ix = g.index, zMapa = s.material.map === glowna, C = (zMapa ? UPROSC.stroj : UPROSC.reszta) * razy, drobna = s.material.isMeshBasicMaterial || g.boundingSphere && g.boundingSphere.radius < C * 2 ? 0.3 : 1;
+    M.multiplyMatrices(odwr, s.matrixWorld); NM.getNormalMatrix(M);
+    const swiatlo = s.material.isMeshBasicMaterial ? 2.2 : 1, kosc = s.isSkinnedMesh ? null : kosciUp(s), mapaK = s.isSkinnedMesh ? s.skeleton.bones.map(b => { const k = kosciUp(kosci[b.name] || b); return k ? nr[k.name] : 0; }) : null;
+    // lewa i prawa noga stykają się w spoczynku: nie wolno ich sklejać ze sobą
+    const bok = i => { let b = 0, w = -1; for (let k = 0; k < 4; k++) { const x = sw.getComponent(i, k); if (x > w) { w = x; b = si.getComponent(i, k); } } const n = nazwy[mapaK[b]]; return n.endsWith('_l') ? 'l' : n.endsWith('_r') ? 'r' : ''; };
+    const siatka = new Map(), nowy = new Map(), wez = i => {
+      if (nowy.has(i)) return nowy.get(i);
+      v.fromBufferAttribute(pos, i); if (s.isSkinnedMesh) s.applyBoneTransform(i, v); v.applyMatrix4(M); n3.fromBufferAttribute(nor, i).applyMatrix3(NM).normalize();
+      // klucz: kratka w przestrzeni, z której strony patrzy i (strój) kawałek faktury
+      const klucz = Math.round(v.x / C / drobna) + ',' + Math.round(v.y / C / drobna) + ',' + Math.round(v.z / C / drobna) + (zMapa ? ',' + (uv.getX(i) * 14 | 0) + ',' + (uv.getY(i) * 14 | 0) : '') + (s.isSkinnedMesh ? bok(i) : '') + (s.isSkinnedMesh ? '' : ',' + Math.round(n3.x * 1.4) + Math.round(n3.y * 1.4) + Math.round(n3.z * 1.4));
+      let j = siatka.get(klucz);
+      if (j == null) {
+        j = P3.length / 3; siatka.set(klucz, j); P3.push(v.x, v.y, v.z); N3.push(n3.x, n3.y, n3.z);
+        if (zMapa) { U2.push(uv.getX(i), uv.getY(i)); kol.copy(s.material.color); K3.push(kol.r, kol.g, kol.b); }
+        else { U2.push(biel[0], biel[1]); kolorPunktu(s.material, uv, i, kol); K3.push(kol.r * jasn * swiatlo, kol.g * jasn * swiatlo, kol.b * jasn * swiatlo); }
+        if (kosc || !s.isSkinnedMesh) { SI.push(kosc ? nr[kosc.name] : 0, 0, 0, 0); SW.push(1, 0, 0, 0); } else { SI.push(mapaK[si.getX(i)] || 0, mapaK[si.getY(i)] || 0, mapaK[si.getZ(i)] || 0, mapaK[si.getW(i)] || 0); SW.push(sw.getX(i), sw.getY(i), sw.getZ(i), sw.getW(i)); }
+      }
+      nowy.set(i, j); return j;
+    };
+    const ile = ix ? ix.count : pos.count;
+    for (let i = 0; i < ile; i += 3) { const a = wez(ix ? ix.getX(i) : i), b = wez(ix ? ix.getX(i + 1) : i + 1), c = wez(ix ? ix.getX(i + 2) : i + 2); if (a !== b && b !== c && a !== c) IX.push(a, b, c); }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N3, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U2, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(K3, 3));
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4)); geo.setIndex(IX);
+  return geo;
+  };
+  const geo = zrob(1), geoDal = zrob(UPROSC.zDaleka);
+  // szkielet: tylko potrzebne kości, w pozycji spoczynkowej
+  const kopia = {}, korzen = new THREE.Group(); korzen.scale.copy(cialo.scale);
+  const baza = kosci[nazwy[0]].parent; if (baza && baza !== cialo) { M.multiplyMatrices(odwr, baza.matrixWorld); }
+  for (const n of nazwy) { const b = new THREE.Bone(); b.name = n; const o = kosci[n]; b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale); kopia[n] = b; }
+  let szk = korzen; if (baza && baza !== cialo) { szk = new THREE.Group(); M.decompose(szk.position, szk.quaternion, szk.scale); korzen.add(szk); }
+  for (const n of nazwy) { const r = kosciUp(kosci[n].parent); (r && r !== kosci[n] ? kopia[r.name] : szk).add(kopia[n]); }
+  const inw = nazwy.map(n => new THREE.Matrix4().multiplyMatrices(odwr, kosci[n].matrixWorld).invert());
+  const mat = new THREE.MeshLambertMaterial({ map: glowna, vertexColors: true, side: THREE.DoubleSide });
+  // narzędzia osadnika (pokazywane na zmianę): każde to jedna mała siatka
+  const narzedzia = {}; for (const [n, g] of Object.entries(przedmioty)) if (g && g.visible === false) narzedzia[n] = sklejRzecz(g);
+  return { geo, geoDal, mat, korzen, nazwy, inw, narzedzia };
+}
+const MAT_RZECZY = new THREE.MeshLambertMaterial({ vertexColors: true });
+// proste bryły sklejone w jedną siatkę z kolorami; położenie względem kości, na której wiszą
+function sklejRzecz(g) {
+  const P3 = [], N3 = [], K3 = [], kosc = kosciUp(g), odwr = kosc ? new THREE.Matrix4().copy(kosc.matrixWorld).invert() : new THREE.Matrix4(), M = new THREE.Matrix4(), v = new THREE.Vector3(), kol = new THREE.Color(); g.updateMatrixWorld(true);
+  g.traverse(m => { if (!m.isMesh) return; const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, NM = new THREE.Matrix3(); M.multiplyMatrices(odwr, m.matrixWorld); NM.getNormalMatrix(M); kolorPunktu(m.material, q.attributes.uv, 0, kol);
+    for (let i = 0; i < q.attributes.position.count; i++) { v.fromBufferAttribute(q.attributes.position, i).applyMatrix4(M); P3.push(v.x, v.y, v.z); v.fromBufferAttribute(q.attributes.normal, i).applyMatrix3(NM).normalize(); N3.push(v.x, v.y, v.z); K3.push(kol.r, kol.g, kol.b); } });
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N3, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(K3, 3));
+  return { geo, kosc: kosc && kosc.name };
+}
+
+// nowa postać: { obj, mixer, graj(nazwa, szybkosc), przedmioty, typ, usun() }
+const WARIANTOW = 6;
+const kluczWzoru = (typ, strona, w) => typ + '|' + strona + '|' + (WYGLAD[typ].length ? w % WARIANTOW : 0);
+// czy wzór tej postaci jest już sklejony (sklejanie nowego trwa chwilę, więc gra robi najwyżej jeden na klatkę)
+export const jestWzor = (typ, strona, w) => !WYGLAD[typ] || WZORCE.has(kluczWzoru(typ, strona, w));
+export function stworz(typ, strona, w = 0) {
+  if (stworyGotowe && STW[typ]) return stworzStwora(typ, strona, w);
+  if (!gotowe || !WYGLAD[typ]) return null;
+  w %= WARIANTOW; const klucz = kluczWzoru(typ, strona, w);
+  if (!WZORCE.has(klucz)) WZORCE.set(klucz, sklej(zbuduj(typ, strona, w)));
+  const wz = WZORCE.get(klucz), opis = WYGLAD[typ](w), obj = new THREE.Group(), cialo = wz.korzen.clone(true); obj.add(cialo);
+  const kosci = {}; cialo.traverse(n => { if (n.isBone) kosci[n.name] = n; });
+  const szkielet = new THREE.Skeleton(wz.nazwy.map(n => kosci[n]), wz.inw), siatka = new THREE.SkinnedMesh(wz.geo, wz.mat); siatka.bind(szkielet, new THREE.Matrix4()); siatka.frustumCulled = false; cialo.add(siatka);
+  const przedmioty = {}; for (const [n, r] of Object.entries(wz.narzedzia)) if (r.kosc) { const m = new THREE.Mesh(r.geo, MAT_RZECZY); m.visible = false; m.frustumCulled = false; kosci[r.kosc].add(m); przedmioty[n] = m; }
+  if (opis.chmury) { if (!CHMURKI) { const g = chmury(); CHMURKI = sklejRzecz(g).geo; } const g = new THREE.Mesh(CHMURKI, MAT_RZECZY); g.scale.setScalar(SKALA * 1.05); obj.add(g); obj.userData.chmury = g; }
   const mixer = new THREE.AnimationMixer(cialo);
   const akcje = {};
   let teraz = [], terazNazwa = null;
@@ -364,7 +470,7 @@ export function stworz(typ, strona, w = 0) {
     for (const a of teraz) if (!nowe.includes(a)) a.fadeOut(0.22);
     teraz = nowe; terazNazwa = nazwa;
   }
-  return { obj, mixer, graj, przedmioty, opis, typ, kosci };
+  return { obj, mixer, graj, przedmioty, opis, typ, kosci, trojkaty: () => siatka.geometry.index.count / 3, zDaleka(d) { siatka.geometry = d ? wz.geoDal : wz.geo; }, usun() { mixer.stopAllAction(); szkielet.dispose(); } };
 }
 // jeździec: uda do przodu i na boki, łydki w dół (liczone raz ze szkieletu w spoczynku), góra ciała rusza się zwykłymi ruchami
 function pozaJazdy() {
