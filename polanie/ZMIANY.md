@@ -23,7 +23,7 @@ Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age
 **Do sprawdzenia**
 - Czy duże bitwy na iPhonie dalej są płynne (postaci z ruchem jest teraz więcej).
 
-Zapis w repozytorium: `SKROT42`
+Zapis w repozytorium: `e3adbc2`
 
 ## Wersja 41 (30.12.2026)
 
