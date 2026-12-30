@@ -23,7 +23,7 @@ Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age
 **Do sprawdzenia**
 - Czy 8 minut obrony to w sam raz, nie za krótko i nie za długo.
 
-Zapis w repozytorium: `SKROT40`
+Zapis w repozytorium: `f076b6a`
 
 ## Wersja 39 (30.12.2026)
 
