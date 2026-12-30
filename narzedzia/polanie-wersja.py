@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 PLIKI_TEKST = ['index.html', 'gra.js', 'dane.js', 'modele.js', 'manifest.webmanifest']
-PLIKI_TEKST += ['postacie.js', 'portrety.js']  # od wersji 6 i 12
+PLIKI_TEKST += ['postacie.js', 'portrety.js', 'pogoda.js']  # od wersji 6, 12 i 38
 PLIKI_BIN = ['ikona-180.png', 'ikona-192.png', 'ikona-512.png']
 
 
@@ -52,10 +52,10 @@ def main():
             t = t.replace("const FOLDER_PORTRETOW = 'portrety/';", "const FOLDER_PORTRETOW = '../../portrety/';")
         if p == 'index.html':  # tło ekranu startowego (od wersji 25)
             t = t.replace("url('obrazy/", "url('../../obrazy/").replace('src="ikony/', 'src="../../ikony/').replace('src="obrazy/', 'src="../../obrazy/')
-        if p in ('gra.js', 'modele.js'):
+        if p in ('gra.js', 'modele.js', 'pogoda.js'):
             t = zamien(t, "'../survival/three.module.min.js'", "'../../../survival/three.module.min.js'", p)
         if p == 'gra.js':
-            t = t.replace('src="ikony/', 'src="../../ikony/').replace('src=\\"ikony/', 'src=\\"../../ikony/').replace('src=\\"portrety/', 'src=\\"../../portrety/')  # malowane ikony (od wersji 26), portrety w kolejce (od 29)
+            t = t.replace('src="ikony/', 'src="../../ikony/').replace('src=\\"ikony/', 'src=\\"../../ikony/').replace('src=\\"portrety/', 'src=\\"../../portrety/').replace('src="portrety/', 'src="../../portrety/')  # malowane ikony (od wersji 26), portrety w kolejce (od 29)
             t = t.replace("im.src = 'faktury/' +", "im.src = '../../faktury/' +")  # malowane faktury budynków (od wersji 33)
             t = t.replace("const FOLDER_EFEKTOW = 'efekty/'", "const FOLDER_EFEKTOW = '../../efekty/'")  # malowane efekty (od wersji 37)
             if "'../age2/muzyka/' +" in t:  # do wersji 22 muzyka z Age of Haskap, potem własna (polanie/muzyka/)

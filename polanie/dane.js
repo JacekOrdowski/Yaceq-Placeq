@@ -118,7 +118,7 @@ export const BUDYNKI = {
   jarmark: { nazwa: 'Targowisko', emoji: '🎪', w: 3, hp: 700, koszt: { drewno: 175 }, czas: 35, era: 2, opis: 'Kupuj i sprzedawaj za srebro, szkol wozy kupieckie' },
   pole: { nazwa: 'Zagon prosa', emoji: '🌾', w: 3, hp: 150, koszt: { drewno: 60 }, czas: 10, era: 1, pole: true, wymaga: 'spichlerz', opis: 'Żywność bez końca, pracuje 1 osadnik' },
   koszary: { nazwa: 'Dwór drużyny', emoji: '🛡️', w: 3, hp: 700, koszt: { drewno: 150 }, czas: 30, era: 1, opis: 'Szkoli wojaków i włóczników' },
-  strzelnica: { nazwa: 'Strzelnica', emoji: '🎯', w: 3, hp: 600, koszt: { drewno: 175 }, czas: 30, era: 2, wymaga: 'koszary', opis: 'Proca i kusza: szkoli strzelców' },
+  strzelnica: { nazwa: 'Strzelnica', emoji: '🎯', w: 3, hp: 600, koszt: { drewno: 175 }, czas: 30, era: 2, wymaga: 'koszary', opis: 'Proca i łuk: szkoli strzelców' },
   stajnia: { nazwa: 'Stajnia', emoji: '🐎', w: 3, hp: 600, koszt: { drewno: 175 }, czas: 30, era: 2, wymaga: 'koszary', opis: 'Szkoli zwiadowców, jeźdźców i pancernych' },
   kuznia: { nazwa: 'Kuźnia', emoji: '⚒️', w: 3, hp: 600, koszt: { drewno: 150 }, czas: 30, era: 2, opis: 'Ulepsza broń, zbroje i pociski, szkoli rzemieślników' },
   wieza: { nazwa: 'Strażnica', emoji: '🗼', w: 2, hp: 800, koszt: { drewno: 50, kamien: 125 }, czas: 40, era: 2, strzela: { atak: 5, zasieg: 7.5, odstep: 1.6 }, opis: 'Sama strzela do wrogów' },

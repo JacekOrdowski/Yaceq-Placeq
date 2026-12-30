@@ -172,6 +172,7 @@ img.ik.ik-sur { display: inline-block; vertical-align: middle; border-radius: 50
 img.ik-przycisk { display: inline-block; width: 32px; height: 32px; border-radius: 9px; vertical-align: middle; margin: -6px 10px -4px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
 .przelacz span { display: flex; align-items: center; }
 .przelacz img.ik-przycisk { width: 30px; height: 30px; margin: 0 10px 0 0; }
+.przelacz .znak { display: grid; place-items: center; width: 30px; height: 30px; margin-right: 10px; border-radius: 50%; background: #14222e; box-shadow: 0 0 0 1px rgba(226, 182, 96, 0.6); font-size: 17px; }
 .drobne { margin-top: 12px; font-size: 13px; color: var(--ink-soft); font-weight: 800; }
 .opcja { margin-top: 12px; text-align: left; }
 .opcja > b { display: block; font-size: 15px; font-weight: 900; margin-bottom: 6px; }
@@ -372,6 +373,7 @@ img.ik-przycisk { display: inline-block; width: 32px; height: 32px; border-radiu
     <button class="przycisk pomar" id="m-nowa"><img class="ik ik-przycisk" src="ikony/ui_nowa.jpg" alt="">Nowa gra</button>
     <div class="przelacz"><span><img class="ik ik-przycisk" src="ikony/ui_muzyka.jpg" alt="">Muzyka</span> <button id="m-muz">wł.</button></div>
     <div class="przelacz"><span><img class="ik ik-przycisk" src="ikony/ui_dzwieki.jpg" alt="">Dźwięki</span> <button id="m-dzw">wł.</button></div>
+    <div class="przelacz"><span><b class="ik-przycisk znak">🌙</b>Noc i pogoda</span> <button id="m-pory">wł.</button></div>
     <button class="przycisk drugi" data-inne-gry><img class="ik ik-przycisk" src="ikony/ui_inne.jpg" alt="">Inne gry</button>
     <button class="przycisk drugi" id="m-wczytaj"><img class="ik ik-przycisk" src="ikony/ui_wczytaj.jpg" alt="">Wczytaj zapisaną grę</button>
     <button class="przycisk drugi" id="m-wersje" hidden>Inne wersje gry</button>
@@ -404,6 +406,7 @@ img.ik-przycisk { display: inline-block; width: 32px; height: 32px; border-radiu
     <button class="przycisk drugi" id="pa-wczytaj"><img class="ik ik-przycisk" src="ikony/ui_wczytaj.jpg" alt="">Wczytaj grę</button>
     <div class="przelacz"><span><img class="ik ik-przycisk" src="ikony/ui_muzyka.jpg" alt="">Muzyka</span> <button id="p-muz">wł.</button></div>
     <div class="przelacz"><span><img class="ik ik-przycisk" src="ikony/ui_dzwieki.jpg" alt="">Dźwięki</span> <button id="p-dzw">wł.</button></div>
+    <div class="przelacz"><span><b class="ik-przycisk znak">🌙</b>Noc i pogoda</span> <button id="p-pory">wł.</button></div>
     <button class="przycisk pomar" id="pa-nowa"><img class="ik ik-przycisk" src="ikony/ui_nowa.jpg" alt="">Nowa gra</button>
     <button class="przycisk drugi" data-inne-gry><img class="ik ik-przycisk" src="ikony/ui_inne.jpg" alt="">Inne gry</button>
     <button class="przycisk drugi" id="pa-menu"><img class="ik ik-przycisk" src="ikony/ui_menu.jpg" alt="">Menu</button>

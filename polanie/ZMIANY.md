@@ -7,6 +7,24 @@ Słowiańska gra strategiczna o erach i bogach. Gatunek i zasady działania jak 
 a treść pochodzi z dawnych wierzeń i podań z ziem polskich. Co czemu odpowiada: `MITOLOGIA.md`.
 Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age2/`); muzykę i dźwięki gra bierze stamtąd.
 
+## Wersja 38 (30.12.2026)
+
+**Dodane**
+- Pory dnia: długi dzień, czerwony zmierzch, noc z księżycem i świt (cała doba trwa 10 minut gry). W nocy świecą okna chat,
+  przy Grodzie palą się pochodnie, a ogniska i Kuźnia rzucają ciepłe światło na ziemię, ściany i ludzi.
+- Świetliki na łąkach, błędne ogniki nad wodą na Bagnach Biebrzy, świerszcze i sowa w nocy; oczy stworów świecą w ciemności.
+- Pogoda zależna od krainy: deszcz, burza z błyskawicami i grzmotami, mgła, śnieg i zamieć w Krainie Marzanny i Tatrach, pył na pustyni.
+- Przy Gontynie zawsze pali się ognisko.
+- Przełącznik „Noc i pogoda” w menu i w pauzie: wyłączony = zawsze słoneczny dzień. Pogoda i noc nie zmieniają siły wojska ani zbierania.
+
+**Zmienione**
+- Poprawione napisy: „dymarka”, „chata” i „częstokół” zamiast starych nazw; właściwa ikonka rudy po dotknięciu skały.
+
+**Do sprawdzenia**
+- Czy na iPhonie gra w nocy i w deszczu chodzi płynnie (gdyby nie: przełącznik „Noc i pogoda”).
+
+Zapis w repozytorium: `SKROT38`
+
 ## Wersja 37 (29.11.2026)
 
 **Dodane**

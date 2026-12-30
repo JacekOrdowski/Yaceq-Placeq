@@ -13,7 +13,7 @@ export function st(p, rodzaj, osY = 0, znak = 1, osZ = 0) { p.s = [rodzaj, osY, 
 // faktury rysowane przez kartę graficzną: 1 drewno, 2 strzecha, 3 gont, 4 cegła, 5 kamień, 6 liście;
 // w drzewach i krzakach (opcje.drzewo): 7 kora zamiast drewna, 8 malowane liście zamiast zwykłych;
 // 9 sukno (stroje w kolorach stron), 10 kute żelazo (broń, hełmy, okucia); dla zwierząt i stworów (opcje.wz = { kolor: wzór }):
-// 11 sierść, 12 łuski, 13 pióra, 14 len
+// 11 sierść, 12 łuski, 13 pióra, 14 len, 15 świeci w nocy (okna, ogień, oczy)
 const WZORY = {
   '#c08a52': 1, '#a87443': 1, '#b9864f': 1, '#9a6a3a': 1, '#8a5c32': 1, '#7a4a26': 1, '#d4a76a': 1, '#c9995c': 1, '#8a5530': 1, '#6b4527': 1, '#5e3d22': 1, '#7a5030': 1, '#6e4a2c': 1, '#5a3d26': 1, '#d8a874': 1, '#c79a63': 1, '#a8693a': 1, '#5a3518': 1, '#8a4f2a': 1, '#a0603a': 1,
   '#d4b265': 2, '#b8954c': 2, '#e2c76a': 2, '#e3c56a': 2, '#ecd47e': 2, '#cfae62': 2,
@@ -23,6 +23,7 @@ const WZORY = {
   '#a07848': 1, '#8a6238': 1,
   '#2f6fd6': 9, '#d8382f': 9, '#e0a020': 9, '#8e4fd0': 9, '#214f9c': 9, '#9c2620': 9, '#a8740f': 9, '#62309c': 9,
   '#c9ced6': 10, '#8f949c': 10, '#555b63': 10,
+  '#ffe39a': 15, '#ff8a2a': 15, '#ffd36b': 15, '#ffe14a': 15, '#ff3a2a': 15, '#9dff6a': 15, '#ff7a1a': 15, // okna, ogień i oczy stworów: w nocy świecą
 };
 const HSL = {};
 // skleja części w jedną bryłę z kolorami; opcje.wiatr: liście (albo wszystko, gdy opcje.wszystko) kołyszą się na wietrze
@@ -624,6 +625,8 @@ const BUD = {
       ...flaga(k, 1.45, 0.4, 1.7, 1.6), ...flaga(k, -1.45, 0.4, 1.7, 1.6),
       ...koszyk(1.2, 1.5), ...koszyk(-1.2, 1.55, 0.9)];
     for (const x of [-0.75, 0.75]) for (const z of [0.95, 1.7]) c.push(cz(cyl(0.06, 0.07, 0.8, 8), BAL, x, 0.82, z), cz(box(0.16, 0.06, 0.16), BAL2, x, 1.23, z));
+    // pochodnie przed gankiem (ogień zapala gra o zmierzchu)
+    for (const x of [-0.82, 0.82]) c.push(cz(cyl(0.035, 0.05, 1.05, 6), BAL2, x, 0.52, 2.18), cz(cyl(0.08, 0.05, 0.12, 8), '#4a4f57', x, 1.08, 2.18));
     for (const [x, z] of [[1.3 + 0.38, -1.25 + 0.38], [1.3 - 0.38, -1.25 + 0.38], [1.3 + 0.38, -1.25 - 0.38], [1.3 - 0.38, -1.25 - 0.38]]) c.push(cz(cyl(0.05, 0.05, 0.6, 6), BAL, x, 3.18, z));
     c.push(cz(box(1.6, 0.06, 0.05), BAL2, 0, 0.75, 1.72), cz(box(0.6, 0.06, 0.05), BAL2, -0.45, 0.75, 1.72));
     return c;

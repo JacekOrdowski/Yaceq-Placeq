@@ -5,14 +5,16 @@
 import * as THREE from '../survival/three.module.min.js';
 import * as MOD from './modele.js';
 import * as LUDZ from './postacie.js';
+import * as POG from './pogoda.js';
 import { portret } from './portrety.js';
 import { SUROWCE, EMOJI_SUR, NAZWY_SUR, ERY, EMOJI_ERY, START, MAKS_LUDNOSC, JEDNOSTKI, BUDYNKI, KOLEJNOSC_BUDYNKOW, NOWA_ERA, LICZA_DO_ERY,
   ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA } from './dane.js';
 
-const WERSJA = 37;
+const WERSJA = 38;
 // wersje do wyboru przy uruchamianiu (najnowsza = ta gra, starsze = kopie w folderze wersje/)
 const WERSJE = [
-  { nr: 37, opis: 'Malowane efekty i moce bogów: dym, płomienie, iskry, liście, śnieżynki, płatki, błyskawica Peruna, kula ognia, lód. Do tego wszystko z wersji 36.' },
+  { nr: 38, opis: 'Pory dnia i pogoda: zmierzch, noc ze światłem okien i ognisk, świetliki, deszcz, burza, mgła i śnieg. Do tego wszystko z wersji 37.' },
+  { nr: 37, opis: 'Malowane efekty i moce bogów: dym, płomienie, iskry, liście, śnieżynki, płatki, błyskawica Peruna, kula ognia, lód. Do tego wszystko z wersji 36.', adres: 'wersje/37/' },
   { nr: 36, opis: 'Malowane faktury zwierząt i stworów: sierść koni, wilkołaka i Biesa, łuski Żmija, pióra Raroga, kora Leszego. Do tego wszystko z wersji 35.', adres: 'wersje/36/' },
   { nr: 35, opis: 'Malowane faktury jednostek: len, sukno, skóra, kute żelazo, tarcze z desek; hełmy bez nosala. Do tego wszystko z wersji 34.', adres: 'wersje/35/' },
   { nr: 34, opis: 'Malowana trawa, ubita ziemia na ścieżkach i pod budynkami, kora i liście drzew. Do tego wszystko z wersji 33.', adres: 'wersje/34/' },
@@ -142,12 +144,12 @@ $('scena').appendChild(renderer.domElement);
 const plotno = renderer.domElement;
 const kamera = new THREE.PerspectiveCamera(40, 1, 0.5, 600);
 const kam = { x: 30, z: 30, d: 30, kat: Math.PI / 4 };
-scena.add(new THREE.HemisphereLight('#f4f8ff', '#6b8f4e', 1.05));
+const swiatloNieba = new THREE.HemisphereLight('#f4f8ff', '#6b8f4e', 1.05); scena.add(swiatloNieba);
+const NIEBO_CV = document.createElement('canvas');
 // niebo: od jasnego przy ziemi do błękitu u góry
 scena.background = (() => {
-  const cv = document.createElement('canvas'); cv.width = 4; cv.height = 256; const c = cv.getContext('2d');
-  const g = c.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#6fb6ea'); g.addColorStop(0.6, '#a9d6f2'); g.addColorStop(1, '#e3f1f7');
-  c.fillStyle = g; c.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const cv = NIEBO_CV; cv.width = 4; cv.height = 256; POG.malujNiebo(cv, { noc: 0, zorza: 0 }, { rodzaj: null, sila: 0 });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
 scena.fog.color.set('#d4ebf5');
 const slonce = new THREE.DirectionalLight('#fff4dc', 1.7);
@@ -176,8 +178,9 @@ const SZUM_GLSL = `
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float szum(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }`;
+const NOC = { value: 0 }; // 0 dzień, 1 noc: w nocy świecą okna, ogniska i oczy stworów (wzór 15)
 MAT.onBeforeCompile = sh => {
-  sh.uniforms.uFakt = FAKT; sh.uniforms.uFaktJest = FAKT_JEST;
+  sh.uniforms.uFakt = FAKT; sh.uniforms.uFaktJest = FAKT_JEST; sh.uniforms.uNoc = NOC;
   sh.uniforms.uCzas = { value: 0 }; sh.uniforms.uFaza = { value: 0 }; sh.uniforms.uAmp = { value: 0 }; sh.uniforms.uKolo = { value: 0 };
   MAT.userData.sh = sh;
   sh.vertexShader = sh.vertexShader
@@ -209,7 +212,9 @@ wp4 = modelMatrix * wp4; vWPos = wp4.xyz; vWNorm = normalize(mat3(modelMatrix) *
   sh.fragmentShader = sh.fragmentShader
     .replace('#include <common>', `#include <common>
 varying float vWzor; varying vec3 vWPos; varying vec3 vWNorm;
-uniform mediump sampler2DArray uFakt; uniform float uFaktJest;` + SZUM_GLSL)
+uniform mediump sampler2DArray uFakt; uniform float uFaktJest; uniform float uNoc;` + SZUM_GLSL)
+    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  if (vWzor > 14.5) totalEmissiveRadiance += vColor * (0.12 + 0.95 * uNoc);`)
     .replace('#include <color_fragment>', `#include <color_fragment>
 {
   vec3 an = abs(vWNorm); vec3 p = vWPos; float m = 1.0;
@@ -227,14 +232,14 @@ uniform mediump sampler2DArray uFakt; uniform float uFaktJest;` + SZUM_GLSL)
   else if (w > 2.5 && w < 3.5) { float r = floor(p.z * 6.0 + p.y * 6.0); vec2 f = fract(vec2((p.x + p.z * 0.0) * 4.0 + mod(r, 2.0) * 0.5, p.z * 6.0 + p.y * 6.0)); m = 0.82 + 0.18 * smoothstep(0.0, 0.18, f.y) * smoothstep(0.0, 0.06, f.x) + 0.1 * h21(vec2(floor(f.x + p.x * 4.0), r)); }
   else if (w > 3.5 && w < 4.5) { float r = floor(p.y * 9.0); vec2 f = fract(vec2(uv.x * 4.5 + mod(r, 2.0) * 0.5, p.y * 9.0)); float zap = (f.y < 0.12 || f.x < 0.05) ? 1.35 : 0.92 + 0.14 * h21(vec2(floor(uv.x * 4.5 + mod(r, 2.0) * 0.5), r)); m = zap; }
   else if (w > 4.5 && w < 5.5) { m = 0.78 + 0.28 * szum(uv * 3.0) * (0.7 + 0.3 * szum(uv * 11.0)); }
-  else if (w > 5.5) { m = 0.8 + 0.34 * szum(vec2(p.x + p.z, p.y) * 7.0) * (0.75 + 0.25 * szum(p.xz * 3.0)); }
-  if (uFaktJest > 0.5 && w > 0.5 && (w < 5.5 || w > 6.5)) { diffuseColor.rgb *= tf; m = 1.0; }
+  else if (w > 5.5 && w < 14.5) { m = 0.8 + 0.34 * szum(vec2(p.x + p.z, p.y) * 7.0) * (0.75 + 0.25 * szum(p.xz * 3.0)); }
+  if (uFaktJest > 0.5 && w > 0.5 && (w < 5.5 || w > 6.5) && w < 14.5) { diffuseColor.rgb *= tf; m = 1.0; }
   // przy samej ziemi trochę ciemniej: budynki, ludzie i drzewa lepiej „stoją”
   m *= mix(0.74, 1.0, smoothstep(0.0, 0.45, p.y));
   diffuseColor.rgb *= m;
 }`);
 };
-MAT.customProgramCacheKey = () => 'polan-faktury-2';
+MAT.customProgramCacheKey = () => 'polan-faktury-3';
 const MAT_RING = [new THREE.MeshBasicMaterial({ color: '#4cff7a', transparent: true, opacity: 0.9, depthWrite: false }), new THREE.MeshBasicMaterial({ color: '#ff5a4a', transparent: true, opacity: 0.9, depthWrite: false })];
 const MAT_PLAC = new THREE.MeshLambertMaterial({ color: '#b0814f' });
 const MAT_ZNACZNIK = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthWrite: false });
@@ -414,6 +419,21 @@ function odglos(n, x, z, glosnosc = 1, ostep = 70) {
   grajace++; src.onended = () => { grajace--; };
   src.start();
   return true;
+}
+// odgłosy nocy i pogody: szum deszczu, wiatr, grzmoty, świerszcze i sowa (liczone, bez plików)
+let szumDeszczu = null, swierszczT = 3, sowaT = 20;
+function dzwiekPogody(dt, P, noc) {
+  const gra = !!(AC && zapis.dzwieki && !pauza && !symulacja && S && !S.wynik);
+  const g = !gra ? 0 : ({ deszcz: 0.05, burza: 0.085, zamiec: 0.05, pyl: 0.03 }[P.rodzaj] || 0) * P.sila;
+  if (g > 0 && !szumDeszczu) {
+    szum(0.01, 0.0001); // robi bufor szumu
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), w = AC.createGain();
+    s.buffer = szumBufor; s.loop = true; f.type = 'lowpass'; w.gain.value = 0; s.connect(f).connect(w).connect(AC.destination); s.start(); szumDeszczu = { f, w };
+  }
+  if (szumDeszczu) { szumDeszczu.f.frequency.value = P.rodzaj === 'deszcz' || P.rodzaj === 'burza' ? 2600 : 420 + 160 * Math.sin(czasRys * 0.7); szumDeszczu.w.gain.setTargetAtTime(g, AC.currentTime, 0.4); }
+  if (!gra || noc < 0.7 || P.sila > 0.3 || kam.d > 60 || motyw() === 'zima' || motyw() === 'piasek') return;
+  if ((swierszczT -= dt) < 0) { swierszczT = losowo(0.7, 2.6); const f = losowo(3900, 4500), n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) ton(f, f * 0.99, 0.045, 'triangle', 0.007, i * 0.07); }
+  if ((sowaT -= dt) < 0) { sowaT = losowo(22, 50); ton(395, 370, 0.28, 'sine', 0.022); ton(400, 340, 0.55, 'sine', 0.026, 0.45); }
 }
 const TARCZOWNI = ['tarczownik', 'obronca', 'wlocznik', 'pikinier', 'wojownik'];
 function odglosUderzenia(u, c) {
@@ -1527,7 +1547,7 @@ function odnies(u, dt, poOddaniu) {
   let b = z.skup ? E.get(z.skup) : null;
   if (!b || !b.gotowy || b.hp <= 0) {
     b = najblizszySkup(u.strona, u.niesie.sur, u.x, u.z);
-    if (!b) { if (u.strona === STRONA_GRACZA && !S.aiGracz && S.czas - (u.ostBrakSkupu || -99) > 30) { u.ostBrakSkupu = S.czas; toast('Nie ma gdzie odnieść: zbuduj ' + { drewno: 'drwalnię', jagody: 'spichlerz', kamien: 'kamieniołom', zelazo: 'kopalnię rudy żelaza' }[u.niesie.sur]); } u.zad = null; return; }
+    if (!b) { if (u.strona === STRONA_GRACZA && !S.aiGracz && S.czas - (u.ostBrakSkupu || -99) > 30) { u.ostBrakSkupu = S.czas; toast('Nie ma gdzie odnieść: zbuduj ' + { drewno: 'drwalnię', jagody: 'spichlerz', kamien: 'kamieniołom', zelazo: 'dymarkę', zloto: 'kamieniołom albo dymarkę' }[u.niesie.sur]); } u.zad = null; return; }
     z.skup = b.id; u.sciezka = null;
   }
   if (dystDoProst(u.x, u.z, b) < 0.8) {
@@ -1887,7 +1907,7 @@ function aktualizujBudynek(b, dt) {
   if (q.rodzaj === 'j' && q.t >= q.czas) {
     if (ludnosc(b.strona) >= limitLudnosci(b.strona)) {
       q.czeka = true;
-      if (b.strona === STRONA_GRACZA && !S.aiGracz && S.czas - (S.ostBrakDomu || -99) > 20) { S.ostBrakDomu = S.czas; toast('🏠 Brak miejsca: zbuduj dom'); dzwiek('blad'); }
+      if (b.strona === STRONA_GRACZA && !S.aiGracz && S.czas - (S.ostBrakDomu || -99) > 20) { S.ostBrakDomu = S.czas; toast('🏠 Brak miejsca: zbuduj chatę'); dzwiek('blad'); }
       return;
     }
     q.czeka = false;
@@ -2326,15 +2346,15 @@ function systemCzastek(addytywny) {
   g.setAttribute('aAlfa', new THREE.Float32BufferAttribute(new Float32Array(MAKS_CZ), 1));
   g.setAttribute('aKsz', new THREE.Float32BufferAttribute(new Float32Array(MAKS_CZ), 1));
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uSkala: { value: 600 }, uArkusz: { value: TEX_CZASTEK } }, transparent: true, depthWrite: false, blending: addytywny ? THREE.AdditiveBlending : THREE.NormalBlending,
+    uniforms: { uSkala: { value: 600 }, uArkusz: { value: TEX_CZASTEK }, uJasn: { value: 1 } }, transparent: true, depthWrite: false, blending: addytywny ? THREE.AdditiveBlending : THREE.NormalBlending,
     vertexShader: `attribute vec3 aKolor; attribute float aRozm; attribute float aAlfa; attribute float aKsz; uniform float uSkala; varying vec3 vK; varying float vA; varying float vS;
       void main() { vK = aKolor; vA = aAlfa; vS = aKsz; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aRozm * uSkala / max(0.1, -mv.z); gl_Position = projectionMatrix * mv; }`,
     // pole arkusza: kolumna = kształt % 3, wiersz od góry = kształt / 3; jasność obrazka cieniuje kolor cząstki
-    fragmentShader: `uniform sampler2D uArkusz; varying vec3 vK; varying float vA; varying float vS;
+    fragmentShader: `uniform sampler2D uArkusz; uniform float uJasn; varying vec3 vK; varying float vA; varying float vS;
       void main() { float s = floor(vS + 0.5); vec2 pc = clamp(gl_PointCoord, 0.02, 0.98);
         vec2 uv = vec2((mod(s, 3.0) + pc.x) / 3.0, (2.0 - floor(s / 3.0) + 1.0 - pc.y) / 3.0);
         vec4 t = texture2D(uArkusz, uv); if (t.a < 0.01) discard;
-        gl_FragColor = vec4(vK * (0.55 + 0.6 * t.r), vA * t.a); }`,
+        gl_FragColor = vec4(vK * uJasn * (0.55 + 0.6 * t.r), vA * t.a); }`,
   });
   const pts = new THREE.Points(g, mat); pts.frustumCulled = false; pts.renderOrder = 5;
   return { pts, g, n: 0, x: new Float32Array(MAKS_CZ * 3), v: new Float32Array(MAKS_CZ * 3), t: new Float32Array(MAKS_CZ), T: new Float32Array(MAKS_CZ),
@@ -2388,15 +2408,74 @@ const EF = {
 };
 // skąd leci dym z komina (budynki gracza i komputera są obrócone o pół obrotu)
 const KOMINY = { dom: [[-0.43, 1.92, -0.34]], kuznia: [[0.83, 2.42, -1.05]], ratusz: [] };
+// pochodnie zapalane o zmierzchu (słupki są w modelach) i zasięg ciepłego światła na ziemi w nocy
+const POCHODNIE = { ratusz: [[0.9, 1.28, 2.4], [-0.9, 1.28, 2.4]] };
+const SWIATLA = { ratusz: [[0, 1.2, 5.6]], gontyna: [[-0.76, 1.03, 3.6], [0, 0, 2.6]], dom: [[0.1, 0.5, 2.5]], kuznia: [[0.4, 0.3, 3.4]], koszary: [[0, 0.6, 3]], wieza: [[0, 0.3, 2.6]], jarmark: [[0, 0, 3]],
+  spichlerz: [[0, 0.6, 2.4]], stajnia: [[0, 0.2, 2.5]], strzelnica: [[-0.5, 0, 2.4]], kopalnia: [[-0.8, 0.8, 2.3]], cud: [[0, 0, 7]] };
+const SWIATLO_OGNIA = { ratusz: [0, 1.9, 3.4, 16], gontyna: [-0.76, 1, 1.5, 11], kuznia: [0.4, 1, 0.9, 9], cud: [0, 2.5, 3.6, 20] };
+const LAMPY = [0, 1].map(() => { const l = new THREE.PointLight('#ff9a4a', 0, 10, 1.4); scena.add(l); return l; });
+function swiatlaNocy() {
+  if (NOC.value < 0.03) { for (const l of LAMPY) l.intensity = 0; return POG.ustawPlamy([], 0, 0); }
+  const L = [];
+  for (const b of BUD) {
+    const obr = ROGI[b.strona] && ROGI[b.strona][1] < 0 ? -1 : 1;
+    if (b.gotowy) for (const [ox, oz, r] of SWIATLA[b.typ] || []) L.push([b.x + ox * obr, b.z + oz * obr, r]);
+    if (b.gotowy && b.hp < b.max * 0.35) L.push([b.x, b.z, b.w * 1.5]);
+  }
+  for (const u of JED) if (u.typ === 'rarog' || u.typ === 'zmij') L.push([u.x, u.z, 1.8]);
+  for (const c of S.czary) if (c.typ === 'ogien') L.push([c.x, c.z, 6]);
+  POG.ustawPlamy(L, NOC.value, czasRys);
+  // dwa prawdziwe światła (oświetlają też ściany i ludzi) stoją przy najbliższych środka widoku Grodach, Gontynach i Kuźniach
+  const zr = BUD.filter(b => b.gotowy && SWIATLO_OGNIA[b.typ]).sort((a, b) => (a.x - kam.x) ** 2 + (a.z - kam.z) ** 2 - (b.x - kam.x) ** 2 - (b.z - kam.z) ** 2);
+  LAMPY.forEach((l, i) => {
+    const b = zr[i]; if (!b) { l.intensity = 0; return; }
+    const o = ROGI[b.strona] && ROGI[b.strona][1] < 0 ? -1 : 1, [ox, oy, oz, moc] = SWIATLO_OGNIA[b.typ];
+    l.position.set(b.x + ox * o, oy, b.z + oz * o); l.intensity = moc * NOC.value * (1 + 0.08 * Math.sin(czasRys * 9 + i * 2) + 0.05 * Math.sin(czasRys * 14.7));
+  });
+}
+// pora dnia i pogoda: światło, niebo, mgła, opad, błyskawice; wyłączone w ustawieniach = zawsze pogodny dzień
+const DZIEN = { noc: 0, zorza: 0 }, POGODNIE = { rodzaj: null, sila: 0 };
+let POGODA = POGODNIE, blysk = 0, blyskT = 6;
+function rysujPore(dt) {
+  const wl = zapis.pory !== false, p = wl ? (wymusPore || POG.pora(S.czas)) : DZIEN; POGODA = wl ? (wymusPogode || POG.pogoda(S.czas, S.seed, motyw())) : POGODNIE;
+  NOC.value = p.noc;
+  blysk = Math.max(0, blysk - dt * 5);
+  if (POGODA.rodzaj === 'burza' && !pauza && (blyskT -= dt) < 0) { blyskT = losowo(7, 16); if (POGODA.sila > 0.5) { blysk = 1; if (zapis.dzwieki && AC) { const op = losowo(0.3, 1.4); szum(2.4, 0.16, 90, op); szum(1.2, 0.09, 240, op); } } }
+  const jasno = POG.ustawSwiatlo(slonce, swiatloNieba, scena.fog, motywMapy().mgla, p, POGODA, blysk);
+  if (POG.malujNiebo(NIEBO_CV, p, POGODA)) scena.background.needsUpdate = true;
+  // mgła, deszcz i śnieg: gorzej widać daleko (przy dużym oddaleniu kamery mniej, żeby nie zasłaniało mapy)
+  const gest = ({ mgla: 0.55, deszcz: 0.25, burza: 0.35, snieg: 0.25, zamiec: 0.5, pyl: 0.45 }[POGODA.rodzaj] || 0) * POGODA.sila * (1 - do01((kam.d - 34) / 34));
+  scena.fog.near *= 1 - gest; scena.fog.far *= 1 - gest * 0.8;
+  CZ_NORM.pts.material.uniforms.uJasn.value = jasno;
+  if (CHMURY) CHMURY.material.opacity = 0.22 * (1 - p.noc * 0.7) * (1 - POGODA.sila * 0.6);
+  if (!POG.DESZCZ.parent) scena.add(POG.DESZCZ, POG.SNIEG, POG.PLAMY);
+  POG.ustawOpad(POGODA, kam, czasRys, renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2))), p.noc);
+  swiatlaNocy(); dzwiekPogody(dt, POGODA, p.noc);
+}
+let wymusPore = null, wymusPogode = null; // tylko do sprawdzania wyglądu
+// świetliki na łąkach i pod lasem, błędne ogniki nad wodą na bagnach
+function swietliki() {
+  if (NOC.value < 0.5 || kam.d > 50 || POGODA.sila > 0.4) return;
+  const mt = motyw(); if (mt === 'zima' || mt === 'piasek') return;
+  for (let i = 0; i < 2; i++) {
+    const r = kam.d * 0.7, x = kam.x + lo(-r, r), z = kam.z + lo(-r, r), c = kom(x, z); if (c < 0) continue;
+    if (TEREN[c] === 1) { if (mt === 'bagno') czastka(CZ_SWIAT, x, lo(0.3, 0.9), z, lo(-0.25, 0.25), lo(-0.05, 0.12), lo(-0.25, 0.25), lo(3, 5), 0.55, 0.3, 0.8, Math.random() < 0.7 ? '#7fffe0' : '#a8d8ff', 0, KSZ.blask); }
+    else if (blok[c] !== 2) czastka(CZ_SWIAT, x, lo(0.25, 1.3), z, lo(-0.3, 0.3), lo(-0.1, 0.15), lo(-0.3, 0.3), lo(2, 4), 0.17, 0.12, 1, '#d6ff6a', 0, KSZ.blask);
+  }
+}
 let efT = 0;
 function emitujEfekty(dt) {
   efT += dt; const czesto = efT > 0.12; if (czesto) efT = 0;
   if (!czesto) return;
+  swietliki();
   for (const b of BUD) {
     if (!naEkranie(b)) continue;
     const obr = ROGI[b.strona] && ROGI[b.strona][1] < 0 ? -1 : 1;
     if (b.gotowy) for (const [ox, oy, oz] of KOMINY[b.typ] || []) if (Math.random() < 0.35) EF.dym(b.x + ox * obr, oy, b.z + oz * obr, false, 0.8);
     if (b.typ === 'kuznia' && b.gotowy && Math.random() < 0.25) { EF.iskry(b.x + 0.55 * obr, 0.55, b.z - 0.6 * obr, 2, '#ffb347'); if (Math.random() < 0.3) odglos('kowadlo', b.x, b.z, 0.45, 900); }
+    // ognisko przy Gontynie pali się zawsze, pochodnie przy Grodzie i na Strażnicach od zmierzchu
+    if (b.typ === 'gontyna' && b.gotowy) { if (Math.random() < 0.8) EF.ogien(b.x - 0.76 * obr, 0.22, b.z + 1.03 * obr); if (Math.random() < 0.12) EF.dym(b.x - 0.76 * obr, 0.6, b.z + 1.03 * obr, false, 0.6); }
+    if (NOC.value > 0.25 && b.gotowy && kam.d < 60) for (const [ox, oy, oz] of POCHODNIE[b.typ] || []) if (Math.random() < 0.75) czastka(CZ_SWIAT, b.x + ox * obr + lo(-0.03, 0.03), oy, b.z + oz * obr + lo(-0.03, 0.03), 0, lo(0.4, 0.9), 0, lo(0.25, 0.45), 0.26, 0.06, 0.95, Math.random() < 0.5 ? '#ff8a2a' : '#ffc04a', 0, KSZ.plomien);
     const z = b.hp / b.max;
     if (b.gotowy && z < 0.6 && Math.random() < 0.5) EF.dym(b.x + lo(-b.w / 3, b.w / 3), wysokoscBud(b) * 0.7, b.z + lo(-b.w / 3, b.w / 3), true, 1 + b.w * 0.15);
     if (b.gotowy && z < 0.35) for (let i = 0; i < 2; i++) EF.ogien(b.x + lo(-b.w / 3, b.w / 3), wysokoscBud(b) * lo(0.4, 0.8), b.z + lo(-b.w / 3, b.w / 3));
@@ -2555,7 +2634,6 @@ function zbudujZiemie() {
   ziemia = new THREE.Mesh(new THREE.PlaneGeometry(N, N).rotateX(-Math.PI / 2), mz);
   ziemia.receiveShadow = true; scena.add(ziemia);
   const woda = zbudujWode(); if (woda) { INST.teren_woda = woda; scena.add(woda); }
-  scena.fog.color.set(motywMapy().mgla);
   dalej = zbudujOkolice(S.seed); scena.add(dalej);
 }
 let DETAL = null;
@@ -2987,7 +3065,7 @@ function rysuj(dt) {
   if (znacznik && znacznik.visible) { znacznik.userData.t -= dt; const t = znacznik.userData.t; znacznik.scale.setScalar(1 + (0.7 - t) * 1.2); znacznik.material.opacity = Math.max(0, t / 0.7); if (t <= 0) znacznik.visible = false; }
   if (ping) { ping.t -= dt; if (ping.t <= 0) ping = null; }
   const sh = MAT.userData.sh; if (sh) { sh.uniforms.uCzas.value = czasRys; sh.uniforms.uAmp.value = 0; MAT.uniformsNeedUpdate = true; }
-  if (!symulacja && S) { emitujEfekty(dt); ruszNiebo(dt, czasRys); }
+  if (!symulacja && S) { emitujEfekty(dt); ruszNiebo(dt, czasRys); rysujPore(dt); }
   if (!CZ_NORM.pts.parent) scena.add(CZ_NORM.pts, CZ_SWIAT.pts);
   const sk = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2)));
   CZ_NORM.pts.material.uniforms.uSkala.value = sk; CZ_SWIAT.pts.material.uniforms.uSkala.value = sk;
@@ -3319,8 +3397,8 @@ function ustawMur(ax, az, bx, bz, podglad = false) {
   tryb.duch.count = tryb.odcinki.length; tryb.duch.instanceMatrix.needsUpdate = true; if (tryb.duch.instanceColor) tryb.duch.instanceColor.needsUpdate = true;
   const n = tryb.odcinki.filter(o => o.ok).length, koszt = n * BUDYNKI.mur.koszt.drewno;
   tryb.ok = n > 0 && !podglad && S.zas[0].drewno >= BUDYNKI.mur.koszt.drewno;
-  $('st-tekst').textContent = podglad ? '🪵 Palisada: przeciągnij palcem od początku do końca muru'
-    : `🪵 Palisada: ${n} ${n === 1 ? 'odcinek' : n < 5 ? 'odcinki' : 'odcinków'}, ${koszt} drewna${n < tryb.odcinki.length ? ' (czerwone się nie zmieszczą)' : ''}`;
+  $('st-tekst').textContent = podglad ? '🪵 Częstokół: przeciągnij palcem od początku do końca muru'
+    : `🪵 Częstokół: ${n} ${n === 1 ? 'odcinek' : n < 5 ? 'odcinki' : 'odcinków'}, ${koszt} drewna${n < tryb.odcinki.length ? ' (czerwone się nie zmieszczą)' : ''}`;
   $('st-tak').disabled = !tryb.ok;
 }
 function zacznijStawianie(typ) {
@@ -3458,7 +3536,7 @@ function odswiezPanel(wymus = false) {
     // nic nie wybrane: panel zwinięty do jednego paska (podpowiedź o sterowaniu tylko przez pierwsze 3 minuty gry)
     h = `<div class="p-nic">👆 Dotknij osadnika albo budynku${S.czas < 180 ? '<br><small>Przesuwaj palcem mapę, dwoma palcami przybliżaj i obracaj, przytrzymaj palec, żeby zaznaczyć ramką.</small>' : ''}</div>`;
   } else if (pierwszy.rodzaj) {
-    h = `<div class="p-glowa"><span class="p-ik">${pierwszy.typ === 'ruda' ? ik('sur_ruda', EMOJI_SUR[pierwszy.sur]) : ikSur(pierwszy.sur)}</span><div><b>${{ drzewo: 'Drzewo', krzak: 'Krzak z jagodami', kamien: 'Kamień', ruda: 'Ruda darniowa', zloto: 'Srebro' }[pierwszy.rodzaj]}</b><small data-ile>Zostało: ${Math.ceil(pierwszy.ile)}</small></div></div>`;
+    h = `<div class="p-glowa"><span class="p-ik">${pierwszy.rodzaj === 'ruda' ? ik('sur_ruda', EMOJI_SUR[pierwszy.sur]) : ikSur(pierwszy.sur)}</span><div><b>${{ drzewo: 'Drzewo', krzak: 'Krzak z jagodami', kamien: 'Kamień', ruda: 'Ruda darniowa', zloto: 'Srebro' }[pierwszy.rodzaj]}</b><small data-ile>Zostało: ${Math.ceil(pierwszy.ile)}</small></div></div>`;
   } else if (jestBudynkiem(pierwszy)) {
     const b = pierwszy, moj = b.strona === STRONA_GRACZA;
     h = `<div class="p-glowa"><span class="p-ik">${ik(b.typ, emojiBud(b))}</span><div><b>${nazwaBud(b)}${moj ? '' : ' (komputer)'}</b><small data-hp>❤️ ${Math.ceil(b.hp)} / ${b.max}</small><div class="p-hp"><i data-hpb style="width:${b.hp / b.max * 100}%"></i></div></div><button class="p-x" data-a="odznacz">✖</button></div>`;
@@ -3560,7 +3638,7 @@ function aktualizujPanel() {
   const ile = info.querySelector('[data-ile]'); if (ile && e.rodzaj) ile.textContent = 'Zostało: ' + Math.ceil(e.ile);
   if (jestBudynkiem(e)) {
     e.kolejka.forEach((q, i) => { const k = info.querySelector(`[data-kol="${i}"]`); if (k) k.style.width = Math.min(100, q.t / q.czas * 100) + '%'; });
-    const cz = info.querySelector('[data-czeka]'); if (cz) cz.textContent = e.kolejka[0] && e.kolejka[0].czeka ? '🏠 Brak miejsca: zbuduj dom' : '';
+    const cz = info.querySelector('[data-czeka]'); if (cz) cz.textContent = e.kolejka[0] && e.kolejka[0].czeka ? '🏠 Brak miejsca: zbuduj chatę' : '';
   }
   for (const b of $('p-akcje').querySelectorAll('[data-koszt]')) {
     const k = JSON.parse(b.dataset.koszt);
@@ -3690,7 +3768,7 @@ $('b-obszar').onclick = () => { audio(); trybObszar = !trybObszar; $('b-obszar')
 const OKNA = ['o-menu', 'o-nowa', 'o-pauza', 'o-koniec', 'o-wersje', 'o-bogowie', 'o-zapisy'];
 function pokazOkno(id) { for (const o of OKNA) $(o).hidden = o !== id; $('gra-ui').hidden = !!id; }
 function ukryjOkna() { pokazOkno(null); }
-function ustawPrzelaczniki() { for (const [id, k] of [['m-muz', 'muzyka'], ['m-dzw', 'dzwieki'], ['p-muz', 'muzyka'], ['p-dzw', 'dzwieki']]) { $(id).textContent = zapis[k] ? 'wł.' : 'wył.'; $(id).classList.toggle('wl', zapis[k]); } }
+function ustawPrzelaczniki() { for (const [id, k] of [['m-muz', 'muzyka'], ['m-dzw', 'dzwieki'], ['p-muz', 'muzyka'], ['p-dzw', 'dzwieki'], ['m-pory', 'pory'], ['p-pory', 'pory']]) { const wl = zapis[k] !== false; $(id).textContent = wl ? 'wł.' : 'wył.'; $(id).classList.toggle('wl', wl); } }
 function pokazMenu() {
   pauza = true; ciszaMuzyki();
   const jest = zapis.gra && !zapis.gra.wynik;
@@ -3783,6 +3861,7 @@ $('bg-lista').addEventListener('click', e => {
 $('bg-wroc').onclick = () => { dzwiek('klik'); startuj(); };
 for (const id of ['m-muz', 'p-muz']) $(id).onclick = () => { audio(); zapis.muzyka = !zapis.muzyka; zapiszDysk(); ustawPrzelaczniki(); if (zapis.muzyka) odblokujMuzyke(); else ciszaMuzyki(); };
 for (const id of ['m-dzw', 'p-dzw']) $(id).onclick = () => { audio(); zapis.dzwieki = !zapis.dzwieki; zapiszDysk(); ustawPrzelaczniki(); dzwiek('klik'); };
+for (const id of ['m-pory', 'p-pory']) $(id).onclick = () => { audio(); zapis.pory = zapis.pory === false; zapiszDysk(); ustawPrzelaczniki(); dzwiek('klik'); };
 $('b-pauza').onclick = () => {
   if (!S) return; audio(); dzwiek('klik'); pauza = true; zapiszGre(); ciszaMuzyki();
   $('pa-info').textContent = `${MAPY[typMapy()].emoji} ${MAPY[typMapy()].nazwa} · ${S.bogowie[0].map(b => BOGOWIE[b].emoji + ' ' + BOGOWIE[b].nazwa).join(', ')} · ${TRUDNOSC[S.trudnosc].nazwa} · ${Math.floor(S.czas / 60)} min · era ${S.era[0]} · ludzie: ${ludnosc(0)}`;
@@ -3902,6 +3981,8 @@ window.__haskap = window.__polan = {
   // komputer gra też za gracza: sprawdzenie, czy gra się kończy i nic się nie psuje
   wolne(strona, x, z) { RUCH = strona; return wolneXZ(x, z); }, TEREN, blok, get N() { return N; }, szukajDrogi, MAPY,
   uzyjMocy, MOCE, BOGOWIE,
+  // wygląd pory dnia i pogody na próbę: wygladPory(noc 0–1, zorza 0–1, 'deszcz' | 'burza' | 'snieg' | 'zamiec' | 'mgla' | 'pyl'); bez niczego = zwykła
+  wygladPory(noc, zorza = 0, rodzaj = null) { wymusPore = noc == null ? null : { noc, zorza }; wymusPogode = noc == null ? null : { rodzaj, sila: rodzaj ? 1 : 0 }; },
   komputerKontraKomputer(trudnoscGracza = 'sredni') { S.aiGracz = true; S.trudnoscGracza = trudnoscGracza; },
   krok(sek, dt = 0.1, rysujTez = false) { symulacja = !rysujTez; try { for (let t = 0; t < sek && !S.wynik; t += dt) krokGry(dt); } finally { symulacja = false; } if (rysujTez) rysuj(0.016); return S.wynik; },
 };
