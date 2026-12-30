@@ -20,7 +20,7 @@ Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age
   bramy mają wieżyczki z bali, a wieże kamienny dół i drewnianą izbicę na górze.
 - W stajni stoi koń zamiast renifera, a na szyldzie spichlerza są kłosy zamiast jagód.
 
-Zapis w repozytorium: `SKROT43`
+Zapis w repozytorium: `ef4f20b`
 
 ## Wersja 42 (30.12.2026)
 
