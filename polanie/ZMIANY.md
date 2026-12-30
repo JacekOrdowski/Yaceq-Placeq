@@ -23,7 +23,7 @@ Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age
 **Do sprawdzenia**
 - Czy strażnicy nie są za trudni na początku gry (na wilki wystarcza około 6–8 wojaków, na smoka około 20 i bohater).
 
-Zapis w repozytorium: `SKROT39`
+Zapis w repozytorium: `ddaf54b`
 
 ## Wersja 38 (30.12.2026)
 
