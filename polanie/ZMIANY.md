@@ -27,7 +27,7 @@ Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age
 - Czy na iPhonie gra chodzi płynniej i mniej grzeje telefon, zwłaszcza na mapie Dużej i Mega.
 - Czy przytrzymywanie przycisków działa wygodnie.
 
-Zapis w repozytorium: `SKROT41`
+Zapis w repozytorium: `978ce4c`
 
 ## Wersja 40 (30.12.2026)
 
