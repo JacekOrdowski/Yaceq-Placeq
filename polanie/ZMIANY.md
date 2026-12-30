@@ -25,7 +25,7 @@ Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age
 **Do sprawdzenia**
 - Która misja jest za trudna albo za łatwa dla dzieci. Najtrudniejsze są piąta i szósta.
 
-Zapis w repozytorium: `SKROT44`
+Zapis w repozytorium: `8f5133f`
 
 ## Wersja 43 (30.12.2026)
 
