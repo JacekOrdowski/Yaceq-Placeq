@@ -8,12 +8,13 @@ import * as LUDZ from './postacie.js';
 import * as POG from './pogoda.js';
 import { portret } from './portrety.js';
 import { SUROWCE, EMOJI_SUR, NAZWY_SUR, ERY, EMOJI_ERY, START, MAKS_LUDNOSC, JEDNOSTKI, BUDYNKI, KOLEJNOSC_BUDYNKOW, NOWA_ERA, LICZA_DO_ERY,
-  ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA } from './dane.js';
+  ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA, SKARBY, STRAZNICY } from './dane.js';
 
-const WERSJA = 38;
+const WERSJA = 39;
 // wersje do wyboru przy uruchamianiu (najnowsza = ta gra, starsze = kopie w folderze wersje/)
 const WERSJE = [
-  { nr: 38, opis: 'Pory dnia i pogoda: zmierzch, noc ze światłem okien i ognisk, świetliki, deszcz, burza, mgła i śnieg. Do tego wszystko z wersji 37.' },
+  { nr: 39, opis: 'Święte skarby z polskich podań na mapie, ich strażnicy (wilki, niedźwiedzie, Topielec, Południca) i Smok Wawelski. Do tego wszystko z wersji 38.' },
+  { nr: 38, opis: 'Pory dnia i pogoda: zmierzch, noc ze światłem okien i ognisk, świetliki, deszcz, burza, mgła i śnieg. Do tego wszystko z wersji 37.', adres: 'wersje/38/' },
   { nr: 37, opis: 'Malowane efekty i moce bogów: dym, płomienie, iskry, liście, śnieżynki, płatki, błyskawica Peruna, kula ognia, lód. Do tego wszystko z wersji 36.', adres: 'wersje/37/' },
   { nr: 36, opis: 'Malowane faktury zwierząt i stworów: sierść koni, wilkołaka i Biesa, łuski Żmija, pióra Raroga, kora Leszego. Do tego wszystko z wersji 35.', adres: 'wersje/36/' },
   { nr: 35, opis: 'Malowane faktury jednostek: len, sukno, skóra, kute żelazo, tarcze z desek; hełmy bez nosala. Do tego wszystko z wersji 34.', adres: 'wersje/35/' },
@@ -117,7 +118,7 @@ let tryb = null;              // stawianie budynku: { typ, i0, j0, ok, duch, pla
 let trybObszar = false;       // zaznaczanie ramką
 
 // strona 0 to gracz, strony 1–3 to komputery (KOMPUTER = pierwszy z nich)
-const STRONA_GRACZA = 0, KOMPUTER = 1;
+const STRONA_GRACZA = 0, KOMPUTER = 1, DZICY = 4; // DZICY: niczyje stwory, które pilnują skarbów (poza ileStron)
 const ileStron = () => (S && S.strony) || 2;
 // wrogowie: każdy na każdego albo komputery w jednej drużynie (S.druzyna)
 const wrogowie = (a, b) => a !== b && !(S && S.druzyna && S.druzyna[a] === S.druzyna[b]);
@@ -125,7 +126,7 @@ const trudnoscStrony = s => s === STRONA_GRACZA ? S.trudnoscGracza : (S.trudnosc
 // Dworki w rogach mapy: gracz (+, +), pierwszy komputer naprzeciwko, następni w pozostałych rogach
 const ROGI = [[1, 1], [-1, -1], [1, -1], [-1, 1]];
 const bazaStrony = s => [ROGI[s][0] * BAZA, ROGI[s][1] * BAZA];
-const NAZWY_STRON = ['niebieska', 'czerwona', 'żółta', 'fioletowa'], ZNAK_STRON = ['🔵', '🔴', '🟡', '🟣'], KOLORY_MINI = ['#7fb2ff', '#ff6a5a', '#ffd84a', '#c48aff'];
+const NAZWY_STRON = ['niebieska', 'czerwona', 'żółta', 'fioletowa'], ZNAK_STRON = ['🔵', '🔴', '🟡', '🟣'], KOLORY_MINI = ['#7fb2ff', '#ff6a5a', '#ffd84a', '#c48aff', '#efe6d0'];
 const dyst = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 function dystDoProst(x, z, b) {
   const h = b.w / 2, dx = Math.max(b.x - h - x, 0, x - b.x - h), dz = Math.max(b.z - h - z, 0, z - b.z - h);
@@ -536,7 +537,7 @@ function wyczyscSwiat() {
   for (const k in INST) { scena.remove(INST[k]); delete INST[k]; }
   for (const sc of SCIETE.values()) scena.remove(sc.g);
   for (const g of GRUZY) scena.remove(g.mesh); GRUZY.length = 0;
-  SCIETE.clear();
+  SCIETE.clear(); usunWidokSkarbow();
   if (ziemia) { scena.remove(ziemia); ziemia.material.map.dispose(); ziemia = null; }
   if (dalej) { scena.remove(dalej); dalej = null; }
   JED = []; BUD = []; POC = []; UMIERA = []; wybrane = []; E.clear(); ZAS.clear();
@@ -1142,6 +1143,7 @@ function pasuje(w, typ, d) {
 function wzm(strona, typ, k, v) {
   const ul = S.ul[strona], d = JEDNOSTKI[typ];
   for (const [id, u] of WZM) if (ul[id] && u.wzmocni[k] != null && pasuje(u.wzmocni, typ, d)) v = k === 'hp' || k === 'atak' || k === 'szybkosc' ? v * u.wzmocni[k] : v + u.wzmocni[k];
+  if (S.skarby) for (const s of S.skarby) if (s.stan === 'gontyna' && s.strona === strona) { const w = SKARBY[s.typ].wzmocni; if (w && w[k] != null && pasuje(w, typ, d)) v = k === 'hp' || k === 'atak' || k === 'szybkosc' ? v * w[k] : v + w[k]; }
   if (d.bohater && (k === 'hp' || k === 'atak')) v *= 1 + BOHATER_ERA * Math.max(0, S.era[strona] - d.era);
   return v;
 }
@@ -1202,6 +1204,7 @@ const nazwaBud = b => b.typ === 'wieza' ? WIEZA_POZIOMY[b.poziom || 1].nazwa : b
 // malowane ikony jednostek i budynków (Gemini, styl A z STYL.md) w folderze ikony/; brak pliku = zostaje emoji
 const IKONY = new Set(['osadnik', 'wojownik', 'tarczownik', 'obronca', 'wlocznik', 'pikinier', 'procarz', 'procarz2', 'kusznik', 'zwiadowca', 'jezdziec', 'rycerz',
   'taran', 'katapulta', 'woz', 'rzemieslnik', 'krak', 'waligora', 'lech', 'rarog', 'leszy', 'wilkolak', 'planetnik', 'zmij', 'rusalka', 'kon', 'strzyga', 'bies',
+  'wilk', 'niedzwiedz', 'topielec', 'poludnica', 'smok', 'sk_kwiat', 'sk_mis', 'sk_kaczka', 'sk_rog', 'sk_posazek', 'sk_luska',
   'ratusz', 'dom', 'spichlerz', 'tartak', 'szopa', 'kopalnia', 'jarmark', 'pole', 'koszary', 'strzelnica', 'stajnia', 'kuznia', 'wieza', 'mur', 'brama', 'gontyna', 'warsztat']);
 // od wersji 27: ikony ulepszeń (ul_...) i mocy bogów (moc_...); awanse i dary dla stworów biorą ikonę jednostki
 for (const n of ['balistyka', 'bartnictwo', 'blanki', 'brama_kamien', 'brama_wal', 'bron1', 'bron2', 'bron3', 'budowniczowie', 'dar_slonca', 'deski', 'inzynierowie', 'jare_zboze', 'kilof', 'kilof_z', 'kosz', 'kupala', 'kuznia_swaroga', 'len_mokoszy', 'lunety', 'mistrz', 'monety', 'mrozoodporne', 'mur_cegla', 'mur_stal', 'murarze', 'nawadnianie', 'ogniste', 'pila', 'plecak1', 'plecak2', 'plecak3', 'pobor', 'poborcy', 'pociski1', 'pociski2', 'pociski3', 'rekawice', 'sciolka', 'siekiera_z', 'stada_welesa', 'swiety_zar', 'szyb', 'taczka', 'tarcze1', 'tarcze2', 'tarcze3', 'topor_peruna', 'trzy_swiaty', 'umocnienie', 'wagi', 'wiatr_w_plecy', 'wozek', 'wrzatek', 'zaprzeg', 'zbroja1', 'zbroja2', 'zbroja3', 'zimowe_futra']) IKONY.add('ul_' + n);
@@ -1395,13 +1398,15 @@ const POSTAWY = {
   agresja: { emoji: '⚔️', nazwa: 'Agresja', opis: 'Atakują żołnierzy i budynki, które strzelają' },
   szal: { emoji: '🔥', nazwa: 'Szał', opis: 'Rozwalają wszystko w okolicy' },
 };
+// dziki stwór zaczepiony albo atakujący: tylko z takim wojsko walczy samo; śpiących nikt sam nie budzi
+const zlyDziki = e => !!(e.zad && e.zad.typ === 'atakuj');
 function celPostawy(u) {
   const p = u.postawa || 'agresja';
   if (p === 'obrona') return null;
   const szal = p === 'szal', r = u.d.wzrok + (szal ? 2 : 0);
   let naj = null, nd = r * r;
   if (!u.d.tylkoBudynki) for (const e of JED) {
-    if (!wrogowie(u.strona, e.strona) || e.hp <= 0 || !szal && !e.d.wojsko) continue;
+    if (!wrogowie(u.strona, e.strona) || e.hp <= 0 || !szal && !e.d.wojsko || e.d.dzikie && !szal && !zlyDziki(e)) continue;
     let d = (e.x - u.x) ** 2 + (e.z - u.z) ** 2; if (!e.d.wojsko) d *= 1.6;
     if (d < nd) { nd = d; naj = e; }
   }
@@ -1414,7 +1419,9 @@ function celPostawy(u) {
 function celWalki(u, r, budynkiTez) {
   let naj = null, nd = r * r;
   if (!u.d.tylkoBudynki) for (const e of JED) {
-    if (!wrogowie(u.strona, e.strona) || e.hp <= 0) continue;
+    if (!wrogowie(u.strona, e.strona) || e.hp <= 0 || e.d.dzikie && !zlyDziki(e)) continue;
+    // dzikie stwory nie ruszają osadników, którzy tylko pracują obok
+    if (u.d.dzikie && !e.d.wojsko && !(e.zad && e.zad.typ === 'skarb') && !e.skarb && Math.hypot(e.x - u.x, e.z - u.z) > 2.2) continue;
     let d = (e.x - u.x) ** 2 + (e.z - u.z) ** 2; if (!e.d.wojsko) d *= 1.6; // najpierw wojsko
     if (d < nd) { nd = d; naj = e; }
   }
@@ -1446,7 +1453,7 @@ function zadaj(cel, ile, od) {
   cel.hp -= ile; cel.trafiony = S.czas;
   if (od && wrogowie(od.strona, cel.strona)) {
     if (cel.strona === STRONA_GRACZA || od.strona === STRONA_GRACZA) walkaT = S.czas;
-    if (cel.strona === STRONA_GRACZA && S.czas - alarmT > 25 && !S.aiGracz) { alarmT = S.czas; toast('⚠️ Atak na twoją osadę!'); dzwiek('alarm'); ping = { x: cel.x, z: cel.z, t: 3 }; }
+    if (cel.strona === STRONA_GRACZA && S.czas - alarmT > 25 && !S.aiGracz && !(od.d && od.d.dzikie)) { alarmT = S.czas; toast('⚠️ Atak na twoją osadę!'); dzwiek('alarm'); ping = { x: cel.x, z: cel.z, t: 3 }; }
   }
   // wojsko oddaje
   // (w obronie też oddają, ale potem wracają na swoje miejsce; w agresji i szale oddają też strzelającym budynkom)
@@ -1475,6 +1482,11 @@ function zabij(u, od) {
   else { if (u.ludz) scena.remove(u.ludz.obj); UMIERA.push({ mesh: u.mesh, t: 0, j: true, ry: u.ry }); }
   if (od && S.stat[od.strona]) S.stat[od.strona].pokonani++;
   if (od && u.d.wojsko && bogMa(od.strona, 'perun')) dodajLaske(od.strona, LASKA.zaWroga);
+  if (u.skarb) upuscSkarb(u);
+  if (u.d.nagroda && od && od.strona !== DZICY && S.zas[od.strona]) {
+    for (const [s, v] of Object.entries(u.d.nagroda)) s === 'laska' ? dodajLaske(od.strona, v) : S.zas[od.strona][s] += v;
+    if (!S.aiGracz) { if (od.strona === STRONA_GRACZA) { baner('🐲 ' + u.d.nazwa + ' pokonany!', Object.entries(u.d.nagroda).map(([s, v]) => `+${v} ${EMOJI_SUR[s]}`).join(' ') + ' · zabierz jego skarb do Gontyny'); dzwiek('era'); EF.fajerwerki(u.x, u.z); } else toast(`${ZNAK_STRON[od.strona]} Komputer pokonał Smoka Wawelskiego!`); }
+  }
 }
 const GRUZY = [];
 function usunGruzy(i0, j0, w) {
@@ -1489,6 +1501,7 @@ function zniszczBudynek(b, wlasnaReka = false, od = null) {
   UMIERA.push({ mesh: b.mesh, t: 0, j: false });
   if (naEkranie(b)) EF.zawalenie(b);
   if (naEkranie(b) && !odglos('walenie', b.x, b.z, 1.2, 0)) dzwiek('zniszcz');
+  if (b.typ === 'gontyna') skarbyZGontyny(b);
   if (!wlasnaReka) {
     if (od && S.stat[od.strona]) S.stat[od.strona].zburzone++;
     // zostają ruiny (bez placu budowy); komputer odczeka, zanim postawi taki budynek znowu
@@ -1508,6 +1521,7 @@ function aktualizujJednostke(u, dt) {
   if (u.d.leczy && (u.lecz = (u.lecz || 0) - dt) <= 0) { u.lecz = 1; for (const o of JED) if (o.strona === u.strona && o !== u && o.hp < o.max && S.czas - (o.leczony || -9) > 0.95 && Math.abs(o.x - u.x) < 4 && Math.abs(o.z - u.z) < 4) { o.leczony = S.czas; o.hp = Math.min(o.max, o.hp + wzm(u.strona, u.typ, 'leczy', u.d.leczy)); } }
   const z = u.zad;
   if (!z) {
+    if (u.d.dzikie && u.hp < u.max) u.hp = Math.min(u.max, u.hp + u.max * 0.04 * dt); // bez walki dzikie stwory zdrowieją
     // wóz kupiecki sam wraca do handlu
     if (u.d.kupiec && (u.skan -= dt) <= 0) { u.skan = 1; const j = BUD.filter(b => b.strona === u.strona && b.typ === 'jarmark' && b.gotowy).sort((a, b) => dyst(a, u) - dyst(b, u))[0]; if (j) rozkazHandel(u, j); }
     if (u.sciezka) ruch(u, dt);
@@ -1538,6 +1552,7 @@ function aktualizujJednostke(u, dt) {
     case 'atakuj': atakuj(u, dt); break;
     case 'handel': handel(u, dt); break;
     case 'modl': modl(u, dt); break;
+    case 'skarb': niesSkarb(u, dt); break;
     case 'odnies': odnies(u, dt, () => { u.zad = z.potem || null; u.sciezka = null; }); break;
     default: u.zad = null;
   }
@@ -1954,6 +1969,134 @@ function aktualizujBudynek(b, dt) {
   }
 }
 
+// ================= święte skarby i dzikie stwory =================
+// S.skarby: { id, typ, x, z, stan: 'lezy' | 'niesie' | 'gontyna', uid (kto niesie), bid i strona (w której Gontynie) }
+function dopelnijStrony() {
+  // tablice stron mają zawsze miejsce dla 4 stron i dla dzikich stworów (nr 4)
+  const dom = { zas: () => ({ ...START }), era: () => 1, ul: () => ({}), bogowie: () => ['perun'], moce: () => [], buff: () => ({}), stat: () => ({ zebrane: 0, wyszkoleni: 0, pokonani: 0, zburzone: 0, budynki: 0 }) };
+  for (const k in dom) for (let s = ileStron(); s <= DZICY; s++) if (!S[k][s]) S[k][s] = dom[k](s);
+  S.bogowie[DZICY] = [];
+  if (S.druzyna) for (let s = ileStron(); s <= DZICY; s++) S.druzyna[s] = 90 + s;
+  if (!S.skarby) S.skarby = [];
+}
+const maSkarb = (strona, typ) => !!(S.skarby && S.skarby.some(s => s.typ === typ && s.stan === 'gontyna' && s.strona === strona));
+// kratka pod leżącym skarbem: można po niej chodzić, nie można na niej budować
+function zajmijSkarb(s, lezy) { const c = kom(s.x, s.z); if (c >= 0 && lezy && blok[c] === 0) blok[c] = 7; else if (c >= 0 && !lezy && blok[c] === 7 && !TEREN[c]) blok[c] = 0; }
+function rozstawSkarby(seed) {
+  S.skarby = [];
+  const r = rng(seed * 53 + 19), dalekoOdBaz = (x, z) => ROGI.slice(0, sym4() ? 4 : 2).every(([a, b]) => Math.hypot(x - a * BAZA, z - b * BAZA) > 26);
+  const wolno = (x, z, m) => { for (let b = -m; b <= m; b++) for (let a = -m; a <= m; a++) { const c = kom(x + a, z + b); if (c < 0 || blok[c] !== 0) return false; } return true; };
+  const typy = ['kwiat', 'mis', 'kaczka', 'rog', 'posazek']; for (let i = typy.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [typy[i], typy[j]] = [typy[j], typy[i]]; }
+  const straz = STRAZNICY[motyw()] || STRAZNICY.lato;
+  const poloz = (typ, x, z, kto) => {
+    const s = { id: S.skarby.length + 1, typ, x, z, stan: 'lezy' }; S.skarby.push(s); zajmijSkarb(s, true); ukryjOzdoby(Math.floor(x + POL), Math.floor(z + POL), 1);
+    kto.forEach((t, i) => { const a = i / kto.length * 6.283 + 0.6, c = najblizszaWolna(kom(x + Math.cos(a) * (JEDNOSTKI[t].r + 1.1), z + Math.sin(a) * (JEDNOSTKI[t].r + 1.1)), 4); if (c >= 0) { const [ux, uz] = srodekKom(c); const u = nowaJednostka(DZICY, t, ux, uz); u.ry = Math.atan2(ux - x, uz - z); } });
+  };
+  // po jednakowo dla każdej strony: miejsce w części gracza i jego odbicia
+  let nr = 0;
+  const RUCH0 = RUCH; RUCH = -1;
+  for (let k = 0, ile = sym4() ? 1 : 2; k < ile; k++) for (let p = 0; p < 400; p++) {
+    const x = Math.floor(r() * N) - POL + 0.5, z = Math.floor(r() * N) - POL + 0.5;
+    if ((sym4() ? x < 8 || z < 8 : x + z < 16) || Math.max(Math.abs(x), Math.abs(z)) > POL - 7 || !dalekoOdBaz(x, z) || Math.hypot(x, z) < 16 || S.skarby.some(s => Math.hypot(s.x - x, s.z - z) < 22)) continue;
+    const kop = kopieKom(Math.floor(x + POL), Math.floor(z + POL)).map(([a, b]) => [a - POL + 0.5, b - POL + 0.5]);
+    if (p < 300 && !kop.every(([a, b]) => wolno(a, b, 1)) || !kop.every(([a, b]) => wolno(a, b, 0))) continue;
+    const kto = straz[Math.floor(r() * straz.length)];
+    for (const [a, b] of kop) poloz(typy[nr++ % typy.length], a, b, kto);
+    break;
+  }
+  // Smok Wawelski: na środku mapy, a gdy tam woda albo skały, to na linii równo odległej od obu osad
+  for (let t = 0; t < POL * 0.75; t += 1) { const x = Math.floor(t) + 0.5, z = -Math.floor(t) - 0.5; if (wolno(x, z, t < POL * 0.6 ? 2 : 1) && dalekoOdBaz(x, z)) { poloz('luska', x, z, ['smok']); break; } }
+  RUCH = RUCH0;
+}
+const mozeNiesc = u => u.typ === 'osadnik' || !!u.d.bohater;
+function rozkazSkarb(u, s) {
+  if (!mozeNiesc(u)) return rozkazIdz(u, s.x, s.z);
+  if (u.skarb) { zaniesSkarb(u); return; }
+  const nowe = { typ: 'skarb', skid: s.id, faza: 'idz' };
+  if (!najpierwOdnies(u, nowe)) { u.zad = nowe; u.sciezka = null; }
+}
+function zaniesSkarb(u) { const s = S.skarby.find(o => o.uid === u.id && o.stan === 'niesie'); if (s) { u.zad = { typ: 'skarb', skid: s.id, faza: 'niesie' }; u.sciezka = null; } }
+function upuscSkarb(u) {
+  const s = S.skarby.find(o => o.uid === u.id && o.stan === 'niesie'); u.skarb = null; if (!s) return;
+  s.stan = 'lezy'; s.uid = 0; s.x = u.x; s.z = u.z; zajmijSkarb(s, true);
+  if (u.strona === STRONA_GRACZA && !S.aiGracz) toast(`${SKARBY[s.typ].emoji} ${SKARBY[s.typ].nazwa} leży na ziemi: ktoś musi go podnieść`);
+}
+// zburzona Gontyna: skarby zostają przy ruinach, może je zabrać każdy
+function skarbyZGontyny(b) {
+  let k = 0;
+  for (const s of S.skarby || []) if (s.stan === 'gontyna' && s.bid === b.id) {
+    const c = najblizszaWolna(kom(b.x + (k++ - 1) * 1.5, b.z + 2.5), 6); if (c >= 0) [s.x, s.z] = srodekKom(c); else { s.x = b.x; s.z = b.z; }
+    const st0 = s.strona; s.stan = 'lezy'; s.bid = 0; s.strona = null; zajmijSkarb(s, true); przeliczZycie(st0);
+  }
+}
+function niesSkarb(u, dt) {
+  const z = u.zad, s = S.skarby.find(o => o.id === z.skid);
+  if (!s || s.stan === 'gontyna' || s.stan === 'niesie' && s.uid !== u.id) { u.zad = null; return; }
+  if (s.stan === 'lezy') {
+    if (Math.hypot(s.x - u.x, s.z - u.z) < 0.9) {
+      zajmijSkarb(s, false); s.stan = 'niesie'; s.uid = u.id; u.skarb = s.typ; z.faza = 'niesie'; u.sciezka = null;
+      if (u.strona === STRONA_GRACZA && !S.aiGracz) { toast(`${SKARBY[s.typ].emoji} Masz: ${SKARBY[s.typ].nazwa}! Teraz do Gontyny`); dzwiek('buduj'); EF.zloto(u.x, 1.2, u.z); }
+      return;
+    }
+    if (!u.sciezka) { if (z.szedl > 3) { u.zad = null; return; } z.szedl = (z.szedl || 0) + 1; ustawDroge(u, celePunkt(s.x, s.z), s.x, s.z, true); if (!u.sciezka) { u.zad = null; return; } }
+    ruch(u, dt); return;
+  }
+  let naj = null, nd = Infinity; for (const b of BUD) if (b.strona === u.strona && b.typ === 'gontyna' && b.gotowy) { const d = dyst(b, u); if (d < nd) { nd = d; naj = b; } }
+  if (!naj) { u.zad = null; if (u.strona === STRONA_GRACZA && !S.aiGracz) toast('🛕 Najpierw zbuduj Gontynę, potem dotknij jej osobą, która niesie skarb'); return; }
+  if (dystDoProst(u.x, u.z, naj) < 1) {
+    s.stan = 'gontyna'; s.bid = naj.id; s.strona = u.strona; s.uid = 0; u.skarb = null; u.zad = null; u.sciezka = null; przeliczZycie(u.strona);
+    if (!S.aiGracz) {
+      const d = SKARBY[s.typ];
+      if (u.strona === STRONA_GRACZA) { baner(`${d.emoji} ${d.nazwa}`, d.podanie + ' Dar: ' + d.opis.toLowerCase() + '.'); dzwiek('era'); EF.zloto(naj.x, 2, naj.z); }
+      else toast(`${ZNAK_STRON[u.strona]} Komputer zdobył skarb: ${d.emoji} ${d.nazwa}`);
+    }
+    return;
+  }
+  if (!u.sciezka && !ustawDroge(u, celeBudynku(naj), naj.x, naj.z) && !u.sciezka) { u.zad = null; return; }
+  ruch(u, dt);
+}
+function krokSkarbow(dt) {
+  for (const s of S.skarby) {
+    if (s.stan === 'niesie') { const u = E.get(s.uid); if (u) { s.x = u.x; s.z = u.z; } continue; }
+    if (s.stan !== 'gontyna') continue;
+    const d = SKARBY[s.typ];
+    for (const [k, v] of Object.entries(d.naSek || {})) if (k === 'laska') dodajLaske(s.strona, v * dt); else { S.zas[s.strona][k] += v * dt; S.stat[s.strona].zebrane += v * dt; }
+    if (d.leczy) for (const u of JED) if (u.strona === s.strona && u.hp < u.max) u.hp = Math.min(u.max, u.hp + d.leczy * dt);
+  }
+}
+// wygląd skarbów: na kamieniu (z iskierkami), nad głową niosącego, na ziemi przed Gontyną
+const WID_SKARBOW = new Map(); let iskT = 0;
+function usunWidokSkarbow() { for (const m of WID_SKARBOW.values()) scena.remove(m); WID_SKARBOW.clear(); }
+function rysujSkarby(dt) {
+  if (!S.skarby) return;
+  const blysz = (iskT -= dt) < 0; if (blysz) iskT = 0.35;
+  const wGont = {};
+  for (const s of S.skarby) {
+    let m = WID_SKARBOW.get(s.id); const lezy = s.stan === 'lezy';
+    if (!m || m.userData.lezy !== lezy) { if (m) scena.remove(m); m = new THREE.Mesh(MOD.skarb(s.typ, lezy), MAT); m.castShadow = true; m.userData.lezy = lezy; WID_SKARBOW.set(s.id, m); scena.add(m); }
+    if (lezy) { m.position.set(s.x, 0, s.z); m.scale.setScalar(s.typ === 'luska' ? 1.5 : 1.25); m.rotation.y = 0.8; if (blysz && naEkranie(s)) czastka(CZ_SWIAT, s.x + lo(-0.3, 0.3), lo(0.4, 0.8), s.z + lo(-0.3, 0.3), 0, lo(0.2, 0.5), 0, lo(0.7, 1.2), 0.2, 0.05, 1, '#ffe39a', 0, KSZ.iskra); }
+    else if (s.stan === 'niesie') { const u = E.get(s.uid); m.visible = !!u; if (u) { m.position.set(u.x, (u.d.bohater ? 1.75 : 1.45) + Math.sin(czasRys * 3) * 0.05, u.z); m.scale.setScalar(0.65); m.rotation.y = czasRys * 1.5; } }
+    else { const b = E.get(s.bid), k = wGont[s.bid] = (wGont[s.bid] || 0) + 1; m.visible = !!b; if (b) { const o = ROGI[b.strona] && ROGI[b.strona][1] < 0 ? -1 : 1; m.position.set(b.x + (-0.1 + ((k - 1) % 3) * 0.42 - (k > 3 ? 0.2 : 0)) * o, 0.02, b.z + (1.25 + (k > 3 ? 0.35 : 0)) * o); m.scale.setScalar(0.62); m.rotation.y = o > 0 ? 0 : Math.PI; } }
+  }
+}
+// komputer: gdy ma wojsko i spokój w domu, wysyła oddział na strażników, a potem osadnika po skarb
+function aiSkarby(strona, A, groz, wojsko, osadnicy, gont, era) {
+  if (!S.skarby || !gont || groz || S.czas - (A.skT || -99) < 12) return; A.skT = S.czas;
+  if (osadnicy.some(o => o.zad && o.zad.typ === 'skarb')) return;
+  const nies = osadnicy.find(o => o.skarb); if (nies) { zaniesSkarb(nies); return; }
+  const lista = S.skarby.filter(s => s.stan === 'lezy' && (s.typ !== 'luska' || era >= 4)).map(s => [dyst(s, gont), s]).sort((a, b) => a[0] - b[0]);
+  for (const [d, s] of lista) {
+    if (d > N * 0.62) break;
+    const straz = JED.filter(u => u.d.dzikie && Math.hypot(u.x - s.x, u.z - s.z) < 9), obcy = JED.some(u => wrogowie(strona, u.strona) && !u.d.dzikie && u.d.wojsko && Math.hypot(u.x - s.x, u.z - s.z) < 12);
+    if (obcy) continue;
+    if (!straz.length) { const o = [...osadnicy].filter(u => !u.zad || u.zad.typ === 'zbieraj').sort((a, b) => dyst(a, s) - dyst(b, s))[0]; if (o) rozkazSkarb(o, s); return; }
+    const smok = straz.some(u => u.typ === 'smok'), trzeba = smok ? 20 : 8, wolni = wojsko.filter(w => (!w.zad || w.zad.typ === 'idz') && !w.d.tylkoBudynki && w.hp > w.max * 0.6);
+    if (wolni.length < trzeba) continue;
+    if (wojsko.some(w => w.zad && w.zad.typ === 'atakuj' && straz.some(q => q.id === w.zad.cid))) return;
+    wolni.slice(0, smok ? 30 : 10).forEach((w, i) => rozkazAtak(w, straz[i % straz.length], null)); return;
+  }
+}
+
 // ================= handel na Jarmarku =================
 function ceny(strona) { if (!S.ceny) S.ceny = []; return S.ceny[strona] || (S.ceny[strona] = { ...HANDEL.ceny }); }
 const cenaKupna = (strona, s) => Math.round(ceny(strona)[s] * (S.ul[strona].wagi ? EFEKTY.wagiKupno : 1));
@@ -2155,7 +2298,7 @@ function ai(strona, dt) {
 
   // 1. obrona: wrogowie blisko bazy
   let groz = null, gd = 20;
-  for (const e of JED) if (wrogowie(strona, e.strona) && (e.d.wojsko || e.typ === 'osadnik' && dyst(e, ratusz) < 10)) { const d = dyst(e, ratusz); if (d < gd) { gd = d; groz = e; } }
+  for (const e of JED) if (wrogowie(strona, e.strona) && !(e.d.dzikie && !zlyDziki(e)) && (e.d.wojsko || e.typ === 'osadnik' && dyst(e, ratusz) < 10)) { const d = dyst(e, ratusz); if (d < gd) { gd = d; groz = e; } }
   if (groz) {
     for (const w of wojsko) if (!w.zad || w.zad.typ !== 'atakuj') { const c = celWalki(w, 30, false) || groz; if (!w.d.tylkoBudynki) rozkazAtak(w, c); }
     if (!wojsko.length && gd < 8) for (const o of osadnicy) if (dyst(o, groz) < 6 && (!o.zad || o.zad.typ !== 'atakuj')) rozkazAtak(o, groz);
@@ -2225,6 +2368,7 @@ function ai(strona, dt) {
       if (o) rozkazModl(o, gont);
     } else if (modla.length > celM || zas.laska >= LASKA.maks - 5 && modla.length) stop(modla[0]);
   }
+  aiSkarby(strona, A, groz, wojsko, osadnicy, gont, era);
   // 4. szkolenie osadników
   const kolejkaOs = ratusz.kolejka.filter(q => q.rodzaj === 'j').length;
   if (osadnicy.length + kolejkaOs < celOs && ratusz.kolejka.length < 2 && !ratusz.kolejka.some(q => q.rodzaj === 'era') && lud < limit && stacR(JEDNOSTKI.osadnik.koszt)) dodajDoKolejki(ratusz, 'j', 'osadnik');
@@ -2423,6 +2567,7 @@ function swiatlaNocy() {
     if (b.gotowy && b.hp < b.max * 0.35) L.push([b.x, b.z, b.w * 1.5]);
   }
   for (const u of JED) if (u.typ === 'rarog' || u.typ === 'zmij') L.push([u.x, u.z, 1.8]);
+  for (const s of S.skarby || []) if (s.stan === 'lezy') L.push([s.x, s.z, 1.5]);
   for (const c of S.czary) if (c.typ === 'ogien') L.push([c.x, c.z, 6]);
   POG.ustawPlamy(L, NOC.value, czasRys);
   // dwa prawdziwe światła (oświetlają też ściany i ludzi) stoją przy najbliższych środka widoku Grodach, Gontynach i Kuźniach
@@ -2533,7 +2678,7 @@ function krokGry(dt) {
       scena.remove(p.mesh); POC.splice(i, 1);
     }
   }
-  cenyWracaja(dt); podatki(dt); krokCzarow(dt);
+  cenyWracaja(dt); podatki(dt); krokCzarow(dt); krokSkarbow(dt);
   for (let s = 1; s < ileStron(); s++) if (!(S.odpadli && S.odpadli[s])) ai(s, dt);
   if (S.aiGracz) ai(STRONA_GRACZA, dt);
   if ((S.sprzatanie = (S.sprzatanie || 0) + dt) > 20) { S.sprzatanie = 0; sprzatnijListy(); }
@@ -2598,6 +2743,8 @@ function nowaGra(opcje = {}) {
   dodatkoweZloza(seed);
   zamknijPolanki();
   rozmiescOzdoby(seed);
+  dopelnijStrony();
+  if (opcje.dzikie !== false) rozstawSkarby(seed); else S.skarby = [];
   zbudujZiemie();
   for (let s = 0; s < strony; s++) {
     const [cx, cz] = bazaStrony(s), a0 = Math.atan2(-cx, -cz); // osadnicy stoją od strony środka mapy
@@ -2747,7 +2894,7 @@ function zbudujOkolice(seed) {
 function zadDoZapisu(z) {
   if (!z) return null;
   const o = {};
-  for (const k of ['typ', 'zid', 'sur', 'bid', 'cid', 'x', 'z', 'faza', 'ox', 'oz', 'sx', 'sz', 'wraca', 'skup', 'pogon', 'jid', 'dom', 'stoi']) if (z[k] !== undefined) o[k] = typeof z[k] === 'number' ? Math.round(z[k] * 100) / 100 : z[k];
+  for (const k of ['typ', 'zid', 'sur', 'bid', 'cid', 'x', 'z', 'faza', 'ox', 'oz', 'sx', 'sz', 'wraca', 'skup', 'pogon', 'jid', 'dom', 'stoi', 'skid']) if (z[k] !== undefined) o[k] = typeof z[k] === 'number' ? Math.round(z[k] * 100) / 100 : z[k];
   if (o.faza === 'dochodzi' || o.faza === 'zbiera') o.faza = 'idz';
   if (z.potem) o.potem = zadDoZapisu(z.potem);
   return o;
@@ -2782,6 +2929,7 @@ function wczytajGre(o) {
   S = { ...o }; delete S.zasoby; delete S.bud; delete S.jed; delete S.kamera;
   // zapisy sprzed wersji 19: ulepszenia muru zmieniały też bramy
   if (!S.osobneBramy) { for (const ul of S.ul || []) if (ul) { if (ul.mur_cegla) ul.brama_wal = true; if (ul.mur_stal) ul.brama_kamien = true; } S.osobneBramy = true; }
+  dopelnijStrony();
   generujMape(S.seed);
   dodatkoweZloza(S.seed);
   zamknijPolanki();
@@ -2808,6 +2956,8 @@ function wczytajGre(o) {
     u.hp = hp; u.niesie = { sur, ile }; u.zad = zad; u.postawa = postawa || 'agresja';
     if (!wolneXZ(u.x, u.z)) { const c = najblizszaWolna(kom(u.x, u.z), 6); if (c >= 0) [u.x, u.z] = srodekKom(c); }
   }
+  for (const s of S.skarby) if (s.stan === 'niesie') { const u = E.get(s.uid); if (u) u.skarb = s.typ; else { s.stan = 'lezy'; } }
+  for (const s of S.skarby) if (s.stan === 'lezy') zajmijSkarb(s, true);
   if (o.kamera) { [kam.x, kam.z, kam.d] = o.kamera; kam.kat = o.kamera[3] ?? Math.PI / 4; }
 }
 
@@ -2995,6 +3145,7 @@ function rysuj(dt) {
   czasRys += dt;
   ileLudzi = 0; klatkaNr++; wybierzLudzi(dt);
   rysujCzary(dt);
+  if (S) rysujSkarby(dt);
   ustawKamere();
   if (!CIENIE.parent) scena.add(CIENIE);
   let nc = 0;
@@ -3093,7 +3244,7 @@ function rysujNakladke() {
   };
   // przy dużej zaznaczonej grupie paski tylko u rannych, żeby nie zlewały się w plamę
   const malaGrupa = wybrane.length <= 6;
-  for (const u of JED) if (wybrane.includes(u) && (malaGrupa || u.hp < u.max) || u.hp < u.max && S.czas - (u.trafiony || -99) < 4) pasek(u, (u.d.linia === 'renifer' || u.d.linia === 'kon' ? 2.2 : u.d.mit ? (u.typ === 'leszy' ? 3.6 : 2.6) : u.d.bohater ? 1.9 : 1.6) + (u.d.lata || 0), 26);
+  for (const u of JED) if (wybrane.includes(u) && (malaGrupa || u.hp < u.max) || u.hp < u.max && S.czas - (u.trafiony || -99) < 4) pasek(u, u.d.wys || (u.d.linia === 'renifer' || u.d.linia === 'kon' ? 2.2 : u.d.mit ? (u.typ === 'leszy' ? 3.6 : 2.6) : u.d.bohater ? 1.9 : 1.6) + (u.d.lata || 0), 26);
   for (const b of BUD) if (wybrane.includes(b) || b.hp < b.max && (b.gotowy || S.czas - (b.trafiony || -99) < 4)) pasek(b, wysokoscBud(b) + 0.4, 18 + b.w * 9);
   // postęp budowy: przy częstokole i bramach tylko przy największym przybliżeniu, przy budynkach znika stopniowo przy oddalaniu,
   // a przy dużym oddaleniu nie ma go wcale (postęp widać też w okienku na dole po dotknięciu budowy)
@@ -3144,6 +3295,7 @@ function rysujMini() {
   c.clearRect(0, 0, MINI, MINI); c.drawImage(miniTlo, 0, 0, MINI, MINI);
   for (const b of BUD) { const [x, y] = naMini(b.x, b.z), r = b.w * MK * 0.75; c.fillStyle = MOD.KOLORY_STRON[b.strona]; c.fillRect(x - r, y - r, r * 2, r * 2); }
   for (const u of JED) { const [x, y] = naMini(u.x, u.z); c.fillStyle = KOLORY_MINI[u.strona] || '#ff6a5a'; c.fillRect(x - 1, y - 1, 2.2, 2.2); }
+  for (const s of S.skarby || []) if (s.stan === 'lezy') { const [x, y] = naMini(s.x, s.z); c.fillStyle = '#2a1a05'; c.beginPath(); c.arc(x, y, s.typ === 'luska' ? 3.4 : 2.7, 0, 7); c.fill(); c.fillStyle = s.typ === 'luska' ? '#7dff6a' : '#ffd84a'; c.beginPath(); c.arc(x, y, s.typ === 'luska' ? 2.5 : 1.9, 0, 7); c.fill(); }
   // co widać na ekranie: od góry ekranu do panelu na dole (to, co zasłania panel, się nie liczy);
   // ponad horyzontem (gdy kamera jest pochylona) bierzemy ziemię daleko w tę stronę, a obrys przycinamy do mapy
   const dol = dolWidoku(), w = innerWidth, obrys = [];
@@ -3180,6 +3332,7 @@ function wskaz(px, py) {
     const rr = u.d.r + tol; if (r.distanceSqToPoint(PKT) < rr * rr) { const d = r.origin.distanceTo(PKT) + (u.strona === STRONA_GRACZA ? 0 : 0.5); if (d < nd) { nd = d; naj = u; } }
   }
   if (naj) return naj;
+  for (const s of S.skarby || []) if (s.stan === 'lezy') { PKT.set(s.x, 0.35, s.z); const rr = 0.45 + tol; if (r.distanceSqToPoint(PKT) < rr * rr) return { swiety: s, x: s.x, z: s.z }; }
   for (const b of BUD) {
     if (Math.abs(b.x - g.x) > 10 || Math.abs(b.z - g.z) > 10) continue;
     const gora = b.gotowy ? wysokoscBud(b) : 0.6;
@@ -3220,6 +3373,12 @@ function klik(px, py) {
   if (tryb) { const g = naZiemi(px, py); if (g) przesunDucha(g.x, g.z); return; }
   const cel = wskaz(px, py), g = naZiemi(px, py); if (!g) return;
   const moje = wybrane.filter(e => e.strona === STRONA_GRACZA && !jestBudynkiem(e));
+  if (cel && cel.swiety) {
+    const s = cel.swiety, d = SKARBY[s.typ], kto = moje.filter(mozeNiesc).sort((a, b) => dyst(a, s) - dyst(b, s))[0];
+    if (kto) { rozkazSkarb(kto, s); toast(`${d.emoji} ${d.nazwa}: idę po skarb`); dzwiek('rozkaz'); pokazZnacznik(s.x, s.z); for (const u of moje) if (u !== kto && u.d.wojsko) rozkazIdz(u, s.x + losowo(-1.5, 1.5), s.z + losowo(-1.5, 1.5)); }
+    else { toast(`${d.emoji} ${d.nazwa}. ${d.opis}. Weźmie go osadnik albo bohater i zaniesie do Gontyny`); dzwiek('klik'); if (moje.length) { rozkaz(moje, null, g); } }
+    return;
+  }
   if (cel && cel.strona === STRONA_GRACZA && !jestBudynkiem(cel)) {
     const t = performance.now();
     if (ostKlik && ostKlik.id === cel.id && t - ostKlik.t < 420) zaznacz(JED.filter(u => u.strona === STRONA_GRACZA && u.typ === cel.typ && naEkranie(u)));
@@ -3257,10 +3416,11 @@ function rozkaz(moje, cel, g) {
     let rolnik = false;
     for (const u of moje) {
       if (u.d.naprawia && (!cel.gotowy || cel.hp < cel.max)) { cel.gotowy ? rozkazNapraw(u, cel) : rozkazBuduj(u, cel); continue; }
+      if (u.skarb && cel.d.gontyna && cel.gotowy) { zaniesSkarb(u); continue; }
       if (u.typ !== 'osadnik') { rozkazIdz(u, cel.x + losowo(-2, 2), cel.z + cel.w / 2 + 1.5); continue; }
       if (!cel.gotowy || cel.hp < cel.max && !cel.d.pole && false) rozkazBuduj(u, cel);
       else if (cel.d.pole && !rolnik) { rozkazFarma(u, cel); rolnik = true; }
-      else if (cel.d.gontyna) rozkazModl(u, cel);
+      else if (cel.d.gontyna) u.skarb ? zaniesSkarb(u) : rozkazModl(u, cel);
       else if (cel.d.skup && u.niesie.ile > 0 && cel.d.skup.includes(u.niesie.sur)) { u.zad = { typ: 'zbieraj', sur: u.niesie.sur, faza: 'niesie', skup: cel.id, zid: 0, ox: u.x, oz: u.z }; u.sciezka = null; }
       else rozkazIdz(u, cel.x + losowo(-2, 2), cel.z + cel.w / 2 + 1.5);
     }
@@ -3568,6 +3728,8 @@ function odswiezPanel(wymus = false) {
       if (b.d.gontyna) {
         const ilu = JED.filter(u => u.strona === 0 && u.zad && u.zad.typ === 'modl' && u.zad.bid === b.id).length;
         h += `<div class="p-opis">🙏 Modli się: ${ilu} (liczy się do ${LASKA.modlacychNaGontyne}) · ✨ ${(Math.min(ilu, LASKA.modlacychNaGontyne) * tempoLaski(0) * 60).toFixed(0)} łaski na minutę · zaznacz osadników i dotknij Gontyny, żeby się modlili</div>`;
+        const sk = (S.skarby || []).filter(s => s.stan === 'gontyna' && s.bid === b.id);
+        if (sk.length) h += `<div class="p-opis">${sk.map(s => `<span class="p-skarb">${ik('sk_' + s.typ, SKARBY[s.typ].emoji)}</span><b>${SKARBY[s.typ].nazwa}</b>: ${SKARBY[s.typ].opis.toLowerCase()}`).join('<br>')}</div>`;
       }
       if (b.d.brama) a += `<button class="akcja era" data-a="brama"><span class="ak-ik">${b.zamk ? '🔓' : '🔒'}</span><b>${b.zamk ? 'Otwórz bramę' : 'Zamknij bramę'}</b><small>${b.zamk ? 'Zamknięta: nikt nie przejdzie, także twoi' : 'Otwarta: twoi przechodzą, wrogowie nigdy'}</small></button>`;
       if (b.typ === 'jarmark') {
@@ -3604,10 +3766,11 @@ function odswiezPanel(wymus = false) {
       if (sel.length === 1) { const u = pierwszy; h += `<div class="p-opis"><b>${u.d.emoji} ${u.d.nazwa}</b> · <span data-hp>❤️ ${Math.ceil(u.hp)} / ${u.max}</span></div>`; }
     } else if (sel.length === 1) {
       const u = pierwszy;
-      h = `<div class="p-glowa"><span class="p-ik">${ik(u.typ, u.d.emoji)}</span><div><b>${u.d.nazwa}${wrogi ? ' (komputer)' : ''}</b><small data-hp>❤️ ${Math.ceil(u.hp)} / ${u.max} · ⚔️ ${atakJ(u)} · 🛡️ ${pancerzJ(u)}</small><div class="p-hp"><i data-hpb style="width:${u.hp / u.max * 100}%"></i></div></div><button class="p-x" data-a="odznacz">✖</button></div>`;
+      h = `<div class="p-glowa"><span class="p-ik">${ik(u.typ, u.d.emoji)}</span><div><b>${u.d.nazwa}${wrogi && !u.d.dzikie ? ' (komputer)' : ''}</b><small data-hp>❤️ ${Math.ceil(u.hp)} / ${u.max} · ⚔️ ${atakJ(u)} · 🛡️ ${pancerzJ(u)}</small><div class="p-hp"><i data-hpb style="width:${u.hp / u.max * 100}%"></i></div></div><button class="p-x" data-a="odznacz">✖</button></div>`;
     } else {
       h = `<div class="p-glowa"><div class="p-grupa">${Object.entries(typy).map(([t, n]) => `<span>${ik(t, JEDNOSTKI[t].emoji)}×${n}</span>`).join('')}</div><button class="p-x" data-a="odznacz">✖</button></div>`;
     }
+    if (wrogi && pierwszy.d.dzikie) h += `<div class="p-opis">${pierwszy.d.opis}. Pilnuje świętego skarbu; nie zaczepia tych, którzy tylko przechodzą daleko.</div>`;
     if (!wrogi) {
       if (moje.some(u => u.typ === 'osadnik')) {
         h += `<div class="p-opis">Dotknij krzaka, drzewa albo skały. Albo postaw (albo przytrzymaj palec 2 s na swoim budynku: taki sam):</div>`;
@@ -3736,6 +3899,7 @@ function podpowiedz() {
   if (S.era[0] === 1) return brakEry(0) ? '🏗️ Do ery 2 potrzeba 2 różnych budynków (np. drwalnia i Gontyna)' : '🏯 Dotknij Grodu: zobaczysz, czego brakuje do nowej ery';
   if (!ma('kopalnia')) return '⛏️ Zbuduj dymarkę przy rdzawych skałach z rudą';
   if (!BUD.some(b => b.strona === 0 && b.typ === 'gontyna' && b.kolejka.length) && !JED.some(u => u.strona === 0 && u.d.mit) && S.era[0] >= 2) return '🐺 W Gontynie przyzwij stwora swojego boga (za łaskę ✨)';
+  if (S.skarby && woj.length >= 6 && S.skarby.some(s => s.stan === 'lezy') && !S.skarby.some(s => s.stan === 'gontyna' && s.strona === 0)) return '💎 Na mapie leżą święte skarby (żółte kropki na mapce): pokonaj strażników i zanieś skarb do Gontyny';
   if (!ma('jarmark')) return '🎪 Zbuduj Targowisko daleko od spichlerza: wozy przywiozą srebro';
   if (woj.length < 8) return '🛡️ Szkol wojsko w Dworze drużyny';
   if (S.era[0] === 2) return '🏯 Dotknij Grodu: następna era to Czasy Bohaterów';
@@ -3796,7 +3960,7 @@ $('m-dalej').onclick = () => { audio(); dzwiek('klik'); if (!S || S.seed !== zap
 // ---------- nowa gra: wielkość mapy, ilu komputerów, jak trudnych i kto z kim walczy ----------
 const NAZWY_TRUD = { latwy: '🙂 Łatwy', sredni: '😐 Średni', trudny: '😠 Trudny' };
 function opcjeNowej() {
-  const o = { mapa: 'dolina', rozmiar: 192, bog: 'perun', przeciwnicy: [zapis.trudnosc || 'latwy'], sojusz: 'kazdy', ...(zapis.opcje || {}) };
+  const o = { mapa: 'dolina', rozmiar: 192, bog: 'perun', przeciwnicy: [zapis.trudnosc || 'latwy'], sojusz: 'kazdy', dzikie: true, ...(zapis.opcje || {}) };
   if (!BOGOWIE[o.bog] || !BOGOWIE[o.bog].glowny) o.bog = 'perun';
   if (!MAPY[o.mapa] && o.mapa !== 'losowa') o.mapa = 'dolina';
   o.przeciwnicy = [...o.przeciwnicy]; return o;
@@ -3814,6 +3978,7 @@ function rysujNowa() {
     + Object.keys(NAZWY_TRUD).map(k => `<button class="wyb${k === t ? ' wybrany' : ''}" data-komp="${i}" data-t="${k}">${NAZWY_TRUD[k]}</button>`).join('') + '</div></div>').join('');
   $('n-sojusz-w').hidden = o.przeciwnicy.length < 2;
   for (const b of $('n-sojusz').children) b.classList.toggle('wybrany', b.dataset.v === o.sojusz);
+  for (const b of $('n-dzikie').children) b.classList.toggle('wybrany', (b.dataset.v === 'tak') === (o.dzikie !== false));
   $('n-trud-opis').textContent = Object.keys(NAZWY_TRUD).map(k => `${TRUDNOSC[k].nazwa}: pierwszy atak po ${Math.round(TRUDNOSC[k].pierwszyAtak / 60)} min`).join(' · ');
 }
 $('o-nowa').addEventListener('click', e => {
@@ -3825,6 +3990,7 @@ $('o-nowa').addEventListener('click', e => {
   else if (gdzie === 'n-ile') { const n = +b.dataset.v; while (o.przeciwnicy.length < n) o.przeciwnicy.push(o.przeciwnicy[o.przeciwnicy.length - 1]); o.przeciwnicy.length = n; }
   else if (b.dataset.komp != null) o.przeciwnicy[+b.dataset.komp] = b.dataset.t;
   else if (gdzie === 'n-sojusz') o.sojusz = b.dataset.v;
+  else if (gdzie === 'n-dzikie') o.dzikie = b.dataset.v === 'tak';
   else return;
   dzwiek('klik'); rysujNowa();
 });
@@ -3980,7 +4146,7 @@ window.__haskap = window.__polan = {
   nowaGra, krokGry, zapiszGre, wczytajGre, stanDoZapisu, ai, dodajDoKolejki, nowyBudynek, nowaJednostka, miejsceWolne, zaznacz, klik, wskaz, rozkaz, zacznijStawianie, przesunDucha, ustawBrame,
   // komputer gra też za gracza: sprawdzenie, czy gra się kończy i nic się nie psuje
   wolne(strona, x, z) { RUCH = strona; return wolneXZ(x, z); }, TEREN, blok, get N() { return N; }, szukajDrogi, MAPY,
-  uzyjMocy, MOCE, BOGOWIE,
+  uzyjMocy, MOCE, BOGOWIE, SKARBY, rozkazSkarb, rozkazAtak, MAT, MOD, NOC,
   // wygląd pory dnia i pogody na próbę: wygladPory(noc 0–1, zorza 0–1, 'deszcz' | 'burza' | 'snieg' | 'zamiec' | 'mgla' | 'pyl'); bez niczego = zwykła
   wygladPory(noc, zorza = 0, rodzaj = null) { wymusPore = noc == null ? null : { noc, zorza }; wymusPogode = noc == null ? null : { rodzaj, sila: rodzaj ? 1 : 0 }; },
   komputerKontraKomputer(trudnoscGracza = 'sredni') { S.aiGracz = true; S.trudnoscGracza = trudnoscGracza; },

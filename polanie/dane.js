@@ -84,6 +84,29 @@ export const JEDNOSTKI = {
     koszt: { jagody: 200, zloto: 100 }, czas: 20, era: 3, z: 'ratusz', opis: 'Siłacz, co góry przewraca: 3 razy mocniej bije stwory' },
   lech: { nazwa: 'Lech', emoji: '🦅', bohater: true, hp: 420, atak: 20, pancerz: 5, zasieg: 0, odstep: 1.3, szybkosc: 2.5, r: 0.4, wzrok: 9, wojsko: true,
     koszt: { jagody: 250, zloto: 150 }, czas: 20, era: 4, z: 'ratusz', opis: 'Założyciel Gniezna z białym orłem: 3 razy mocniej bije stwory' },
+  // ---------- dzikie stwory (niczyje, strona DZICY w gra.js): pilnują świętych skarbów, atakują tylko tego, kto podejdzie ----------
+  wilk: { nazwa: 'Wilk', emoji: '🐺', dzikie: true, hp: 55, atak: 6, pancerz: 0, zasieg: 0, odstep: 1.1, szybkosc: 3.3, r: 0.36, wzrok: 5, wys: 1.2, wojsko: true, koszt: {}, czas: 1, era: 1, opis: 'Pilnuje skarbu razem z watahą' },
+  niedzwiedz: { nazwa: 'Niedźwiedź', emoji: '🐻', dzikie: true, hp: 230, atak: 14, pancerz: 1, zasieg: 0, odstep: 1.7, szybkosc: 2.4, r: 0.6, wzrok: 5, wys: 1.7, wojsko: true, koszt: {}, czas: 1, era: 1, opis: 'Wielki mieszkaniec puszczy' },
+  topielec: { nazwa: 'Topielec', emoji: '🐸', dzikie: true, mit: true, hp: 120, atak: 10, pancerz: 0, zasieg: 0, odstep: 1.5, szybkosc: 2.0, r: 0.4, wzrok: 5, wys: 1.7, wojsko: true, koszt: {}, czas: 1, era: 1, opis: 'Wodny demon z bagien i jezior' },
+  poludnica: { nazwa: 'Południca', emoji: '🌾', dzikie: true, mit: true, hp: 150, atak: 9, pancerz: 0, zasieg: 0, odstep: 0.9, szybkosc: 2.8, r: 0.38, wzrok: 5, wys: 1.8, wojsko: true, koszt: {}, czas: 1, era: 1, opis: 'Polna zjawa z sierpem: w południe pilnuje zbóż' },
+  smok: { nazwa: 'Smok Wawelski', emoji: '🐲', dzikie: true, mit: true, burzy: 2, hp: 1500, atak: 34, pancerz: 4, zasieg: 4, odstep: 2.2, szybkosc: 1.9, r: 1.15, wzrok: 6, wys: 3.4, wojsko: true, nagroda: { zloto: 300, laska: 40 }, koszt: {}, czas: 1, era: 4,
+    opis: 'Śpi na skarbie na środku krainy. Bohaterowie biją go 3 razy mocniej' },
+};
+// ================= święte skarby (z polskich podań): leżą na mapie, pilnują ich dzikie stwory =================
+// osadnik albo bohater zanosi skarb do Gontyny; dopóki tam leży, daje dar: naSek (surowce na sekundę), wzmocni (jak w ulepszeniach), leczy (życie na sekundę)
+export const SKARBY = {
+  kwiat: { nazwa: 'Kwiat paproci', emoji: '🌺', podanie: 'Zakwita tylko w noc Kupały i przynosi szczęście.', leczy: 0.7, opis: 'Wszyscy twoi ludzie sami powoli zdrowieją' },
+  mis: { nazwa: 'Miś ze Ślęży', emoji: '🗿', podanie: 'Kamienny niedźwiedź ze świętej góry Ślęży.', wzmocni: { wojsko: true, atak: 1.1 }, opis: 'Całe wojsko: +10% ataku' },
+  kaczka: { nazwa: 'Złota Kaczka', emoji: '🦆', podanie: 'Zaklęta królewna z podziemi warszawskiego zamku.', naSek: { zloto: 0.5 }, opis: 'Przynosi pół srebra na sekundę' },
+  rog: { nazwa: 'Róg tura', emoji: '📯', podanie: 'Róg obfitości z ostatniego wielkiego tura.', naSek: { jagody: 1 }, opis: 'Daje 1 żywność na sekundę' },
+  posazek: { nazwa: 'Posążek ze Zbrucza', emoji: '🗽', podanie: 'Bóg o czterech twarzach, wyłowiony z rzeki.', naSek: { laska: 0.12 }, opis: 'Daje łaskę bogów: ponad 7 na minutę' },
+  luska: { nazwa: 'Skarb Smoka Wawelskiego', emoji: '💎', podanie: 'Złoto i łuski ze Smoczej Jamy pod Wawelem.', naSek: { zloto: 0.7 }, wzmocni: { wojsko: true, pancerz: 1 }, opis: 'Całe wojsko: +1 pancerza i 7 srebra na 10 sekund' },
+};
+// kto pilnuje skarbów w krainach (motyw mapy): każdy skarb ma jedną z tych grup
+export const STRAZNICY = {
+  lato: [['wilk', 'wilk', 'wilk'], ['niedzwiedz'], ['poludnica', 'poludnica']], puszcza: [['wilk', 'wilk', 'wilk', 'wilk'], ['niedzwiedz'], ['niedzwiedz', 'wilk']],
+  bagno: [['topielec', 'topielec'], ['topielec', 'topielec', 'wilk'], ['wilk', 'wilk', 'wilk']], zima: [['wilk', 'wilk', 'wilk', 'wilk'], ['niedzwiedz'], ['wilk', 'wilk', 'wilk']],
+  piasek: [['poludnica', 'poludnica'], ['wilk', 'wilk', 'wilk'], ['poludnica', 'wilk', 'wilk']],
 };
 // naprawa przez rzemieślnika: pełna naprawa kosztuje połowę ceny budynku i trwa dwa razy dłużej niż jego budowa
 export const NAPRAWA = { koszt: 0.5, wolniej: 2 };

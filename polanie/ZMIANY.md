@@ -7,6 +7,24 @@ Słowiańska gra strategiczna o erach i bogach. Gatunek i zasady działania jak 
 a treść pochodzi z dawnych wierzeń i podań z ziem polskich. Co czemu odpowiada: `MITOLOGIA.md`.
 Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age2/`); muzykę i dźwięki gra bierze stamtąd.
 
+## Wersja 39 (30.12.2026)
+
+**Dodane**
+- Święte skarby z polskich podań, które leżą na mapie (żółte kropki na mapce): Kwiat paproci, Miś ze Ślęży, Złota Kaczka, Róg tura
+  i Posążek ze Zbrucza. Zaznacz osadnika albo bohatera i dotknij skarbu: zaniesie go do Gontyny, a tam skarb daje dar
+  (srebro, żywność, łaskę, mocniejsze wojsko albo leczenie). Gdy Gontyna padnie, skarb może zabrać każdy.
+- Strażnicy skarbów: wilki, niedźwiedzie, Topielec z bagien i Południca z sierpem. Nie zaczepiają nikogo, kto tylko przechodzi daleko,
+  a wojsko samo ich nie budzi.
+- Smok Wawelski śpi na wielkim skarbie na środku krainy. Za pokonanie go dostajesz od razu 300 srebra i 40 łaski, a potem można zabrać jego skarb.
+  Bohaterowie (Krak!) biją go 3 razy mocniej.
+- Komputer też zbiera skarby, a na końcu gry idzie na smoka.
+- W nowej grze wybór „Święte skarby i Smok Wawelski”: tak albo nie. Gry zapisane w starszych wersjach działają dalej, tylko bez skarbów.
+
+**Do sprawdzenia**
+- Czy strażnicy nie są za trudni na początku gry (na wilki wystarcza około 6–8 wojaków, na smoka około 20 i bohater).
+
+Zapis w repozytorium: `SKROT39`
+
 ## Wersja 38 (30.12.2026)
 
 **Dodane**

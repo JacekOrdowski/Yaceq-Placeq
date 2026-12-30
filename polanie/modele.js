@@ -61,8 +61,8 @@ const stozek = (r, h, s = 8) => new THREE.ConeGeometry(r, h, s);
 const dach4 = (r, h) => new THREE.ConeGeometry(r, h, 4);
 
 const SKORA = '#f1c193', BRAZ = '#7a4a26', DREWNO = '#b9864f', CIEMNE = '#4b3020', KAMIEN = '#9aa0a8', KAMIEN2 = '#7d838c', METAL = '#c9ced6', SLOMA = '#e3c56a';
-export const KOLORY_STRON = ['#2f6fd6', '#d8382f', '#e0a020', '#8e4fd0'];
-const CIEMNIEJ = ['#214f9c', '#9c2620', '#a8740f', '#62309c'];
+export const KOLORY_STRON = ['#2f6fd6', '#d8382f', '#e0a020', '#8e4fd0', '#8d8672']; // ostatni: dzikie stwory
+const CIEMNIEJ = ['#214f9c', '#9c2620', '#a8740f', '#62309c', '#6a6452'];
 
 function cache(f) { const m = new Map(); return (...a) => { const k = a.join('|'); if (!m.has(k)) m.set(k, f(...a)); return m.get(k); }; }
 
@@ -462,7 +462,109 @@ export const pociskStwora = cache(typ => {
   if (typ === 'planetnik') return polacz([cz(new THREE.IcosahedronGeometry(0.1), '#eef6ff'), cz(new THREE.IcosahedronGeometry(0.07), '#cfe6ff', 0.08, 0.02, 0)]);
   return polacz([cz(kulaG(0.13, 8, 6), '#ff7a1a'), cz(kulaG(0.08, 6, 4), '#ffd84a', 0, 0.04, 0.03)]);
 });
-export const JEDNOSTKI3D = { rarog, leszy, wilkolak, planetnik, zmij, rusalka, kon: konSw, strzyga, bies, krak, waligora, lech, rzemieslnik, osadnik, wojownik, tarczownik, obronca, wlocznik, pikinier, procarz, procarz2, kusznik, zwiadowca, jezdziec, rycerz, taran, katapulta, woz };
+// ---------- dzikie stwory (niczyje) ----------
+// czworonóg (głowa w stronę +z): s = wielkość, gr = grubość ciała
+function czworonog(s, gr, F, F2, J, { pysk = 0.2, uszy = 'ostre', ogon = 0.34, garb = 0 }) {
+  const c = [cz(kaps(0.17 * gr * s, 0.46 * s, 10), F, 0, 0.5 * s, 0, Math.PI / 2, 0, 0), cz(kulaG(0.19 * gr * s, 9, 7), F2, 0, (0.55 + garb) * s, 0.2 * s, 0, 0, 0, 1, 0.95, 1.1),
+    cz(kaps(0.1 * gr * s, 0.16 * s, 7), F, 0, 0.64 * s, 0.4 * s, -0.9, 0, 0), cz(kulaG(0.14 * (0.7 + 0.3 * gr) * s, 9, 7), F, 0, 0.72 * s, 0.54 * s),
+    cz(box(0.11 * s * (0.6 + 0.4 * gr), 0.09 * s, pysk * s), J, 0, 0.67 * s, (0.6 + pysk / 2) * s), cz(kulaG(0.03 * s, 5, 4), '#17120f', 0, 0.7 * s, (0.61 + pysk) * s),
+    cz(kulaG(0.022 * s, 5, 4), '#ffe14a', -0.06 * s, 0.77 * s, 0.655 * s), cz(kulaG(0.022 * s, 5, 4), '#ffe14a', 0.06 * s, 0.77 * s, 0.655 * s)];
+  for (const sx of [-1, 1]) c.push(uszy === 'ostre' ? cz(stozek(0.045 * s, 0.13 * s, 4), F2, sx * 0.075 * s, 0.88 * s, 0.5 * s) : cz(kulaG(0.05 * s, 6, 4), F2, sx * 0.11 * s, 0.86 * s, 0.5 * s));
+  c.push(st(cz(kaps(0.05 * s * gr, ogon * s, 6), F2, 0, 0.45 * s, (-0.38 - ogon / 2) * s, 1.15, 0, 0), 2, 0, 0.08));
+  for (const sx of [-1, 1]) for (const sz of [-0.24, 0.24]) c.push(st(cz(cyl(0.055 * gr * s, 0.045 * gr * s, 0.44 * s, 7), F2, sx * 0.1 * gr * s, 0.22 * s, sz * s), 1, 0.45 * s, sx * sz > 0 ? 1 : -1, sz * s),
+    st(cz(kulaG(0.055 * gr * s, 6, 4), '#2a2420', sx * 0.1 * gr * s, 0.03 * s, (sz + 0.03) * s, 0, 0, 0, 1, 0.6, 1.3), 1, 0.45 * s, sx * sz > 0 ? 1 : -1, sz * s));
+  return polacz(c, { wz: { [F]: 11, [F2]: 11, [J]: 11 } });
+}
+export const wilk = cache(() => czworonog(1.05, 0.85, '#74716f', '#54504f', '#b5b0aa', { pysk: 0.19 }));
+export const niedzwiedz = cache(() => czworonog(1.55, 1.5, '#5c4030', '#45301f', '#8a6a4c', { pysk: 0.15, uszy: 'okragle', ogon: 0.06, garb: 0.05 }));
+// Topielec: zielony wodny demon, zgarbiony, z wodorostami zamiast włosów
+export const topielec = cache(() => {
+  const S1 = '#5d8a6a', S2 = '#47705a', W = '#2f5a3a', c = [
+    st(cz(kaps(0.07, 0.3, 6), S2, -0.12, 0.25, 0), 1, 0.48, -1), st(cz(kaps(0.07, 0.3, 6), S2, 0.12, 0.25, 0), 1, 0.48, 1),
+    st(cz(box(0.16, 0.03, 0.26), S2, -0.12, 0.03, 0.07), 1, 0.48, -1), st(cz(box(0.16, 0.03, 0.26), S2, 0.12, 0.03, 0.07), 1, 0.48, 1),
+    cz(kaps(0.2, 0.3, 10), S1, 0, 0.75, 0.03, 0.35, 0, 0), cz(kulaG(0.17, 9, 7), '#a9c49a', 0, 0.7, 0.14, 0, 0, 0, 0.95, 1.1, 0.7),
+    cz(kulaG(0.19, 10, 8), S1, 0, 1.12, 0.2, 0, 0, 0, 1.15, 0.85, 1), cz(kulaG(0.06, 7, 5), '#ffe14a', -0.1, 1.22, 0.32), cz(kulaG(0.06, 7, 5), '#ffe14a', 0.1, 1.22, 0.32),
+    cz(kulaG(0.026, 5, 4), '#17120f', -0.1, 1.23, 0.375), cz(kulaG(0.026, 5, 4), '#17120f', 0.1, 1.23, 0.375), cz(box(0.22, 0.025, 0.03), '#26402f', 0, 1.05, 0.38)];
+  for (let i = 0; i < 9; i++) { const a = -0.4 - i * 0.29; c.push(st(cz(stozek(0.045, 0.4 + (i % 3) * 0.12, 4), i % 2 ? W : '#3d6d42', Math.cos(a) * 0.17, 1.02, 0.14 + Math.sin(a) * 0.16, Math.PI, 0, 0), 2, 0, 0.06)); }
+  for (const sx of [-1, 1]) c.push(st(cz(kaps(0.05, 0.44, 6), S1, sx * 0.29, 0.72, 0.16, -0.5, 0, sx * -0.15), 1, 0.98, sx * 0.7), st(cz(box(0.14, 0.03, 0.16), S2, sx * 0.33, 0.46, 0.32, 0.4, 0, 0), 1, 0.98, sx * 0.7));
+  return polacz(c, { wz: { [S1]: 12, [S2]: 12 } });
+});
+// Południca: polna zjawa w lnianej sukni, z włosami jak słoma, wiankiem z kłosów i sierpem
+export const poludnica = cache(() => {
+  const SUK = '#efe6d0', WL = '#dcbf6a', c = [cz(stozek(0.31, 0.95, 12), SUK, 0, 0.48, 0), cz(kaps(0.14, 0.2, 10), SUK, 0, 0.9, 0), cz(cyl(0.15, 0.15, 0.05, 12), CZERWIEN, 0, 0.8, 0), cz(cyl(0.3, 0.315, 0.05, 12), CZERWIEN, 0, 0.1, 0),
+    cz(cyl(0.045, 0.05, 0.08, 10), '#e6d6c4', 0, 1.13, 0), ...glowaZ(0, 1.26, 0, WL, 0.115), st(cz(kaps(0.11, 0.5, 8), WL, 0, 0.98, -0.1), 2, 0, 0.05),
+    cz(new THREE.TorusGeometry(0.118, 0.022, 6, 14), '#b98d2e', 0, 1.35, 0, Math.PI / 2, 0, 0)];
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; c.push(cz(stozek(0.018, 0.14, 4), i % 3 ? '#e2b65a' : CZERWIEN, Math.cos(a) * 0.12, 1.42, Math.sin(a) * 0.12, Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5)); }
+  for (const sx of [-1, 1]) c.push(st(cz(kaps(0.045, 0.3, 6), SUK, sx * 0.22, 0.92, 0.08, -0.6, 0, sx * -0.2), 1, 1.05, sx * 0.7), st(cz(kulaG(0.045, 6, 4), '#e6d6c4', sx * 0.26, 0.76, 0.22), 1, 1.05, sx * 0.7));
+  c.push(st(cz(cyl(0.016, 0.016, 0.16, 5), BRAZ, 0.26, 0.76, 0.28, Math.PI / 2, 0, 0), 1, 1.05, 0.7), st(cz(new THREE.TorusGeometry(0.15, 0.016, 4, 12, Math.PI * 1.2), METAL, 0.26, 0.86, 0.42, 0, Math.PI / 2, 0), 1, 1.05, 0.7));
+  return polacz(c, { wz: { [SUK]: 14, [WL]: 14 } });
+});
+// błona skrzydła: trójkąt widoczny z obu stron
+function blona(a, b, d) {
+  const n = new THREE.Vector3().subVectors(new THREE.Vector3(...b), new THREE.Vector3(...a)).cross(new THREE.Vector3().subVectors(new THREE.Vector3(...d), new THREE.Vector3(...a))).normalize(), g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...d, ...a, ...d, ...b], 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute([1, 1, 1, -1, -1, -1].flatMap(z => [n.x * z, n.y * z, n.z * z]), 3));
+  return g;
+}
+// Smok Wawelski: wielki zielony smok na czterech łapach, ze złożonymi skrzydłami, rogami i kolcami na grzbiecie
+export const smok = cache(() => {
+  const L = '#4f7a35', L2 = '#3d6129', B = '#c9b26a', SK = '#7a4028', KOL = '#d9c7a3', c = [];
+  c.push(cz(kulaG(0.62, 14, 10), L, 0, 0.95, 0, 0, 0, 0, 0.92, 0.9, 1.45), cz(kulaG(0.52, 12, 8), B, 0, 0.82, 0.12, 0, 0, 0, 0.88, 0.85, 1.4), cz(kulaG(0.42, 10, 8), L2, 0, 1.12, 0.55, 0, 0, 0, 1, 1, 1));
+  // szyja łukiem w górę, głowa z pyskiem, rogi, oczy
+  const szyja = [[1.2, 0.85, 0.3], [1.5, 1.08, 0.26], [1.85, 1.2, 0.23], [2.18, 1.28, 0.21]];
+  szyja.forEach(([y, z, r], i) => c.push(cz(kulaG(r, 10, 8), i % 2 ? L : L2, 0, y, z, 0, 0, 0, 1, 1.15, 1), cz(kulaG(r * 0.8, 8, 6), B, 0, y - 0.03, z + r * 0.38)));
+  c.push(cz(kulaG(0.26, 12, 8), L, 0, 2.42, 1.42, 0, 0, 0, 0.95, 0.85, 1.15), cz(box(0.3, 0.16, 0.42), L, 0, 2.4, 1.76, 0.1, 0, 0), cz(box(0.27, 0.07, 0.38), L2, 0, 2.25, 1.72, 0.22, 0, 0), cz(kulaG(0.035, 5, 4), '#17120f', -0.08, 2.49, 1.96), cz(kulaG(0.035, 5, 4), '#17120f', 0.08, 2.49, 1.96));
+  for (const sx of [-1, 1]) {
+    c.push(cz(kulaG(0.05, 7, 5), '#ffe14a', sx * 0.17, 2.52, 1.6), cz(box(0.14, 0.05, 0.16), L2, sx * 0.16, 2.6, 1.58, 0.2, 0, sx * -0.25), cz(stozek(0.06, 0.46, 6), KOL, sx * 0.15, 2.72, 1.28, -0.9, 0, sx * -0.2), cz(stozek(0.05, 0.2, 5), L2, sx * 0.28, 2.44, 1.32, -0.6, 0, sx * -1.2));
+    for (let i = 0; i < 3; i++) c.push(cz(stozek(0.018, 0.07, 4), '#f4f4f4', sx * (0.13 - i * 0.02), 2.3, 1.74 + i * 0.08, Math.PI, 0, 0));
+    // skrzydła złożone wzdłuż ciała, lekko falują
+    const Kp = [sx * 0.42, 1.3, 0.4], Lk = [sx * 0.95, 2.15, 0.15], P1 = [sx * 1.85, 1.85, -0.55], P2 = [sx * 1.65, 1.3, -1.25], P3 = [sx * 1.0, 1.05, -1.5], T = [sx * 0.4, 1.15, -0.75];
+    for (const [a, b, r0, r1] of [[Kp, Lk, 0.09, 0.06], [Lk, P1, 0.05, 0.02], [Lk, P2, 0.045, 0.018], [Lk, P3, 0.045, 0.018]]) c.push(st(galaz(a, b, r0, r1, L2), 2, 0, 0.025));
+    for (const [a, b, d, k] of [[Lk, P1, P2, SK], [Lk, P2, P3, '#8a4c30'], [Lk, P3, T, SK], [Kp, Lk, T, '#8a4c30']]) c.push(st(cz(blona(a, b, d), k), 2, 0, 0.025));
+    c.push(st(cz(stozek(0.04, 0.16, 5), KOL, Lk[0], Lk[1] + 0.08, Lk[2] + 0.03), 2, 0, 0.025));
+    // łapy z pazurami
+    for (const sz of [-0.5, 0.55]) { const zn = sx * sz > 0 ? 1 : -1; c.push(st(cz(kaps(0.17, 0.32, 8), L2, sx * 0.48, 0.55, sz, 0, 0, sx * 0.15), 1, 0.8, zn, sz), st(cz(cyl(0.12, 0.13, 0.3, 8), L, sx * 0.53, 0.2, sz + 0.03), 1, 0.8, zn, sz), st(cz(box(0.28, 0.1, 0.36), L2, sx * 0.53, 0.06, sz + 0.1), 1, 0.8, zn, sz));
+      for (const p of [-0.09, 0, 0.09]) c.push(st(cz(stozek(0.03, 0.13, 4), KOL, sx * 0.53 + p, 0.05, sz + 0.32, Math.PI / 2, 0, 0), 1, 0.8, zn, sz)); }
+  }
+  // ogon i kolce na grzbiecie
+  for (let i = 0; i < 9; i++) { const t = i / 8, x = Math.sin(t * 2.6) * 0.75, z = -0.75 - t * 1.5 + t * t * 0.3, r = 0.34 * (1 - t * 0.8); c.push(cz(kulaG(r, 9, 7), i % 2 ? L : L2, x, 0.75 - t * 0.6 + (1 - t) * 0.05, z, 0, 0, 0, 1, 0.9, 1.15), cz(stozek(0.05 * (1.2 - t), 0.2 * (1.2 - t), 4), KOL, x, 0.75 - t * 0.6 + r + 0.05, z, -0.3, 0, 0)); }
+  c.push(cz(stozek(0.14, 0.34, 4), SK, Math.sin(2.75) * 0.75, 0.14, -2.12, -Math.PI / 2, 0, 0));
+  for (let i = 0; i < 6; i++) c.push(cz(stozek(0.075, 0.3, 4), KOL, 0, 1.5 + Math.sin(i * 0.6) * 0.06, 0.55 - i * 0.24, -0.35, 0, 0));
+  for (const [y, z] of [[1.55, 0.86], [1.88, 0.98], [2.2, 1.08]]) c.push(cz(stozek(0.06, 0.24, 4), KOL, 0, y, z, -0.9, 0, 0));
+  return polacz(c, { wz: { [L]: 12, [L2]: 12, [B]: 12, [SK]: 12, '#8a4c30': 12 } });
+});
+// święte skarby: każdy na płaskim kamieniu; skala do noszenia i do Gontyny ustawia gra
+export const skarb = cache((typ, kamien = true) => {
+  const Z = '#f2c94c', c = kamien ? [cz(cyl(0.3, 0.36, 0.14, 9), KAMIEN2, 0, 0.07, 0), cz(cyl(0.26, 0.3, 0.05, 9), KAMIEN, 0, 0.16, 0)] : [], y0 = 0, ile0 = c.length;
+  if (typ === 'kwiat') {
+    c.push(cz(cyl(0.015, 0.02, 0.3, 5), '#4a8f3a', 0, y0 + 0.15, 0));
+    for (let i = 0; i < 5; i++) { const a = i * 1.257; c.push(cz(kulaG(0.13, 6, 4), i % 2 ? '#3f8a3a' : '#4d9a45', Math.cos(a) * 0.14, y0 + 0.05, Math.sin(a) * 0.14, 0, -a, 0.4, 1.5, 0.16, 0.5)); }
+    for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; c.push(cz(kulaG(0.075, 6, 4), i % 2 ? '#ff3a2a' : '#ff8a2a', Math.cos(a) * 0.09, y0 + 0.34, Math.sin(a) * 0.09, 0, -a, 0.5, 1.3, 0.3, 0.7)); }
+    c.push(cz(kulaG(0.05, 6, 5), '#ffe39a', 0, y0 + 0.37, 0));
+  } else if (typ === 'mis') {
+    c.push(cz(kaps(0.13, 0.16, 8), KAMIEN, 0, y0 + 0.17, 0, Math.PI / 2, 0, 0, 1, 1, 1.15), cz(kulaG(0.1, 8, 6), KAMIEN, 0, y0 + 0.27, 0.2), cz(kulaG(0.05, 6, 4), KAMIEN2, 0, y0 + 0.25, 0.29));
+    for (const sx of [-1, 1]) c.push(cz(kulaG(0.035, 5, 4), KAMIEN2, sx * 0.07, y0 + 0.36, 0.18), cz(cyl(0.045, 0.055, 0.14, 6), KAMIEN2, sx * 0.08, y0 + 0.06, 0.1), cz(cyl(0.045, 0.055, 0.14, 6), KAMIEN2, sx * 0.08, y0 + 0.06, -0.12));
+    c.push(cz(box(0.02, 0.03, 0.18), '#4d4a4f', 0.0, y0 + 0.305, -0.02, 0, 0.8, 0), cz(box(0.02, 0.03, 0.18), '#4d4a4f', 0, y0 + 0.305, -0.02, 0, -0.8, 0));
+  } else if (typ === 'kaczka') {
+    c.push(cz(kulaG(0.15, 10, 8), Z, 0, y0 + 0.13, 0, 0, 0, 0, 0.85, 0.8, 1.25), cz(stozek(0.07, 0.16, 5), Z, 0, y0 + 0.2, -0.19, -0.9, 0, 0), cz(cyl(0.04, 0.06, 0.12, 7), Z, 0, y0 + 0.24, 0.12), cz(kulaG(0.075, 8, 6), Z, 0, y0 + 0.33, 0.14),
+      cz(box(0.06, 0.02, 0.09), '#ff8a2a', 0, y0 + 0.32, 0.23), cz(cyl(0.05, 0.04, 0.04, 6), '#ffe39a', 0, y0 + 0.41, 0.13), cz(kulaG(0.015, 4, 3), OCZY, -0.04, y0 + 0.36, 0.19), cz(kulaG(0.015, 4, 3), OCZY, 0.04, y0 + 0.36, 0.19));
+    for (const sx of [-1, 1]) c.push(cz(kulaG(0.1, 7, 5), '#d9a92e', sx * 0.11, y0 + 0.15, -0.02, 0, 0, 0, 0.35, 0.6, 1.1));
+  } else if (typ === 'rog') {
+    c.push(cz(new THREE.TorusGeometry(0.2, 0.05, 7, 14, Math.PI * 0.75), '#e8dcc0', 0, y0 + 0.1, 0, 0, 0, 0.4), cz(cyl(0.085, 0.07, 0.08, 9), METAL, 0.2, y0 + 0.17, 0, 0, 0, 0.35), cz(kulaG(0.06, 6, 4), '#c2263a', 0.24, y0 + 0.25, 0.02), cz(kulaG(0.05, 6, 4), '#e2b65a', 0.17, y0 + 0.26, 0.04), cz(kulaG(0.05, 6, 4), '#7fae4c', 0.22, y0 + 0.25, -0.05),
+      cz(stozek(0.05, 0.14, 7), '#4a3a2c', -0.2, y0 + 0.17, 0, 0, 0, 0.9));
+  } else if (typ === 'posazek') {
+    c.push(cz(box(0.14, 0.42, 0.14), '#b9a27a', 0, y0 + 0.21, 0), cz(cyl(0.11, 0.1, 0.06, 10), '#8a5c32', 0, y0 + 0.44, 0), cz(czapa(0.09, 1.4), '#a08a6e', 0, y0 + 0.46, 0));
+    for (let r = 0; r < 4; r++) { const a = r * Math.PI / 2, sx = Math.sin(a) * 0.075, sz = Math.cos(a) * 0.075; c.push(cz(box(0.1, 0.13, 0.015), '#a08a6e', sx, y0 + 0.33, sz, 0, a, 0), cz(box(0.07, 0.015, 0.02), '#ffe39a', sx * 1.08, y0 + 0.36, sz * 1.08, 0, a, 0), cz(box(0.05, 0.012, 0.02), '#5a4a36', sx * 1.08, y0 + 0.29, sz * 1.08, 0, a, 0)); }
+  } else { // skarb smoka: kupa złota, skrzynia, zielone łuski i klejnoty
+    c.push(cz(stozek(0.42, 0.26, 12), Z, 0, y0 + 0.1, 0), cz(kulaG(0.2, 8, 5), '#d9a92e', 0.22, y0 + 0.04, 0.16, 0, 0, 0, 1, 0.5, 1), cz(box(0.32, 0.2, 0.22), '#8a5530', -0.1, y0 + 0.2, -0.12, 0, 0.4, 0.12), cz(box(0.34, 0.04, 0.24), Z, -0.1, y0 + 0.3, -0.13, 0, 0.4, 0.12));
+    for (const [x, z, k] of [[0.18, 0.12, '#c2263a'], [-0.2, 0.2, '#4a78c8'], [0.05, 0.28, '#4aa85a'], [0.28, -0.12, '#ffe39a']]) c.push(cz(new THREE.OctahedronGeometry(0.06), k, x, y0 + 0.17, z, 0.4, x * 9, 0));
+    for (let i = 0; i < 4; i++) c.push(cz(kulaG(0.1, 6, 4), '#4f7a35', Math.cos(i * 1.7) * 0.34, y0 + 0.05, Math.sin(i * 1.7) * 0.34, 0.5, i, 0, 1, 0.2, 1.2));
+  }
+  const wieksze = new THREE.Matrix4().makeTranslation(0, kamien ? 0.18 : 0, 0).multiply(new THREE.Matrix4().makeScale(1.45, 1.45, 1.45));
+  if (typ !== 'luska') for (const p of c.slice(ile0)) p.m.premultiply(wieksze); else for (const p of c.slice(ile0)) p.m.premultiply(new THREE.Matrix4().makeTranslation(0, kamien ? 0.16 : 0, 0));
+  return polacz(c);
+});
+export const JEDNOSTKI3D = { wilk, niedzwiedz, topielec, poludnica, smok, rarog, leszy, wilkolak, planetnik, zmij, rusalka, kon: konSw, strzyga, bies, krak, waligora, lech, rzemieslnik, osadnik, wojownik, tarczownik, obronca, wlocznik, pikinier, procarz, procarz2, kusznik, zwiadowca, jezdziec, rycerz, taran, katapulta, woz };
 
 // ---------- budynki w stylu słowiańskim (nasze projekty; środek modelu = środek budynku, podłoga na y = 0) ----------
 // kolor gracza widać na kalenicach, okiennicach i chorągiewkach; dachy są ze strzechy albo z gontu

@@ -69,12 +69,26 @@ Bohaterowie biją stwory 3 razy mocniej. Każdego można mieć tylko jednego.
 Dolina Warty, Jezioro Gopło (wieża Popiela), Wisła z brodami, Bieszczady (przełęcze), Puszcza, Kraina Marzanny (zima),
 Tatry (wysokie góry), Pustynia Błędowska, Bagna Biebrzy.
 
+## Święte skarby i ich strażnicy (od wersji 39)
+
+Leżą na mapie; osadnik albo bohater zanosi je do Gontyny, a tam dają dary (`SKARBY`, `STRAZNICY` w `dane.js`).
+
+| Skarb | Skąd | Dar |
+|---|---|---|
+| 🌺 **Kwiat paproci** | Zakwita w noc Kupały | Twoi ludzie sami zdrowieją |
+| 🗿 **Miś ze Ślęży** | Kamienne niedźwiedzie ze świętej góry Ślęży | Wojsko +10% ataku |
+| 🦆 **Złota Kaczka** | Podanie z Warszawy | Srebro |
+| 📯 **Róg tura** | Róg obfitości z ostatnich turów | Żywność |
+| 🗽 **Posążek ze Zbrucza** | Czterolicy posąg wyłowiony z rzeki | Łaska |
+| 💎 **Skarb Smoka Wawelskiego** | Smocza Jama pod Wawelem | Pancerz i srebro |
+
+Strażnicy: wilki, niedźwiedzie, **Topielec** (wodny demon), **Południca** (polna zjawa z sierpem), a na środku krainy **Smok Wawelski**
+(tak jak w podaniu najlepiej radzi sobie z nim Krak: bohaterowie biją go 3 razy mocniej).
+
 ## Na później (następne kawałki)
 
 - **Cud**: Świątynia Świętowita w Arkonie. Kto ją zbuduje i utrzyma, wygrywa.
-- **Tytan**: Smok spod Wawelu.
-- **Święte kamienie i posążki** do zbierania na mapie (jak relikwie), np. ze Ślęży albo z Łysej Góry.
-- Więcej stworów z naszych podań: Południca (Mazowsze), Topielec, Boruta z Łęczycy, Bazyliszek (Warszawa),
+- Więcej stworów z naszych podań: Boruta z Łęczycy, Bazyliszek (Warszawa),
   Licho, Zmora, Mamuna, Baba Jaga, Złota Kaczka.
 - Łodzie (dłubanki) na jeziorach i rzekach.
 - Gra z kolegami: plan w `GRA-Z-KOLEGAMI.md`.
