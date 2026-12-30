@@ -7,6 +7,21 @@ Słowiańska gra strategiczna o erach i bogach. Gatunek i zasady działania jak 
 a treść pochodzi z dawnych wierzeń i podań z ziem polskich. Co czemu odpowiada: `MITOLOGIA.md`.
 Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age2/`); muzykę i dźwięki gra bierze stamtąd.
 
+## Wersja 43 (30.12.2026)
+
+**Dodane**
+- Gród zmienia się z każdą erą: na początku dwór pod strzechą z czatownią na palach, potem dach z gontu i wieża z bali,
+  w erze 3 czerwony dach i częstokół dookoła, a w erze 4 dwie wieże, kamienny murek z basztami i złote słońce na dachu.
+- Chaty też rosną: od ery 2 mają sień, płotek, grządkę i ul, a w erze 4 są piętrowe, z gontem i gankiem. Każda stoi trochę inaczej, jak w prawdziwej osadzie.
+- Nowa Dymarka: gliniane piece hutnicze z żarem i dymem, miechy, węgiel drzewny i ruda darniowa (wcześniej wyglądała jak kopalnia z torami).
+
+**Zmienione**
+- Mury i wieże bez cegły i blanków: Wał grodowy to ziemia w skrzyni z bali z trawą i palami, Wał z kamieniem ma kryty ganek dla strażników,
+  bramy mają wieżyczki z bali, a wieże kamienny dół i drewnianą izbicę na górze.
+- W stajni stoi koń zamiast renifera, a na szyldzie spichlerza są kłosy zamiast jagód.
+
+Zapis w repozytorium: `SKROT43`
+
 ## Wersja 42 (30.12.2026)
 
 **Dodane**

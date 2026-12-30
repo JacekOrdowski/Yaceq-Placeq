@@ -10,10 +10,11 @@ import { portret } from './portrety.js';
 import { SUROWCE, EMOJI_SUR, NAZWY_SUR, ERY, EMOJI_ERY, START, MAKS_LUDNOSC, JEDNOSTKI, BUDYNKI, KOLEJNOSC_BUDYNKOW, NOWA_ERA, LICZA_DO_ERY,
   ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA, SKARBY, STRAZNICY, CUD } from './dane.js';
 
-const WERSJA = 42;
+const WERSJA = 43;
 // wersje do wyboru przy uruchamianiu (najnowsza = ta gra, starsze = kopie w folderze wersje/)
 const WERSJE = [
-  { nr: 42, opis: 'Bohaterowie, jeźdźcy i stwory jako prawdziwe ruszające się postacie, nowe konie, taran i skrzydła Raroga i Żmija. Do tego wszystko z wersji 41.' },
+  { nr: 43, opis: 'Gród i chaty zmieniają się z każdą erą, słowiańskie wały, bramy i wieże zamiast cegły, nowa dymarka z piecami. Do tego wszystko z wersji 42.' },
+  { nr: 42, opis: 'Bohaterowie, jeźdźcy i stwory jako prawdziwe ruszające się postacie, nowe konie, taran i skrzydła Raroga i Żmija. Do tego wszystko z wersji 41.', adres: 'wersje/42/' },
   { nr: 41, opis: 'Dużo płynniej (gra rysuje tylko to, co widać), drużyny I–III, marsz z walką, szyk, szybkość gry i przytrzymywanie przycisków. Do tego wszystko z wersji 40.', adres: 'wersje/41/' },
   { nr: 40, opis: 'Cud: zbuduj Świątynię Świętowita w Arkonie i obroń ją przez 8 minut, a wygrasz; srebro nie znika już po wczytaniu gry. Do tego wszystko z wersji 39.', adres: 'wersje/40/' },
   { nr: 39, opis: 'Święte skarby z polskich podań na mapie, ich strażnicy (wilki, niedźwiedzie, Topielec, Południca) i Smok Wawelski. Do tego wszystko z wersji 38.', adres: 'wersje/39/' },
@@ -1233,8 +1234,14 @@ const ik = (typ, zapas) => IKONY.has(typ) ? `<img class="ik" src="ikony/${typ}.j
 const emojiBud = b => b.typ === 'wieza' ? WIEZA_POZIOMY[b.poziom || 1].emoji : (b.d.mur || b.d.brama) && poziomMuru(b.strona, b.typ) > 1 ? '🧱' : b.d.emoji;
 function modelBud(typ, poziom, strona, zamk = false) {
   if ((typ === 'mur' || typ === 'brama') && strona != null && S) { const p = poziomMuru(strona, typ); return (p > 1 ? typ + p : typ) + (typ === 'brama' && zamk ? 'Z' : ''); }
+  // Gród i chaty zmieniają wygląd z erą
+  const era = strona != null && S && S.era ? S.era[strona] : 1;
+  if (typ === 'ratusz' && era > 1) return 'ratusz' + Math.min(4, era);
+  if (typ === 'dom' && era > 1) return era > 3 ? 'dom3' : 'dom2';
   return typ === 'wieza' && poziom > 1 ? 'wieza' + poziom : typ;
 }
+// miejsce na budynku (współrzędne modelu, przód to +z) na mapie: budynki bywają obrócone
+const naBud = (b, ox, oz) => { const a = b.mesh.rotation.y, s = Math.sin(a), c = Math.cos(a); return [b.x + ox * c + oz * s, b.z - ox * s + oz * c]; };
 // strzelanie budynku: ambona zależy od poziomu i ulepszeń pocisków
 function strzalBud(b) {
   const ul = S.ul[b.strona], mn = (ul.blanki ? EFEKTY.blanki : 1) * (bogMa(b.strona, 'swarozyc') ? 1.25 : 1), dal = ul.lunety ? EFEKTY.lunety : 0;
@@ -1723,7 +1730,7 @@ function atakuj(u, dt) {
 }
 
 // ================= budynki =================
-function wysokoscBud(b) { return b.typ === 'wieza' ? [0, 4.2, 4.6, 5.4][b.poziom || 1] : { ratusz: 5.6, cud: 5.8, dom: 2.1, pole: 0.6, mur: 1.3, brama: 2.2 }[b.typ] || 2.0; }
+function wysokoscBud(b) { return b.typ === 'wieza' ? [0, 4.2, 4.6, 5.4][b.poziom || 1] : { ratusz: 5.6, cud: 5.8, dom: S.era[b.strona] > 3 ? 2.7 : 2.1, pole: 0.6, mur: 1.3, brama: 2.2 }[b.typ] || 2.0; }
 function miejsceWolne(typ, i0, j0, margines = 0) {
   const w = BUDYNKI[typ].w;
   for (let j = j0 - margines; j < j0 + w + margines; j++) for (let i = i0 - margines; i < i0 + w + margines; i++) {
@@ -1800,6 +1807,7 @@ function nowyBudynek(strona, typ, i0, j0, gotowy = false, id, poziom = 1, wyg = 
   ukryjOzdoby(i0, j0, w); usunGruzy(i0, j0, w);
   if (!d.pole && !d.mur && !d.brama) { const k = new THREE.Mesh(GEO_KLEP[w] || (GEO_KLEP[w] = new THREE.PlaneGeometry(w + 1.1, w + 1.1).rotateX(-Math.PI / 2)), MAT_KLEP); k.position.y = 0.012; k.renderOrder = 1; k.receiveShadow = true; b.mesh.add(k); }
   if (ROGI[strona] && ROGI[strona][1] < 0) b.mesh.rotation.y = Math.PI; // budynki w rogach z −z są obrócone
+  if (typ === 'dom') b.mesh.rotation.y += [0, 0.12, -0.1, Math.PI / 2, -0.16, Math.PI / 2 + 0.1][(i0 * 7 + j0 * 13) % 6]; // chaty stoją różnie, jak w prawdziwej osadzie
   if (d.mur || d.brama) ulozMur(b, wyg || (d.brama ? (b.kom ? wygladBramy(krB, kier) : zgadnijWyglad(b) || [b.x, b.z, 0, 1]) : null));
   if (!gotowy) {
     b.mesh.scale.y = 0.12;
@@ -1977,6 +1985,7 @@ function aktualizujBudynek(b, dt) {
       const bg = BOGOWIE[q.typ];
       if (bg) { S.bogowie[b.strona].push(q.typ); S.moce[b.strona].push({ id: bg.moc, uzyta: false }); }
       przeliczZycie(b.strona); // bohaterowie rosną w siłę z każdą erą
+      for (const o of BUD) if (o.strona === b.strona && (o.typ === 'ratusz' || o.typ === 'dom')) o.mesh.geometry = MOD.budynek(modelBud(o.typ, 1, o.strona), o.strona);
       if (!S.aiGracz || b.strona !== STRONA_GRACZA) {
         if (b.strona === STRONA_GRACZA) { baner(`Era ${S.era[b.strona]}: ${ERY[S.era[b.strona]]}`, bg ? `${bg.emoji} ${bg.nazwa} daje ci moc ${MOCE[bg.moc].emoji} ${MOCE[bg.moc].nazwa} i stwora ${JEDNOSTKI[bg.stwor].emoji} ${JEDNOSTKI[bg.stwor].nazwa}` : 'Nowe budynki, wojsko i ulepszenia!'); dzwiek('era'); EF.fajerwerki(b.x, b.z); }
         else if (!S.aiGracz) toast(`${ZNAK_STRON[b.strona]} Komputer wszedł w erę ${S.era[b.strona]}: ${ERY[S.era[b.strona]]}${bg ? ' (' + bg.emoji + ' ' + bg.nazwa + ')' : ''}`);
@@ -2610,19 +2619,18 @@ const EF = {
   liscie(x, z) { for (let i = 0; i < 14; i++) czastka(CZ_NORM, x + lo(-0.8, 0.8), lo(0.8, 2), z + lo(-0.8, 0.8), lo(-0.8, 0.8), lo(0.2, 0.8), lo(-0.8, 0.8), lo(1.2, 2), 0.2, 0.15, 1, Math.random() < 0.5 ? '#4a8f3a' : '#7fae4c', 1.5, KSZ.lisc); EF.kurz(x, z, 6, 2); },
 };
 // skąd leci dym z komina (budynki gracza i komputera są obrócone o pół obrotu)
-const KOMINY = { dom: [[-0.43, 1.92, -0.34]], kuznia: [[0.83, 2.42, -1.05]], ratusz: [] };
+const KOMINY = { kopalnia: [[-0.82, 1.45, -0.6], [0.05, 1.6, -0.93]], dom: [[-0.43, 1.92, -0.34]], dom2: [[-0.54, 2.1, -0.43]], dom3: [[-0.45, 2.95, -0.4]], kuznia: [[0.83, 2.42, -1.05]], ratusz: [] };
 // pochodnie zapalane o zmierzchu (słupki są w modelach) i zasięg ciepłego światła na ziemi w nocy
 const POCHODNIE = { cud: [[1.25, 1.55, 1.75], [-1.25, 1.55, 1.75]], ratusz: [[0.9, 1.28, 2.4], [-0.9, 1.28, 2.4]] };
 const SWIATLA = { ratusz: [[0, 1.2, 5.6]], gontyna: [[-0.76, 1.03, 3.6], [0, 0, 2.6]], dom: [[0.1, 0.5, 2.5]], kuznia: [[0.4, 0.3, 3.4]], koszary: [[0, 0.6, 3]], wieza: [[0, 0.3, 2.6]], jarmark: [[0, 0, 3]],
-  spichlerz: [[0, 0.6, 2.4]], stajnia: [[0, 0.2, 2.5]], strzelnica: [[-0.5, 0, 2.4]], kopalnia: [[-0.8, 0.8, 2.3]], cud: [[0, 0, 7]] };
-const SWIATLO_OGNIA = { ratusz: [0, 1.9, 3.4, 16], gontyna: [-0.76, 1, 1.5, 11], kuznia: [0.4, 1, 0.9, 9], cud: [0, 2.5, 3.6, 20] };
+  spichlerz: [[0, 0.6, 2.4]], stajnia: [[0, 0.2, 2.5]], strzelnica: [[-0.5, 0, 2.4]], kopalnia: [[0, -0.2, 3.4]], cud: [[0, 0, 7]] };
+const SWIATLO_OGNIA = { ratusz: [0, 1.9, 3.4, 16], gontyna: [-0.76, 1, 1.5, 11], kuznia: [0.4, 1, 0.9, 9], kopalnia: [0, 0.8, 0.6, 9], cud: [0, 2.5, 3.6, 20] };
 const LAMPY = [0, 1].map(() => { const l = new THREE.PointLight('#ff9a4a', 0, 10, 1.4); scena.add(l); return l; });
 function swiatlaNocy() {
   if (NOC.value < 0.03) { for (const l of LAMPY) l.intensity = 0; return POG.ustawPlamy([], 0, 0); }
   const L = [];
   for (const b of BUD) {
-    const obr = ROGI[b.strona] && ROGI[b.strona][1] < 0 ? -1 : 1;
-    if (b.gotowy) for (const [ox, oz, r] of SWIATLA[b.typ] || []) L.push([b.x + ox * obr, b.z + oz * obr, r]);
+    if (b.gotowy) for (const [ox, oz, r] of SWIATLA[b.typ] || []) L.push([...naBud(b, ox, oz), r]);
     if (b.gotowy && b.hp < b.max * 0.35) L.push([b.x, b.z, b.w * 1.5]);
   }
   for (const u of JED) if (u.typ === 'rarog' || u.typ === 'zmij') L.push([u.x, u.z, 1.8]);
@@ -2675,7 +2683,7 @@ function emitujEfekty(dt) {
   for (const b of BUD) {
     if (!naEkranie(b)) continue;
     const obr = ROGI[b.strona] && ROGI[b.strona][1] < 0 ? -1 : 1;
-    if (b.gotowy) for (const [ox, oy, oz] of KOMINY[b.typ] || []) if (Math.random() < 0.35) EF.dym(b.x + ox * obr, oy, b.z + oz * obr, false, 0.8);
+    if (b.gotowy) for (const [ox, oy, oz] of KOMINY[modelBud(b.typ, 1, b.strona)] || KOMINY[b.typ] || []) if (Math.random() < 0.35) { const [x, z] = naBud(b, ox, oz); EF.dym(x, oy, z, b.typ === 'kopalnia', 0.8); }
     if (b.typ === 'kuznia' && b.gotowy && Math.random() < 0.25) { EF.iskry(b.x + 0.55 * obr, 0.55, b.z - 0.6 * obr, 2, '#ffb347'); if (Math.random() < 0.3) odglos('kowadlo', b.x, b.z, 0.45, 900); }
     // ognisko przy Gontynie pali się zawsze, pochodnie przy Grodzie i na Strażnicach od zmierzchu
     if (b.typ === 'gontyna' && b.gotowy) { if (Math.random() < 0.8) EF.ogien(b.x - 0.76 * obr, 0.22, b.z + 1.03 * obr); if (Math.random() < 0.12) EF.dym(b.x - 0.76 * obr, 0.6, b.z + 1.03 * obr, false, 0.6); }
@@ -3646,7 +3654,7 @@ function zacznijStawianie(typ) {
   if (!stac(STRONA_GRACZA, BUDYNKI[typ].koszt)) { toast('Za mało surowców'); dzwiek('blad'); return; }
   $('st-obroc').hidden = typ !== 'brama';
   if (BUDYNKI[typ].mur) { zacznijMur(); return; }
-  const duch = new THREE.Mesh(MOD.budynek(typ, STRONA_GRACZA), new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false }));
+  const duch = new THREE.Mesh(MOD.budynek(modelBud(typ, 1, STRONA_GRACZA), STRONA_GRACZA), new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false }));
   const w = BUDYNKI[typ].w, plama = new THREE.Mesh(new THREE.PlaneGeometry(w, w).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#4cff7a', transparent: true, opacity: 0.35, depthWrite: false }));
   plama.renderOrder = 2; duch.renderOrder = 3;
   scena.add(duch, plama);

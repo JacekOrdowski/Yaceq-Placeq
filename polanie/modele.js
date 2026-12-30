@@ -665,7 +665,7 @@ function stosBali(cx, cz0, dl, r, rzedy, ry = 0, kol = '#9a6a3a') {
   }
   return obroc(c, ry, cx, cz0);
 }
-function koszyk(x, z, s = 1) { return [cz(cyl(0.14 * s, 0.11 * s, 0.18 * s, 10), SLOMA, x, 0.09 * s, z), cz(kula(0.11 * s, 7), '#3a4bb0', x, 0.17 * s, z, 0, 0, 0, 1, 0.45, 1)]; }
+function koszyk(x, z, s = 1) { return [cz(cyl(0.14 * s, 0.11 * s, 0.18 * s, 10), SLOMA, x, 0.09 * s, z), cz(kula(0.11 * s, 7), (x * 7 + z * 3) % 2 > 0.6 ? '#c2263a' : '#e2b65a', x, 0.17 * s, z, 0, 0, 0, 1, 0.45, 1)]; }
 function worek(x, z, ry = 0) { return [cz(kula(0.14, 7), '#d9c79e', x, 0.13, z, 0, ry, 0, 1, 1.1, 0.85), cz(cyl(0.04, 0.06, 0.06, 6), '#b9a77e', x, 0.29, z)]; }
 function kamienie(x, z, n, s = 1, k1 = KAMIEN, k2 = KAMIEN2) {
   const c = [];
@@ -686,19 +686,17 @@ function brama3D(poziom, zamk, k) {
     // daszek nad przejściem
     c.push(cz(box(W - 1.2, 0.08, 0.72), GONT, 0, 2.13, 0.17, 0.45, 0, 0), cz(box(W - 1.2, 0.08, 0.72), GONT, 0, 2.13, -0.17, -0.45, 0, 0), cz(box(W - 1.1, 0.07, 0.07), BAL2, 0, 2.3, 0));
   } else {
+    // brama w wale: dwie wieżyczki z bali na kamieniu, między nimi kryty ganek nad przejściem
     for (const sx of [-1, 1]) {
-      const x = sx * (H - 0.25);
-      c.push(cz(box(0.5, 0.22, 1.0), KAMIEN2, x, 0.11, 0));
-      for (let i = 0; i < 7; i++) c.push(cz(box(0.44, 0.27, 0.94), i % 2 ? CEG : CEG2, x, 0.355 + i * 0.27, 0));
-      c.push(cz(box(0.52, 0.1, 1.0), KAMIEN, x, 2.24, 0), cz(box(0.2, 0.22, 0.2), CEG, x - 0.12, 2.4, -0.3), cz(box(0.2, 0.22, 0.2), CEG, x + 0.12, 2.4, 0.3));
+      const x = sx * (H - 0.27), hk = poziom === 3 ? 0.9 : 0.4;
+      c.push(cz(box(0.56, hk, 1.04), KAMIEN2, x, hk / 2, 0), cz(box(0.6, 0.07, 1.08), KAMIEN, x, hk, 0), ...zrab(x, 0, 0.46, 0.9, 2.3 - hk, 0.06, hk), cz(box(0.66, 0.08, 1.12), k, x, 2.38, 0), cz(dach4(0.78, 0.7), GONT, x, 2.75, 0, 0, Math.PI / 4, 0, 0.72, 1, 1.12), cz(kula(0.06, 6), '#f2c94c', x, 3.12, 0));
+      if (poziom === 3) for (const y of [1.2, 1.8]) c.push(cz(box(0.6, 0.06, 1.04), STAL, x, y, 0));
     }
-    c.push(cz(box(W - 0.9, 0.38, 0.94), CEG, 0, 1.99, 0), cz(box(W - 0.8, 0.08, 1.0), KAMIEN, 0, 2.22, 0), cz(box(W - 1.8, 0.16, 0.96), k, 0, 1.92, 0));
-    for (const x of [-1.05, -0.35, 0.35, 1.05]) c.push(cz(box(0.24, 0.2, 0.24), CEG, x, 2.36, 0));
-    if (poziom === 3) {
-      for (const sx of [-1, 1]) for (const y of [0.6, 1.3]) c.push(cz(box(0.48, 0.06, 0.98), STAL, sx * (H - 0.25), y, 0));
-      c.push(cz(box(W - 0.88, 0.06, 0.98), STAL, 0, 1.82, 0), cz(box(W - 0.88, 0.06, 0.98), STAL, 0, 2.14, 0));
-      for (const x of [-1.2, -0.6, 0, 0.6, 1.2]) c.push(cz(kula(0.035, 4), METAL, x, 1.99, 0.48), cz(kula(0.035, 4), METAL, x, 1.99, -0.48));
-    }
+    c.push(cz(box(W - 0.9, 0.18, 0.86), BAL2, 0, 1.92, 0), cz(box(W - 1.0, 0.14, 0.9), k, 0, 1.76, 0));
+    for (let i = 0; i < 11; i++) for (const z of [-0.4, 0.4]) c.push(cz(cyl(0.07, 0.07, 0.42, 6), i % 2 ? BAL : '#9a6a3a', -1.3 + i * 0.26, 2.2, z));
+    for (const x of [-1.2, 0, 1.2]) for (const z of [-0.36, 0.36]) c.push(cz(cyl(0.04, 0.04, 0.6, 5), BAL, x, 2.4, z));
+    c.push(cz(box(W - 1.0, 0.07, 0.62), GONT, 0, 2.82, 0.25, 0.48, 0, 0), cz(box(W - 1.0, 0.07, 0.62), GONT, 0, 2.82, -0.25, -0.48, 0, 0), cz(box(W - 0.95, 0.09, 0.12), k, 0, 2.98, 0));
+    if (poziom === 3) c.push(cz(box(W - 0.88, 0.07, 0.92), STAL, 0, 1.98, 0));
   }
   // skrzydła wrót: zawias przy filarze, każde do połowy przejścia
   const zaw = poziom === 1 ? H - 0.35 : H - 0.49, sz = zaw - 0.02, h = poziom === 1 ? 1.5 : 1.72;
@@ -727,36 +725,47 @@ function renifer(k, x, z, ry) {
   for (const q of p) q.m.premultiply(m);
   return p;
 }
+// Gród w czterech wyglądach (era 1–4)
+function grod3D(era, k) {
+  const DACH = [0, STRZECHA, GONT, DACHOWKA, DACHOWKA][era], Z = '#f2c94c', c = [cz(box(3.5, 0.26, 3.0), era > 2 ? KAMIEN2 : ZIEMIA, 0, 0.13, -0.25), cz(box(3.56, 0.06, 3.06), era > 2 ? KAMIEN : '#7a5030', 0, 0.27, -0.25),
+    ...zrab(0, -0.3, 3.0, 2.3, 1.45, 0.085, 0.28), ...dach(0, -0.3, 1.68, 3.6, 1.55, 1.25, DACH, k, 2.3),
+    // ganek
+    cz(box(1.7, 0.14, 0.9), BAL2, 0, 0.35, 1.3), cz(box(0.5, 0.08, 0.3), era > 1 ? KAMIEN : BAL2, 0, 0.18, 1.85), ...dach(0, 1.3, 1.2, 1.9, 0.62, 0.36, DACH, k, 0, BAL, false), ...drzwi(0, 0.42, 0.86, 0.5, 0.8),
+    ...okno(k, -1.05, 1.0, 0.87, 0, 1.1), ...okno(k, 1.05, 1.0, 0.87, 0, 1.1), ...okno(k, 1.53, 1.0, -0.3, Math.PI / 2, 1.1), ...okno(k, -1.53, 1.0, -0.3, -Math.PI / 2, 1.1),
+    ...flaga(k, 1.45, 0.4, 1.7, 1.6), ...flaga(k, -1.45, 0.4, 1.7, 1.6), ...koszyk(1.2, 1.5), ...koszyk(-1.2, 1.55, 0.9), cz(box(1.6, 0.06, 0.05), BAL2, 0, 0.75, 1.72), cz(box(0.6, 0.06, 0.05), BAL2, -0.45, 0.75, 1.72)];
+  // znak gromowy (sześciopłatkowa rozeta) nad drzwiami
+  c.push(cz(cyl(0.17, 0.17, 0.04, 14), BIEL, 0, 1.42, 0.88, Math.PI / 2, 0, 0)); for (let i = 0; i < 6; i++) c.push(cz(kulaG(0.07, 5, 4), k, Math.cos(i * 1.047) * 0.085, 1.42 + Math.sin(i * 1.047) * 0.085, 0.905, 0, 0, i * 1.047, 1.1, 0.42, 0.3));
+  for (const x of [-0.75, 0.75]) for (const z of [0.95, 1.7]) c.push(cz(cyl(0.06, 0.07, 0.8, 8), BAL, x, 0.82, z), cz(box(0.16, 0.06, 0.16), BAL2, x, 1.23, z));
+  // pochodnie przed gankiem (ogień zapala gra o zmierzchu)
+  for (const x of [-0.82, 0.82]) c.push(cz(cyl(0.035, 0.05, 1.05, 6), BAL2, x, 0.52, 2.18), cz(cyl(0.08, 0.05, 0.12, 8), '#4a4f57', x, 1.08, 2.18));
+  if (era > 1) c.push(cz(box(0.9, 0.05, 0.5), KAMIEN, 0, 0.03, 2.05), cz(box(0.7, 0.05, 0.35), KAMIEN2, 0.05, 0.03, 2.45));
+  // wieża na tylnym rogu: czatownia na palach → z bali → na kamieniu; w erze 4 druga po drugiej stronie
+  const wieza = (x, z, y0) => {
+    if (era === 1) for (const a of [-1, 1]) for (const b of [-1, 1]) c.push(cz(cyl(0.06, 0.08, 2.9, 6), BAL, x + a * 0.36, 1.45, z + b * 0.36, b * 0.03, 0, -a * 0.03));
+    else if (era === 2) c.push(...zrab(x, z, 0.95, 0.95, 1.95, 0.07, 0.02));
+    else c.push(cz(box(1.0, 1.95, 1.0), KAMIEN, x, 0.98, z), cz(box(1.06, 0.08, 1.06), KAMIEN2, x, 1.96, z), cz(box(1.04, 0.06, 1.04), KAMIEN2, x, 0.9, z));
+    if (era > 1) c.push(...zrab(x, z, 0.9, 0.9, 0.85, 0.06, 2.0), ...okno(k, x + Math.sign(x) * 0.46, 2.45, z, Math.sign(x) * Math.PI / 2, 0.8));
+    c.push(cz(box(1.0, 0.07, 1.0), BAL2, x, 2.88, z));
+    for (const a of [-0.4, 0.4]) for (const b of [-0.4, 0.4]) c.push(cz(cyl(0.05, 0.05, 0.6, 6), BAL, x + a, 3.18, z + b));
+    for (const [a, b, ry] of [[0, 0.46, 0], [0, -0.46, 0], [0.46, 0, Math.PI / 2], [-0.46, 0, Math.PI / 2]]) c.push(cz(box(0.95, 0.2, 0.03), BAL2, x + a, 3.02, z + b, 0, ry, 0));
+    c.push(cz(box(1.08, 0.12, 1.08), k, x, 3.5, z), cz(dach4(0.9, era === 1 ? 0.9 : 1.4), era === 1 ? STRZECHA : era === 4 ? DACHOWKA : GONT, x, era === 1 ? 4.0 : 4.25, z, 0, Math.PI / 4));
+    if (era > 1) c.push(cz(kula(0.08, 6), Z, x, 4.98, z), ...flaga(k, x, 4.93, z, 0.9)); else c.push(...flaga(k, x, 4.35, z, 0.8));
+  };
+  wieza(1.3, -1.25); if (era === 4) wieza(-1.3, -1.25);
+  // częstokół dookoła: era 2 z tyłu, 3 także z boków, 4 z kamiennym murkiem i bramką
+  if (era > 1) c.push(...palisada(-1.8, -1.85, 0.75, -1.85, 0.95));
+  if (era === 2) c.push(...palisada(-1.82, -1.85, -1.82, -0.6, 0.95));
+  if (era > 2) for (const sx of [-1, 1]) { if (sx < 0 || era > 2) c.push(...palisada(sx * 1.83, sx < 0 ? -1.85 : -0.65, sx * 1.83, 1.7, 0.95)); c.push(...palisada(sx * 1.83, 1.8, sx * 1.15, 1.95, 0.95)); if (era === 4) c.push(cz(box(0.24, 0.42, 3.3), KAMIEN, sx * 1.83, 0.21, 0.05), cz(cyl(0.2, 0.24, 1.35, 8), KAMIEN, sx * 1.83, 0.67, 1.85), cz(stozek(0.28, 0.45, 8), DACHOWKA, sx * 1.83, 1.56, 1.85), cz(kula(0.05, 6), Z, sx * 1.83, 1.82, 1.85)); }
+  // era 4: złote słońce i pazdury na kalenicy
+  if (era === 4) { c.push(cz(cyl(0.24, 0.24, 0.05, 16), Z, 0, 3.3, -0.3, Math.PI / 2, 0, 0)); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; c.push(cz(stozek(0.045, 0.2, 4), Z, Math.cos(a) * 0.34, 3.3 + Math.sin(a) * 0.34, -0.3, 0, 0, a - Math.PI / 2)); } for (const x of [-0.9, 0.9]) c.push(cz(cyl(0.03, 0.04, 0.45, 6), Z, x, 3.18, -0.3), cz(kula(0.06, 6), Z, x, 3.42, -0.3)); }
+  return c;
+}
 const BUD = {
-  // Dworek Jagodowy: dwór z bali na kamiennej podmurówce, ganek na słupach, wysoki dach z gontu, dzwonniczka
-  ratusz(k, d) {
-    const c = [cz(box(3.5, 0.26, 3.0), KAMIEN2, 0, 0.13, -0.25), cz(box(3.56, 0.06, 3.06), KAMIEN, 0, 0.27, -0.25),
-      ...zrab(0, -0.3, 3.0, 2.3, 1.45, 0.085, 0.28),
-      ...dach(0, -0.3, 1.68, 3.6, 1.55, 1.25, DACHOWKA, k, 2.3),
-      // ganek
-      cz(box(1.7, 0.14, 0.9), BAL2, 0, 0.35, 1.3), cz(box(0.5, 0.08, 0.3), KAMIEN, 0, 0.18, 1.85),
-      ...dach(0, 1.3, 1.2, 1.9, 0.62, 0.36, DACHOWKA, k, 0, BAL, false),
-      ...drzwi(0, 0.42, 0.86, 0.5, 0.8),
-      cz(kula(0.1, 8), '#3a4bb0', -0.1, 1.33, 0.89), cz(kula(0.1, 8), '#3a4bb0', 0.1, 1.33, 0.89), cz(kula(0.1, 8), '#3a4bb0', 0, 1.49, 0.88), cz(box(0.18, 0.05, 0.05), TRAWA, 0.1, 1.62, 0.88, 0, 0, 0.5),
-      ...okno(k, -1.05, 1.0, 0.87, 0, 1.1), ...okno(k, 1.05, 1.0, 0.87, 0, 1.1),
-      ...okno(k, 1.53, 1.0, -0.3, Math.PI / 2, 1.1), ...okno(k, -1.53, 1.0, -0.3, -Math.PI / 2, 1.1),
-      // wieża z dzwonem na tylnym rogu: kamienny dół, izba z bali, otwarta dzwonnica, wysoki dach z opaską w kolorze gracza
-      cz(box(1.0, 1.95, 1.0), KAMIEN, 1.3, 0.98, -1.25), cz(box(1.06, 0.08, 1.06), KAMIEN2, 1.3, 1.96, -1.25), cz(box(1.04, 0.06, 1.04), KAMIEN2, 1.3, 0.9, -1.25),
-      ...zrab(1.3, -1.25, 0.9, 0.9, 0.85, 0.06, 2.0), ...okno(k, 1.76, 2.45, -1.25, Math.PI / 2, 0.8),
-      cz(box(0.98, 0.07, 0.98), BAL2, 1.3, 2.88, -1.25), cz(kula(0.15, 8), '#c9a227', 1.3, 3.12, -1.25, 0, 0, 0, 1, 1.15, 1), cz(cyl(0.02, 0.02, 0.2, 4), BRAZ, 1.3, 3.32, -1.25),
-      cz(box(1.08, 0.12, 1.08), k, 1.3, 3.5, -1.25), cz(dach4(0.9, 1.4), GONT, 1.3, 4.25, -1.25, 0, Math.PI / 4), cz(kula(0.08, 6), '#f2c94c', 1.3, 4.98, -1.25),
-      ...flaga(k, 1.3, 4.93, -1.25, 0.9),
-      // kamienne schody i dróżka przed gankiem
-      cz(box(0.9, 0.05, 0.5), KAMIEN, 0, 0.03, 2.05), cz(box(0.7, 0.05, 0.35), KAMIEN2, 0.05, 0.03, 2.45),
-      ...flaga(k, 1.45, 0.4, 1.7, 1.6), ...flaga(k, -1.45, 0.4, 1.7, 1.6),
-      ...koszyk(1.2, 1.5), ...koszyk(-1.2, 1.55, 0.9)];
-    for (const x of [-0.75, 0.75]) for (const z of [0.95, 1.7]) c.push(cz(cyl(0.06, 0.07, 0.8, 8), BAL, x, 0.82, z), cz(box(0.16, 0.06, 0.16), BAL2, x, 1.23, z));
-    // pochodnie przed gankiem (ogień zapala gra o zmierzchu)
-    for (const x of [-0.82, 0.82]) c.push(cz(cyl(0.035, 0.05, 1.05, 6), BAL2, x, 0.52, 2.18), cz(cyl(0.08, 0.05, 0.12, 8), '#4a4f57', x, 1.08, 2.18));
-    for (const [x, z] of [[1.3 + 0.38, -1.25 + 0.38], [1.3 - 0.38, -1.25 + 0.38], [1.3 + 0.38, -1.25 - 0.38], [1.3 - 0.38, -1.25 - 0.38]]) c.push(cz(cyl(0.05, 0.05, 0.6, 6), BAL, x, 3.18, z));
-    c.push(cz(box(1.6, 0.06, 0.05), BAL2, 0, 0.75, 1.72), cz(box(0.6, 0.06, 0.05), BAL2, -0.45, 0.75, 1.72));
-    return c;
-  },
+  // Gród: rośnie z każdą erą (1 plemię, 2 gród, 3 książę, 4 stolica): strzecha → gont → czerwony dach, czatownia → wieże, coraz większy częstokół
+  ratusz(k, d) { return grod3D(1, k); },
+  ratusz2(k, d) { return grod3D(2, k); },
+  ratusz3(k, d) { return grod3D(3, k); },
+  ratusz4(k, d) { return grod3D(4, k); },
   // chatka: zrąb z bali, strzecha, okiennice, komin, drewutnia i ławka
   dom(k, d) {
     return [cz(box(1.5, 0.1, 1.3), KAMIEN2, 0, 0.05, -0.05),
@@ -769,6 +778,21 @@ const BUD = {
       cz(box(0.5, 0.06, 0.16), BAL2, -0.42, 0.2, 0.75), cz(box(0.05, 0.18, 0.12), BAL2, -0.62, 0.09, 0.75), cz(box(0.05, 0.18, 0.12), BAL2, -0.22, 0.09, 0.75),
       ...stosBali(-0.82, -0.1, 0.32, 0.055, 3, Math.PI / 2),
       cz(box(0.25, 0.04, 0.2), KAMIEN, 0.28, 0.02, 0.7)];
+  },
+  // chata w erze 2 i 3: szersza, z sienią, płotkiem, grządką i ulem
+  dom2(k, d) {
+    return [cz(box(1.6, 0.1, 1.35), KAMIEN2, 0, 0.05, -0.1), ...zrab(-0.1, -0.12, 1.2, 1.05, 0.78, 0.06, 0.08), ...dach(-0.1, -0.12, 0.84, 1.6, 0.78, 0.72, STRZECHA, k, 1.05),
+      ...zrab(0.66, 0.08, 0.36, 0.6, 0.55, 0.05, 0.05), cz(box(0.62, 0.07, 0.86), STRZECHA, 0.7, 0.72, 0.08, 0, 0, -0.42),
+      ...drzwi(0.12, 0.1, 0.42), ...okno(k, -0.42, 0.52, 0.42), cz(box(0.2, 0.6, 0.2), KAMIEN, -0.48, 1.35, -0.38), cz(box(0.24, 0.06, 0.24), KAMIEN2, -0.48, 1.67, -0.38),
+      ...plot(-0.88, 0.45, -0.88, 0.92, 0.26), ...plot(-0.88, 0.92, -0.1, 0.92, 0.26), cz(box(0.62, 0.05, 0.3), ZIEMIA, -0.48, 0.03, 0.7),
+      ...[0, 1, 2, 3].map(i => cz(kula(0.07, 5), i % 2 ? '#6fae4a' : '#8cc65a', -0.7 + i * 0.15, 0.09, 0.7, 0, 0, 0, 1, 0.8, 1)), cz(cyl(0.12, 0.13, 0.34, 8), '#9a6a3a', 0.78, 0.17, 0.72), cz(stozek(0.18, 0.2, 9), STRZECHA2, 0.78, 0.43, 0.72), cz(box(0.09, 0.03, 0.02), CIEMNE_D, 0.74, 0.18, 0.85)];
+  },
+  // chata w erze 4: piętrowa, z gontem, rzeźbionym gankiem i ławą
+  dom3(k, d) {
+    return [cz(box(1.6, 0.16, 1.4), KAMIEN, 0, 0.08, -0.08), ...zrab(0, -0.1, 1.3, 1.1, 0.72, 0.06, 0.15), cz(box(1.46, 0.08, 1.26), BAL2, 0, 0.93, -0.1), ...zrab(0, -0.1, 1.36, 1.16, 0.45, 0.055, 0.96),
+      ...dach(0, -0.1, 1.42, 1.78, 0.84, 0.72, GONT, k, 1.16), ...drzwi(0.26, 0.17, 0.47, 0.34, 0.52), ...okno(k, -0.32, 0.55, 0.47), ...okno(k, -0.32, 1.17, 0.5, 0, 0.75), ...okno(k, 0.32, 1.17, 0.5, 0, 0.75), ...okno(k, 0.67, 0.55, -0.1, Math.PI / 2, 0.85),
+      cz(cyl(0.045, 0.05, 0.7, 6), BAL, 0.02, 0.5, 0.82), cz(cyl(0.045, 0.05, 0.7, 6), BAL, 0.52, 0.5, 0.82), cz(box(0.72, 0.05, 0.5), GONT, 0.27, 0.9, 0.72, 0.28, 0, 0), cz(box(0.76, 0.06, 0.05), k, 0.27, 0.84, 0.95),
+      cz(box(0.22, 0.75, 0.22), KAMIEN, -0.4, 1.98, -0.36), cz(box(0.26, 0.06, 0.26), KAMIEN2, -0.4, 2.36, -0.36), cz(box(0.5, 0.06, 0.16), BAL2, -0.42, 0.24, 0.75), cz(box(0.05, 0.2, 0.12), BAL2, -0.62, 0.12, 0.75), cz(box(0.05, 0.2, 0.12), BAL2, -0.22, 0.12, 0.75), ...koszyk(-0.8, 0.72, 0.8)];
   },
   // spichlerz na palach z kamiennymi grzybkami, drabina, kosze i worki
   spichlerz(k, d) {
@@ -785,7 +809,7 @@ const BUD = {
       cz(stozek(0.44, 0.45, 12), STRZECHA, -1.12, 1.17, 0.0), cz(kula(0.06, 6), k, -1.12, 1.42, 0.0));
     // szyld z jagodami na szczycie
     c.push(cz(box(0.04, 0.38, 0.6), BAL, 1.08, 1.68, -0.08), cz(box(0.045, 0.42, 0.64), k, 1.075, 1.68, -0.08),
-      cz(kula(0.09, 7), '#3a4bb0', 1.12, 1.63, -0.2), cz(kula(0.09, 7), '#3a4bb0', 1.12, 1.63, 0.04), cz(kula(0.09, 7), '#3a4bb0', 1.12, 1.78, -0.08), cz(box(0.04, 0.05, 0.16), TRAWA, 1.12, 1.87, -0.02, 0.5, 0, 0));
+      ...[-0.13, 0, 0.13].flatMap((z, i) => [cz(box(0.02, 0.26, 0.02), '#a8b85c', 1.12, 1.62, -0.08 + z * 0.6, z * 1.6, 0, 0), cz(stozek(0.045, 0.17, 5), '#e2b65a', 1.13, 1.78 - Math.abs(z) * 0.3, -0.08 + z * 1.25, z * 2.2, 0, 0)]));
     return c;
   },
   // skład drewna (tartak): wiata na słupach, stosy bali, deski, kozioł z belką, pniak z siekierą
@@ -832,25 +856,21 @@ const BUD = {
       ...kamienie(0.0, 1.05, 3, 0.6), ...flaga(k, -1.3, 0, 1.15, 1.4));
     return c;
   },
-  // kopalnia rudy: skalny pagórek, wejście w drewnianej ramie, tory z wózkiem, latarnia, kupka rudy
+  // Dymarka: gliniane piece hutnicze z żarem, wiata z miechami, kopczyk węgla drzewnego, ruda darniowa z bagna i gotowe łupki żelaza
   kopalnia(k, d) {
-    const c = [];
-    for (const [x, z, s] of [[-0.6, -0.8, 0.75], [0.3, -0.95, 0.7], [0.95, -0.5, 0.55], [-1.05, -0.2, 0.5], [-0.2, -0.55, 0.6]]) c.push(cz(new THREE.DodecahedronGeometry(s), x > 0 ? '#7d7369' : '#8a8178', x, s * 0.55, z, x, z, 0, 1, 0.8, 1));
-    c.push(cz(box(0.75, 0.75, 0.3), '#1b1714', 0, 0.38, -0.1), cz(box(0.1, 0.85, 0.12), BAL, -0.42, 0.42, 0.02), cz(box(0.1, 0.85, 0.12), BAL, 0.42, 0.42, 0.02), cz(box(1.0, 0.12, 0.16), BAL2, 0, 0.88, 0.02),
-      cz(box(0.4, 0.14, 0.03), BAL, 0, 1.05, 0.05), cz(kula(0.05, 6), '#c4622d', -0.1, 1.05, 0.08), cz(kula(0.05, 6), '#c4622d', 0.1, 1.05, 0.08));
-    for (const x of [-0.18, 0.18]) c.push(cz(box(0.04, 0.03, 1.4), METAL, x, 0.02, 0.6));
-    for (let i = 0; i < 6; i++) c.push(cz(box(0.5, 0.025, 0.07), BAL2, 0, 0.01, 0.0 + i * 0.24));
-    c.push(cz(box(0.42, 0.25, 0.5), '#555b63', 0, 0.25, 0.85), cz(cyl(0.07, 0.07, 0.5, 8), CIEMNE, 0, 0.08, 0.7, 0, 0, Math.PI / 2), cz(cyl(0.07, 0.07, 0.5, 8), CIEMNE, 0, 0.08, 1.0, 0, 0, Math.PI / 2),
-      ...kamienie(0, 0.85, 4, 0.5, '#c4622d', '#7b5a4a').map(p => { p.m.premultiply(new THREE.Matrix4().makeTranslation(0, 0.3, 0)); return p; }),
-      ...kamienie(0.85, 0.75, 6, 0.9, '#c4622d', '#7b5a4a'),
-      cz(cyl(0.035, 0.04, 1.1, 6), BAL2, -0.75, 0.55, 0.65), cz(box(0.16, 0.2, 0.16), CIEMNE_D, -0.75, 1.0, 0.75), cz(kula(0.06, 6), SZYBA, -0.75, 0.98, 0.75),
-      ...flaga(k, 1.15, 0, 0.3, 1.2));
-    // wieża wyciągowa nad wejściem: dwa słupy z podporami, belka, koło z liną
-    for (const sx of [-1, 1]) c.push(cz(cyl(0.055, 0.065, 2.05, 6), BAL, sx * 0.47, 1.02, 0.15, 0, 0, sx * 0.07), cz(cyl(0.045, 0.05, 2.0, 6), BAL2, sx * 0.43, 0.95, 0.52, -0.37, 0, sx * 0.05),
-      cz(box(0.04, 0.04, 0.6), BAL2, sx * 0.45, 1.25, 0.32, 0.5, 0, 0));
-    c.push(cz(box(1.05, 0.1, 0.14), BAL2, 0, 2.02, 0.15), cz(new THREE.TorusGeometry(0.3, 0.04, 6, 16), '#555b63', 0, 2.3, 0.15), cz(cyl(0.05, 0.05, 0.14, 8), CIEMNE, 0, 2.3, 0.15, Math.PI / 2, 0, 0),
-      cz(box(0.58, 0.025, 0.025), '#555b63', 0, 2.3, 0.15, 0, 0, 0.8), cz(box(0.58, 0.025, 0.025), '#555b63', 0, 2.3, 0.15, 0, 0, -0.8),
-      cz(cyl(0.012, 0.012, 1.3, 4), '#d9c79e', 0.3, 1.65, 0.15), cz(box(0.22, 0.1, 0.16), k, 0, 2.02, 0.23));
+    const GLINA = '#a8785a', GLINA2 = '#8f6248', RUDA = '#c4622d', c = [cz(cyl(1.35, 1.42, 0.06, 18), '#6b5a48', 0, 0.03, 0)];
+    for (const [x, z, s] of [[-0.75, -0.55, 1], [0.05, -0.85, 1.12], [0.85, -0.5, 0.95]]) {
+      c.push(cz(cyl(0.2 * s, 0.4 * s, 1.15 * s, 12), GLINA, x, 0.58 * s, z), cz(cyl(0.23 * s, 0.22 * s, 0.1, 12), GLINA2, x, 1.16 * s, z), cz(cyl(0.42 * s, 0.46 * s, 0.12, 12), KAMIEN2, x, 0.07, z), cz(cyl(0.14 * s, 0.14 * s, 0.03, 10), '#ff8a2a', x, 1.21 * s, z),
+        cz(box(0.22 * s, 0.24 * s, 0.1), '#2a1a14', x, 0.2, z + 0.38 * s), cz(box(0.15 * s, 0.15 * s, 0.1), '#ff8a2a', x, 0.17, z + 0.4 * s), cz(cyl(0.3 * s, 0.33 * s, 0.05, 12), GLINA2, x, 0.72 * s, z));
+    }
+    // miechy na kozłach przy środkowym piecu
+    c.push(cz(box(0.34, 0.06, 0.5), BAL2, 0.05, 0.36, 0.05, 0.2, 0, 0), cz(box(0.32, 0.14, 0.44), '#7a4a26', 0.05, 0.28, 0.03, 0.1, 0, 0), cz(stozek(0.06, 0.26, 7), '#555b63', 0.05, 0.24, -0.3, -Math.PI / 2, 0, 0), cz(box(0.04, 0.04, 0.4), BAL, 0.05, 0.46, 0.35, 0.25, 0, 0));
+    // wiata nad rudą
+    for (const [x, z] of [[-1.25, 0.35], [-0.35, 0.35], [-1.25, 1.2], [-0.35, 1.2]]) c.push(cz(cyl(0.05, 0.06, 0.95, 6), BAL, x, 0.47, z));
+    c.push(...dach(-0.8, 0.78, 0.95, 1.2, 0.6, 0.38, STRZECHA, k, 0), ...kamienie(-0.8, 0.8, 8, 1.15, RUDA, '#7b5a4a'), ...koszyk(-0.42, 1.28, 0.8));
+    // kopczyk węgla, żelazne łupki na pniaku, łopata
+    c.push(cz(stozek(0.36, 0.34, 9), '#2a2622', 0.85, 0.17, 0.55), cz(kula(0.12, 5), '#1f1b18', 0.62, 0.08, 0.75), cz(cyl(0.17, 0.19, 0.24, 9), '#7a5030', 0.45, 0.12, 1.1), cz(kula(0.1, 6), '#555b63', 0.41, 0.29, 1.1, 0, 0, 0, 1.2, 0.7, 1), cz(kula(0.08, 6), METAL, 0.52, 0.28, 1.05, 0, 0, 0, 1.1, 0.7, 1),
+      cz(cyl(0.018, 0.018, 0.75, 5), BRAZ, 1.15, 0.36, 0.6, 0, 0, 0.35), cz(box(0.16, 0.2, 0.03), '#555b63', 1.02, 0.1, 0.6, 0, 0, 0.35), ...flaga(k, 1.2, 0, 1.05, 1.3));
     return c;
   },
   // plantacja haskapu: grządki, krzaki przy palikach, płotek z wikliny, strach na wróble
@@ -920,10 +940,10 @@ const BUD = {
       cz(box(0.7, 0.7, 0.05), CIEMNE_D, 0, 0.35, -0.33), cz(box(0.05, 0.7, 0.06), BAL, 0, 0.35, -0.31), cz(box(0.7, 0.05, 0.06), BAL, 0, 0.35, -0.31, 0, 0, 0.78),
       ...okno(k, 0.75, 0.5, -0.33, 0, 0.8), ...okno(k, -0.75, 0.5, -0.33, 0, 0.8),
       ...plot(-1.35, -0.2, -1.35, 1.35, 0.42), ...plot(-1.35, 1.35, 1.35, 1.35, 0.42), ...plot(1.35, 1.35, 1.35, -0.2, 0.42)];
-    for (const sx of [-1, 1]) c.push(cz(cyl(0.018, 0.018, 0.35, 4), '#d9c7a3', sx * 0.12, 0.92, -0.3, 0, 0, sx * 0.6), cz(cyl(0.015, 0.015, 0.18, 4), '#d9c7a3', sx * 0.22, 1.04, -0.3, 0, 0, sx * 0.1));
+    c.push(cz(new THREE.TorusGeometry(0.11, 0.028, 5, 12, Math.PI * 1.35), METAL, 0, 0.92, -0.29, 0, 0, Math.PI * 0.83));
     c.push(cz(kula(0.4, 8), SIANO, 0.8, 0.3, 0.7, 0, 0, 0, 1, 0.8, 1), cz(kula(0.25, 7), '#ecd47e', 0.75, 0.55, 0.65),
       cz(box(0.6, 0.15, 0.22), BAL2, -0.6, 0.18, 0.75), cz(box(0.52, 0.04, 0.15), '#7fb5e8', -0.6, 0.25, 0.75), ...flaga(k, -1.2, 0, -1.25, 1.3),
-      ...renifer(k, -0.1, 0.5, 0.4));
+      ...obroc(przesunCz(kon(0.74, '#8a5a32', '#2e2018').map(p => { if (p.s && p.s[0] === 1) p.s = null; return p; }), -0.1, 0, 0.45), 1.1, -0.1, 0.45).map(p => { if (p.k === '#8a5a32' || p.k === '#2e2018') p.w = 11; return p; }));
     return c;
   },
   // kuźnia: kamienno-drewniana, otwarta z przodu, kamienny komin z ogniem, kowadło na pniaku, koryto z wodą
@@ -958,28 +978,24 @@ const BUD = {
     for (let i = 0; i < 8; i++) c.push(cz(box(0.32, 0.03, 0.04), BAL, 0, 0.2 + i * 0.3, 0.86 - i * 0.036));
     return c;
   },
-  // Wieża z cegły: kwadratowa, z cegły z jaśniejszymi pasami, blanki, drewniany daszek, okienka strzelnicze
+  // Wieża z kamienia: kamienny słup, a na nim szersza izbica z bali ze strzelnicami, dach z gontu
   wieza2(k, d) {
-    const CEG = '#b5553a', CEG2 = '#9c4630', c = [cz(box(1.5, 0.3, 1.5), KAMIEN2, 0, 0.15, 0)];
-    for (let i = 0; i < 9; i++) c.push(cz(box(1.25 - i * 0.012, 0.3, 1.25 - i * 0.012), i % 2 ? CEG : CEG2, 0, 0.45 + i * 0.3, 0), cz(box(1.27 - i * 0.012, 0.025, 1.27 - i * 0.012), '#e0d2bd', 0, 0.3 + i * 0.3, 0));
-    c.push(cz(box(1.55, 0.18, 1.55), KAMIEN, 0, 3.05, 0));
-    for (let i = 0; i < 4; i++) for (const t of [-0.5, 0, 0.5]) { const a = i * Math.PI / 2; c.push(cz(box(0.24, 0.26, 0.16), CEG, Math.sin(a) * 0.68 + Math.cos(a) * t, 3.27, Math.cos(a) * 0.68 - Math.sin(a) * t, 0, a, 0)); }
-    for (const [x, z, ry] of [[0, 0.64, 0], [0.64, 0, Math.PI / 2], [0, -0.64, 0], [-0.64, 0, Math.PI / 2]]) c.push(cz(box(0.1, 0.36, 0.05), CIEMNE_D, x, 2.3, z, 0, ry, 0), cz(box(0.1, 0.36, 0.05), CIEMNE_D, x, 1.4, z, 0, ry, 0));
-    for (const [x, z] of [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]]) c.push(cz(cyl(0.04, 0.04, 0.7, 5), BAL, x, 3.5, z));
-    c.push(cz(dach4(1.15, 0.7), GONT, 0, 4.2, 0, 0, Math.PI / 4), cz(box(0.14, 0.14, 0.14), k, 0, 4.58, 0), ...flaga(k, 0, 4.58, 0, 0.7), ...drzwi(0, 0.3, 0.64, 0.36, 0.6),
-      cz(box(1.0, 0.1, 0.06), k, 0, 2.8, 0.64), cz(box(0.06, 0.1, 1.0), k, 0.64, 2.8, 0));
+    const c = [cz(box(1.5, 0.35, 1.5), KAMIEN2, 0, 0.17, 0)];
+    for (let i = 0; i < 6; i++) c.push(cz(box(1.26 - i * 0.02, 0.34, 1.26 - i * 0.02), i % 2 ? KAMIEN : '#8f8a80', 0, 0.5 + i * 0.33, 0));
+    c.push(cz(box(1.62, 0.12, 1.62), BAL2, 0, 2.42, 0), ...zrab(0, 0, 1.4, 1.4, 0.8, 0.065, 2.48), cz(box(1.7, 0.1, 1.7), k, 0, 3.34, 0), cz(dach4(1.42, 0.95), GONT, 0, 3.86, 0, 0, Math.PI / 4), cz(box(0.14, 0.14, 0.14), k, 0, 4.34, 0), ...flaga(k, 0, 4.34, 0, 0.7), ...drzwi(0, 0.33, 0.63, 0.36, 0.6));
+    for (const [x, z, ry] of [[0, 1, 0], [1, 0, Math.PI / 2], [0, -1, 0], [-1, 0, Math.PI / 2]]) { c.push(cz(box(0.09, 0.3, 0.05), CIEMNE_D, x * 0.62, 1.6, z * 0.62, 0, ry, 0)); for (const u of [-0.35, 0.35]) c.push(cz(box(0.14, 0.24, 0.06), CIEMNE_D, x * 0.77 + (z ? u : 0), 2.92, z * 0.77 + (x ? u : 0), 0, ry, 0)); }
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) c.push(cz(cyl(0.045, 0.045, 0.6, 5), BAL, x * 0.66, 2.2, z * 0.66, z * -0.45, 0, x * 0.45));
     return c;
   },
-  // Twierdza Jagodowa: kamienna podstawa, okrągła wieża z blankami, stożkowy dach, chorągwie, jagody nad bramą
+  // Gródek warowny: okrągła kamienna wieża (stołp) z drewnianym gankiem obronnym i wysokim stożkowym dachem, u stóp zaostrzone pale
   wieza3(k, d) {
-    const c = [cz(box(1.85, 0.5, 1.85), KAMIEN2, 0, 0.25, 0), cz(box(1.9, 0.08, 1.9), KAMIEN, 0, 0.52, 0)];
-    for (let i = 0; i < 7; i++) c.push(cz(cyl(0.78 - i * 0.01, 0.8 - i * 0.01, 0.42, 14), i % 2 ? KAMIEN : '#a3a9b1', 0, 0.77 + i * 0.42, 0));
-    c.push(cz(cyl(0.95, 0.85, 0.2, 14), KAMIEN2, 0, 3.75, 0));
-    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; c.push(cz(box(0.24, 0.3, 0.16), KAMIEN, Math.sin(a) * 0.88, 4.0, Math.cos(a) * 0.88, 0, a, 0)); }
-    c.push(cz(stozek(0.95, 1.2, 14), GONT, 0, 4.75, 0), cz(cyl(0.98, 0.98, 0.08, 14), k, 0, 4.18, 0), cz(kula(0.08, 6), '#f2c94c', 0, 5.4, 0), ...flaga(k, 0, 5.38, 0, 0.8));
-    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.3; c.push(cz(box(0.1, 0.4, 0.05), CIEMNE_D, Math.sin(a) * 0.79, 2.4 + (i % 2) * 0.8, Math.cos(a) * 0.79, 0, a, 0)); }
-    for (const sx of [-1, 1]) c.push(cz(box(0.04, 1.0, 0.32), k, sx * 0.82, 2.7, 0.15, 0, 0, 0), cz(box(0.36, 0.06, 0.06), BAL2, sx * 0.82, 3.2, 0.15, 0, Math.PI / 2, 0));
-    c.push(...drzwi(0, 0.55, 0.79, 0.42, 0.7), cz(kula(0.09, 7), '#3a4bb0', -0.08, 1.45, 0.8), cz(kula(0.09, 7), '#3a4bb0', 0.08, 1.45, 0.8), cz(kula(0.09, 7), '#3a4bb0', 0, 1.58, 0.79));
+    const c = [cz(cyl(0.98, 1.05, 0.4, 14), KAMIEN2, 0, 0.2, 0)];
+    for (let i = 0; i < 7; i++) c.push(cz(cyl(0.79 - i * 0.012, 0.81 - i * 0.012, 0.42, 14), i % 2 ? KAMIEN : '#8f8a80', 0, 0.6 + i * 0.41, 0));
+    c.push(cz(cyl(1.02, 0.8, 0.2, 14), BAL2, 0, 3.38, 0), cz(cyl(0.98, 0.98, 0.1, 14), k, 0, 4.3, 0), cz(cyl(0.93, 0.93, 0.8, 14), BAL, 0, 3.85, 0), cz(stozek(1.2, 1.5, 14), GONT, 0, 5.08, 0), cz(kula(0.08, 6), '#f2c94c', 0, 5.86, 0), ...flaga(k, 0, 5.82, 0, 0.8), ...drzwi(0, 0.4, 0.8, 0.4, 0.68));
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; c.push(cz(cyl(0.045, 0.045, 0.86, 5), i % 2 ? BAL2 : '#9a6a3a', Math.sin(a) * 0.95, 3.85, Math.cos(a) * 0.95)); if (i % 2) c.push(cz(box(0.13, 0.24, 0.05), CIEMNE_D, Math.sin(a + 0.22) * 0.95, 3.92, Math.cos(a + 0.22) * 0.95, 0, a + 0.22, 0)); }
+    for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.6; c.push(cz(box(0.09, 0.34, 0.05), CIEMNE_D, Math.sin(a) * 0.8, 1.5 + (i % 2) * 0.9, Math.cos(a) * 0.8, 0, a, 0)); }
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + 0.26; if (Math.cos(a) > 0.9) continue; c.push(cz(cyl(0.04, 0.05, 0.55, 5), BAL2, Math.sin(a) * 1.02, 0.35, Math.cos(a) * 1.02, Math.cos(a) * 0.5, 0, -Math.sin(a) * 0.5)); }
+    for (const sx of [-1, 1]) c.push(cz(box(0.04, 0.9, 0.34), k, sx * 0.83, 2.4, 0.15));
     return c;
   },
   // palisada: dwa rzędy zaostrzonych pali z wiązaniem i chorągiewką w kolorze gracza
@@ -993,21 +1009,20 @@ const BUD = {
     c.push(cz(box(0.98, 0.07, 0.5), '#6b4527', 0, 0.55, 0), cz(box(0.98, 0.07, 0.5), '#6b4527', 0, 0.2, 0), cz(box(0.5, 0.06, 0.52), k, 0, 0.75, 0));
     return c;
   },
-  // mur z cegieł: blok z cegieł w pasy, kamienna podmurówka, blanki na rogach
+  // Wał grodowy: ziemny wał w drewnianej skrzyni z bali, porośnięty trawą, na szczycie zaostrzone pale
   mur2(k, d) {
-    const CEG = '#b5553a', CEG2 = '#9c4630', c = [cz(box(1.0, 0.22, 1.0), KAMIEN2, 0, 0.11, 0)];
-    for (let i = 0; i < 4; i++) c.push(cz(box(0.94, 0.22, 0.94), i % 2 ? CEG : CEG2, 0, 0.33 + i * 0.22, 0), cz(box(0.96, 0.02, 0.96), '#e0d2bd', 0, 0.22 + i * 0.22, 0));
-    c.push(cz(box(1.0, 0.08, 1.0), KAMIEN, 0, 1.15, 0));
-    for (const [x, z] of [[-0.33, -0.33], [0.33, -0.33], [-0.33, 0.33], [0.33, 0.33]]) c.push(cz(box(0.3, 0.24, 0.3), CEG, x, 1.31, z));
-    c.push(cz(box(0.36, 0.08, 0.98), k, 0, 1.2, 0), cz(box(0.98, 0.08, 0.36), k, 0, 1.2, 0));
+    const c = [cz(box(1.0, 0.7, 0.72), ZIEMIA, 0, 0.35, 0), cz(box(1.0, 0.06, 0.6), TRAWA, 0, 0.72, 0)];
+    for (const sz of [-1, 1]) { for (let i = 0; i < 4; i++) c.push(cz(cyl(0.085, 0.085, 1.0, 6), i % 2 ? BAL : BAL2, 0, 0.09 + i * 0.17, sz * (0.45 - i * 0.025), 0, 0, Math.PI / 2)); c.push(cz(cyl(0.07, 0.08, 0.85, 6), '#6b4527', 0.3, 0.42, sz * 0.52, sz * -0.1, 0, 0)); }
+    for (let i = 0; i < 5; i++) { const x = -0.4 + i * 0.2, h = 0.6 + (i * 7 % 3) * 0.05; c.push(cz(cyl(0.085, 0.09, h, 6), i % 2 ? BAL : BAL2, x, 0.7 + h / 2, 0.08), cz(stozek(0.085, 0.17, 6), BAL2, x, 0.785 + h, 0.08)); }
+    c.push(cz(box(1.0, 0.07, 0.24), '#6b4527', 0, 1.02, 0.08), cz(box(0.5, 0.06, 0.26), k, 0, 1.13, 0.08));
     return c;
   },
-  // mur ze stalowymi sztabami: cegły okute stalowymi pasami z nitami
+  // Wał z kamieniem: licowany polnymi kamieniami, na górze kryty ganek dla strażników (izbica)
   mur3(k, d) {
-    const c = BUD.mur2(k, d), STAL = '#4a4f57';
-    for (const y of [0.42, 0.86]) c.push(cz(box(1.0, 0.07, 1.0), STAL, 0, y, 0));
-    for (const [x, z] of [[-0.48, 0], [0.48, 0], [0, -0.48], [0, 0.48]]) c.push(cz(box(x ? 0.04 : 0.12, 1.0, z ? 0.04 : 0.12), STAL, x, 0.62, z));
-    for (const [x, z] of [[-0.49, -0.3], [-0.49, 0.3], [0.49, -0.3], [0.49, 0.3], [-0.3, 0.49], [0.3, 0.49], [-0.3, -0.49], [0.3, -0.49]]) c.push(cz(kula(0.03, 4), METAL, x, 0.86, z));
+    const c = [cz(box(1.0, 0.85, 0.86), KAMIEN2, 0, 0.42, 0), cz(box(1.0, 0.08, 0.96), KAMIEN, 0, 0.86, 0)];
+    for (const sz of [-1, 1]) for (let i = 0; i < 6; i++) c.push(cz(new THREE.DodecahedronGeometry(0.14), i % 2 ? KAMIEN : '#8f8a80', -0.36 + (i % 3) * 0.35, 0.18 + Math.floor(i / 3) * 0.36, sz * 0.42, i, i * 0.7, 0, 1.2, 0.9, 0.6));
+    for (let i = 0; i < 5; i++) c.push(cz(cyl(0.075, 0.075, 0.55, 6), i % 2 ? BAL : BAL2, -0.4 + i * 0.2, 1.17, 0.3)); 
+    c.push(cz(box(1.0, 0.05, 0.62), BAL2, 0, 0.93, 0), cz(box(1.0, 0.08, 0.1), '#555b63', 0, 1.12, 0.39), cz(cyl(0.05, 0.05, 0.75, 6), BAL, 0, 1.27, -0.26), cz(box(1.0, 0.07, 0.52), GONT, 0, 1.6, 0.2, 0.5, 0, 0), cz(box(1.0, 0.07, 0.5), GONT, 0, 1.6, -0.2, -0.5, 0, 0), cz(box(1.0, 0.08, 0.1), k, 0, 1.74, 0));
     return c;
   },
   // bramy na 4 kratki (od x = -2 do 2): drewniana, ceglana, okuta stalą; wersje z „Z” są zamknięte
@@ -1115,7 +1130,7 @@ const BUD = {
 const SKALA = { gontyna: [1.08, 1.1], ratusz: [1.1, 1.12], dom: [1.12, 1.2], spichlerz: [1.12, 1.2], tartak: [1.05, 1.12], szopa: [1.03, 1.05], kopalnia: [1.1, 1.1],
   koszary: [1.1, 1.15], strzelnica: [1.08, 1.12], stajnia: [1.08, 1.15], kuznia: [1.1, 1.15], jarmark: [1.04, 1.08], warsztat: [1.06, 1.12] };
 export const budynek = cache((typ, strona) => {
-  const c = BUD[typ](KOLORY_STRON[strona], CIEMNIEJ[strona]), s = SKALA[typ];
+  const c = BUD[typ](KOLORY_STRON[strona], CIEMNIEJ[strona]), s = SKALA[typ] || SKALA[typ.replace(/\d$/, '')];
   if (s) { const m = new THREE.Matrix4().makeScale(s[0], s[1], s[0]); for (const p of c) p.m.premultiply(m); }
   return polacz(c);
 });
