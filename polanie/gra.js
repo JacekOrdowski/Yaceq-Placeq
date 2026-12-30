@@ -10,10 +10,11 @@ import { portret } from './portrety.js';
 import { SUROWCE, EMOJI_SUR, NAZWY_SUR, ERY, EMOJI_ERY, START, MAKS_LUDNOSC, JEDNOSTKI, BUDYNKI, KOLEJNOSC_BUDYNKOW, NOWA_ERA, LICZA_DO_ERY,
   ULEPSZENIA, ZBIERANIE, UDZWIG, ZAPAS, TRUDNOSC, WIEZA_POZIOMY, MUR_POZIOMY, HANDEL, NAPRAWA, MAPY, EFEKTY, BOGOWIE, BOGOWIE_GLOWNI, MOCE, LASKA, BOHATER_ERA, SKARBY, STRAZNICY, CUD } from './dane.js';
 
-const WERSJA = 40;
+const WERSJA = 41;
 // wersje do wyboru przy uruchamianiu (najnowsza = ta gra, starsze = kopie w folderze wersje/)
 const WERSJE = [
-  { nr: 40, opis: 'Cud: zbuduj Świątynię Świętowita w Arkonie i obroń ją przez 8 minut, a wygrasz; srebro nie znika już po wczytaniu gry. Do tego wszystko z wersji 39.' },
+  { nr: 41, opis: 'Dużo płynniej (gra rysuje tylko to, co widać), drużyny I–III, marsz z walką, szyk, szybkość gry i przytrzymywanie przycisków. Do tego wszystko z wersji 40.' },
+  { nr: 40, opis: 'Cud: zbuduj Świątynię Świętowita w Arkonie i obroń ją przez 8 minut, a wygrasz; srebro nie znika już po wczytaniu gry. Do tego wszystko z wersji 39.', adres: 'wersje/40/' },
   { nr: 39, opis: 'Święte skarby z polskich podań na mapie, ich strażnicy (wilki, niedźwiedzie, Topielec, Południca) i Smok Wawelski. Do tego wszystko z wersji 38.', adres: 'wersje/39/' },
   { nr: 38, opis: 'Pory dnia i pogoda: zmierzch, noc ze światłem okien i ognisk, świetliki, deszcz, burza, mgła i śnieg. Do tego wszystko z wersji 37.', adres: 'wersje/38/' },
   { nr: 37, opis: 'Malowane efekty i moce bogów: dym, płomienie, iskry, liście, śnieżynki, płatki, błyskawica Peruna, kula ognia, lód. Do tego wszystko z wersji 36.', adres: 'wersje/37/' },
@@ -535,7 +536,7 @@ function wyczyscSwiat() {
   for (const u of JED) if (u.ludz) scena.remove(u.ludz.obj);
   for (const p of POC) scena.remove(p.mesh);
   for (const u of UMIERA) scena.remove(u.mesh);
-  for (const k in INST) { scena.remove(INST[k]); delete INST[k]; }
+  for (const k in INST) { scena.remove(INST[k]); if (INST[k].isInstancedMesh) INST[k].dispose(); delete INST[k]; }
   for (const sc of SCIETE.values()) scena.remove(sc.g);
   for (const g of GRUZY) scena.remove(g.mesh); GRUZY.length = 0;
   SCIETE.clear(); usunWidokSkarbow();
@@ -663,6 +664,9 @@ function generujTeren(seed) {
 const naszaCzesc = (i, j) => sym4() ? i >= POL && j >= POL : i + j >= N - 1;
 const kopieKom = (i, j) => sym4() ? [[i, j], [N - 1 - j, i], [N - 1 - i, N - 1 - j], [j, N - 1 - i]] : [[i, j], [N - 1 - i, N - 1 - j]];
 const skalaMapy = () => (N / 192) ** 2 * (sym4() ? 0.5 : 1);
+// las, krzaki, skały i ozdoby dzielimy na kawałki mapy: karta graficzna rysuje tylko te, które widać (klucz = rodzaj|kawałek)
+const KAWALEK = () => Math.max(24, N / 10);
+const kawalek = (x, z) => '|' + Math.floor((x + POL) / KAWALEK()) + ',' + Math.floor((z + POL) / KAWALEK());
 function generujMape(seed) {
   const r = rng(seed), plan = new Uint8Array(N * N); // 0 nic, 1 drzewo, 2 krzak, 3 kamień, 4 złoto
   const TC = [BAZA, BAZA], typMap = typMapy(), ter = generujTeren(seed);
@@ -761,8 +765,9 @@ function generujMape(seed) {
     blok[c] = 1; naKom[c] = z0.id;
   }
   // gatunki drzew: każdy las ma swój główny gatunek, przy brzegach mapy głównie świerki
-  const zi = seed % 997, grupy = { krzak: lista.krzak, kamien: lista.kamien, ruda: lista.ruda };
-  lista.drzewo.forEach((z0, k) => {
+  const zi = seed % 997, grupy = {};
+  for (const rodzaj of ['krzak', 'kamien', 'ruda']) for (const z0 of lista[rodzaj]) { const kl = rodzaj + kawalek(z0.x, z0.z); (grupy[kl] || (grupy[kl] = [])).push(z0); z0.inst = grupy[kl].length - 1; z0.klucz = kl; }
+  lista.drzewo.forEach(z0 => {
     const rr = rng(z0.id * 17 + 3), brzeg = Math.min(z0.x + POL, z0.z + POL, POL - z0.x, POL - z0.z);
     const n = szumMapy(z0.x * 0.07, z0.z * 0.07, zi + 11);
     let g = brzeg < 4 ? (rr() < 0.7 ? 'swierk' : 'modrzew') : n < 0.32 ? 'swierk' : n < 0.47 ? 'sosna' : n < 0.62 ? 'brzoza' : n < 0.8 ? 'dab' : 'modrzew';
@@ -773,15 +778,15 @@ function generujMape(seed) {
     else if (mt === 'piasek') g = rr() < 0.75 ? 'sosna' : 'brzoza';
     else if (mt === 'puszcza') g = g === 'modrzew' || g === 'swierk' ? g : rr() < 0.1 ? 'brzoza' : rr() < 0.7 ? 'swierk' : 'modrzew'; // proste drzewa: puszcza ma ich bardzo dużo
     else if (mt === 'bagno') g = g === 'dab' ? 'brzoza' : g === 'sosna' && rr() < 0.5 ? 'modrzew' : g;
-    z0.gat = g; z0.pn = k;
-    const kl = 'drzewo_' + g; (grupy[kl] || (grupy[kl] = [])).push(z0); z0.inst = grupy[kl].length - 1; z0.klucz = kl;
+    z0.gat = g;
+    const kl = 'drzewo_' + g + kawalek(z0.x, z0.z); (grupy[kl] || (grupy[kl] = [])).push(z0); z0.inst = grupy[kl].length - 1; z0.klucz = kl;
   });
   // instancje (jedna bryła na rodzaj albo gatunek)
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   for (const klucz in grupy) {
     const L = grupy[klucz]; if (!L.length) continue;
-    const drz = klucz.startsWith('drzewo_');
-    const geo = drz ? MOD.drzewo(klucz.slice(7)) : klucz === 'krzak' ? MOD.krzak() : MOD.skala(klucz);
+    const drz = klucz.startsWith('drzewo_'), rodzaj = klucz.split('|')[0];
+    const geo = drz ? MOD.drzewo(rodzaj.slice(7)) : rodzaj === 'krzak' ? MOD.krzak() : MOD.skala(rodzaj);
     const im = new THREE.InstancedMesh(geo, MAT, L.length);
     im.castShadow = drz; im.receiveShadow = false;
     for (const z0 of L) {
@@ -803,8 +808,10 @@ function generujMape(seed) {
     skaly.splice(0, skaly.length, ...skaly.filter(brzegowa));
   }
   if (skaly.length) {
-    const im = new THREE.InstancedMesh(MOD.glaz(motyw()), MAT, skaly.length); im.castShadow = true;
-    skaly.forEach((c, k) => {
+    const czesci = {}; for (const c of skaly) { const kl = kawalek(...srodekKom(c)); (czesci[kl] || (czesci[kl] = [])).push(c); }
+    for (const kl in czesci) {
+    const im = new THREE.InstancedMesh(MOD.glaz(motyw()), MAT, czesci[kl].length); im.castShadow = true;
+    czesci[kl].forEach((c, k) => {
       // im głębiej w skałach, tym wyżej (grzbiety i góry rosną do środka)
       let gl = 0; const ci = c % N, cj = (c / N) | 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const n = kom2(ci + a, cj + b); if (n >= 0 && TEREN[n] === 2) gl++; }
       gl = Math.max(0, gl - 1) / 24;
@@ -812,13 +819,13 @@ function generujMape(seed) {
       q.setFromAxisAngle(up, rr() * 6.283); sc.set(s, s * (0.75 + rr() * 0.9) * (1 + gl * gl * 2.2), s); p.set(x + (rr() - 0.5) * 0.3, -0.05, z + (rr() - 0.5) * 0.3);
       im.setMatrixAt(k, m4.compose(p, q, sc));
     });
-    im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); INST.teren_skaly = im; scena.add(im);
+    im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); INST['teren_skaly' + kl] = im; scena.add(im);
+    }
   }
-  // pieńki po ściętych drzewach (na początku niewidoczne)
+  // pieńki po ściętych drzewach (na początku nie ma żadnego, przybywają w pieniekZostaje)
   if (lista.drzewo.length) {
     const pn = new THREE.InstancedMesh(MOD.pieniek(), MAT, lista.drzewo.length);
-    for (let i = 0; i < lista.drzewo.length; i++) pn.setMatrixAt(i, ZERO);
-    pn.instanceMatrix.needsUpdate = true; pn.frustumCulled = false; INST.pieniek = pn; scena.add(pn);
+    pn.count = 0; pn.frustumCulled = false; INST.pieniek = pn; scena.add(pn);
   }
   return id;
 }
@@ -948,10 +955,11 @@ function otworzPolanke(c0) {
 }
 // ozdoby: trawa, kwiaty, paprocie, grzyby, kamyki, kłody, krzaczki; tylko do patrzenia, znikają spod budynków
 const OZD = new Map();
+let OZD_INST = [], ozdWidac = true; // z daleka ozdób i tak nie widać: wtedy ich nie rysujemy
+function ozdobyZDaleka() { const w = kam.d < 52; if (w === ozdWidac) return; ozdWidac = w; for (const im of OZD_INST) im.visible = w; }
 function rozmiescOzdoby(seed) {
-  OZD.clear();
+  OZD.clear(); OZD_INST = []; ozdWidac = true;
   const r = rng(seed * 7 + 11), lista = {};
-  for (const k of MOD.OZDOBY) lista[k] = [];
   const bazy = Array.from({ length: ileStron() }, (_, s) => bazaStrony(s)), odBazy = (x, z) => Math.min(...bazy.map(([bx, bz]) => Math.hypot(x - bx, z - bz)));
   const przyLesie = c => { const i = c % N, j = (c / N) | 0; for (let k = 0; k < 8; k++) { const n = kom2(i + DI[k], j + DJ[k]); if (n >= 0 && blok[n] === 1) { const z0 = ZAS.get(naKom[n]); if (z0 && z0.rodzaj === 'drzewo') return true; } } return false; };
   const przyWodzie = c => { const i = c % N, j = (c / N) | 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const n = kom2(i + a, j + b); if (n >= 0 && TEREN[n] === 1) return true; } return false; };
@@ -968,18 +976,18 @@ function rozmiescOzdoby(seed) {
     else if (las) typ = q < 0.28 ? 'paproc' : q < 0.38 ? 'muchomor' : q < 0.48 ? 'borowik' : q < 0.6 ? 'jagodnik' : q < 0.66 ? 'kloda' : q < 0.76 ? 'krzaczek' : 'trawa';
     else if (kw > 0.6 && q < 0.5) typ = ['kwiatyB', 'kwiatyZ', 'kwiatyF'][Math.floor(r() * 3)];
     else typ = q < 0.5 ? 'trawa' : q < 0.78 ? 'trawa2' : q < 0.85 ? 'kamyki' : q < 0.9 ? 'krzaczek' : q < 0.95 ? 'kwiatyZ' : 'trawa';
-    lista[typ].push([x, z, r() * 6.283, 0.75 + r() * 0.55, c]);
+    const kl = typ + kawalek(x, z); (lista[kl] || (lista[kl] = [])).push([x, z, r() * 6.283, 0.75 + r() * 0.55, c]);
   }
   const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   for (const typ in lista) {
     const L = lista[typ]; if (!L.length) continue;
-    const im = new THREE.InstancedMesh(MOD.ozdoba(typ), MAT, L.length);
+    const im = new THREE.InstancedMesh(MOD.ozdoba(typ.split('|')[0]), MAT, L.length);
     L.forEach(([x, z, a, s, c], i) => {
       qq.setFromAxisAngle(up, a); sc.set(s, s, s); p.set(x, 0, z); im.setMatrixAt(i, m4.compose(p, qq, sc));
       (OZD.get(c) || OZD.set(c, []).get(c)).push([im, i]);
     });
     im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();
-    INST['oz_' + typ] = im; scena.add(im);
+    INST['oz_' + typ] = im; OZD_INST.push(im); scena.add(im);
   }
 }
 function ukryjOzdoby(i0, j0, w) {
@@ -1003,7 +1011,7 @@ function zetnij(z0, odX, odZ, odrazu = false) {
 }
 function pieniekZostaje(z0) {
   const im = INST.pieniek; if (!im) return;
-  im.setMatrixAt(z0.pn, new THREE.Matrix4().makeTranslation(z0.x, 0, z0.z)); im.instanceMatrix.needsUpdate = true;
+  im.setMatrixAt(im.count++, new THREE.Matrix4().makeTranslation(z0.x, 0, z0.z)); im.instanceMatrix.needsUpdate = true;
 }
 function usunZasob(z0) {
   if (!ZAS.has(z0.id)) return;
@@ -1448,13 +1456,13 @@ function obrazenia(atakujacy, cel, atak) {
   const p = pancerzJ(cel) + tarcze + (dystans && cel.d.pancerzDystans ? cel.d.pancerzDystans : 0);
   return Math.max(1, atak * bonus - p);
 }
-let alarmT = -99;
+let alarmT = -99, alarmM = null;
 function zadaj(cel, ile, od) {
   if (!zyje(cel)) return;
   cel.hp -= ile; cel.trafiony = S.czas;
   if (od && wrogowie(od.strona, cel.strona)) {
     if (cel.strona === STRONA_GRACZA || od.strona === STRONA_GRACZA) walkaT = S.czas;
-    if (cel.strona === STRONA_GRACZA && S.czas - alarmT > 25 && !S.aiGracz && !(od.d && od.d.dzikie)) { alarmT = S.czas; toast('⚠️ Atak na twoją osadę!'); dzwiek('alarm'); ping = { x: cel.x, z: cel.z, t: 3 }; }
+    if (cel.strona === STRONA_GRACZA && S.czas - alarmT > 25 && !S.aiGracz && !(od.d && od.d.dzikie)) { alarmT = S.czas; alarmM = { x: cel.x, z: cel.z, t: S.czas }; toast('⚠️ Atak na twoją osadę!'); dzwiek('alarm'); ping = { x: cel.x, z: cel.z, t: 3 }; }
   }
   // wojsko oddaje
   // (w obronie też oddają, ale potem wracają na swoje miejsce; w agresji i szale oddają też strzelającym budynkom)
@@ -2932,10 +2940,12 @@ function zbudujOkolice(seed) {
     L.push([x, h, z, s, a, mt === 'zima' ? (gat === 'swierk' ? 'swierkS' : 'swierk') : mt === 'piasek' ? 'sosna' : gat]);
   }
   for (const gat of ['swierk', 'sosna', 'swierkS', 'palma']) {
-    const lista = L.filter(t => t[5] === gat); if (!lista.length) continue;
+    for (let cw = 0; cw < 8; cw++) {
+    const lista = L.filter(t => t[5] === gat && Math.floor((Math.atan2(t[2], t[0]) / (Math.PI * 2) + 0.5) * 7.999) === cw); if (!lista.length) continue;
     const im = new THREE.InstancedMesh(MOD.drzewo(gat), MAT, lista.length);
     lista.forEach(([x, h, z, s, a], i) => { q.setFromAxisAngle(up, a); sc.set(s, s, s); p.set(x, h - 0.1, z); im.setMatrixAt(i, m4.compose(p, q, sc)); });
     im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); grupa.add(im);
+    }
   }
   return grupa;
 }
@@ -3066,6 +3076,16 @@ function rozmiar() {
   nk.width = w * dpr; nk.height = h * dpr; nk.style.width = w + 'px'; nk.style.height = h + 'px';
 }
 addEventListener('resize', rozmiar);
+// płynność: gdy telefon nie nadąża (poniżej ok. 32 klatek na sekundę przez 3 sekundy), obraz robi się trochę mniej ostry, a na końcu cienie prostsze
+const JAKOSC = [2, 1.6, 1.3, 1.1]; let jakosc = 0, plSuma = 0, plIle = 0;
+function pilnujPlynnosci(dt) {
+  if (dt > 0.25 || document.hidden) { plSuma = plIle = 0; return; }
+  plSuma += dt; plIle++; if (plSuma < 3) return;
+  const sr = plSuma / plIle; plSuma = plIle = 0;
+  if (sr < 1 / 32 || jakosc >= JAKOSC.length - 1) return;
+  jakosc++; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, JAKOSC[jakosc]));
+  if (jakosc === 2) { slonce.shadow.mapSize.set(1024, 1024); if (slonce.shadow.map) { slonce.shadow.map.dispose(); slonce.shadow.map = null; } }
+}
 const V3 = new THREE.Vector3();
 function naEkran(x, y, z) { V3.set(x, y, z).project(kamera); return [(V3.x + 1) / 2 * innerWidth, (1 - V3.y) / 2 * innerHeight, V3.z]; }
 function naEkranie(e) { if (!e || symulacja) return false; V3.set(e.x, 0.5, e.z).project(kamera); return Math.abs(V3.x) < 1.1 && Math.abs(V3.y) < 1.1 && V3.z < 1; }
@@ -3183,7 +3203,7 @@ function rysuj(dt) {
   ileLudzi = 0; klatkaNr++; wybierzLudzi(dt);
   rysujCzary(dt);
   if (S) rysujSkarby(dt);
-  ustawKamere();
+  ustawKamere(); ozdobyZDaleka();
   if (!CIENIE.parent) scena.add(CIENIE);
   let nc = 0;
   for (const u of JED) { if (nc >= 400) break; const r = u.d.r * 1.35; M_CIEN.makeScale(r, 1, r); M_CIEN.setPosition(u.x, 0.02, u.z); CIENIE.setMatrixAt(nc++, M_CIEN); }
@@ -3433,6 +3453,7 @@ function klik(px, py) {
   if (cel) dzwiek('klik');
 }
 const produkuje = b => b.typ === 'ratusz' || Object.values(JEDNOSTKI).some(d => d.z === b.typ);
+let ostZiemia = null;
 function rozkaz(moje, cel, g) {
   dzwiek('rozkaz');
   if (cel && cel.strona != null && wrogowie(STRONA_GRACZA, cel.strona)) {
@@ -3465,10 +3486,23 @@ function rozkaz(moje, cel, g) {
   }
   // zwykły marsz: ustawiają się obok siebie
   const sr = moje.reduce((a, u) => [a[0] + u.x / moje.length, a[1] + u.z / moje.length], [0, 0]);
-  const kol = Math.ceil(Math.sqrt(moje.length)), odst = 1.0;
-  const posort = [...moje].sort((a, b) => Math.hypot(a.x - sr[0], a.z - sr[1]) - Math.hypot(b.x - sr[0], b.z - sr[1]));
-  posort.forEach((u, i) => { const r = Math.floor(i / kol), k = i % kol; rozkazIdz(u, g.x + (k - (kol - 1) / 2) * odst, g.z + (r - (kol - 1) / 2) * odst); });
-  pokazZnacznik(g.x, g.z);
+  // drugie dotknięcie tego samego miejsca = marsz z walką: wojsko po drodze bije się z każdym wrogiem
+  const t = performance.now(), walka = ostZiemia && t - ostZiemia.t < 480 && Math.hypot(ostZiemia.x - g.x, ostZiemia.z - g.z) < Math.max(1.5, kam.d * 0.06) && moje.some(u => u.d.wojsko);
+  ostZiemia = walka ? null : { x: g.x, z: g.z, t };
+  // szyk: z przodu walczący wręcz, za nimi reszta, dalej strzelcy, na końcu machiny; każdy na tym skrzydle, na którym już stoi
+  const l = Math.hypot(g.x - sr[0], g.z - sr[1]) || 1, px = (g.x - sr[0]) / l, pz = (g.z - sr[1]) / l;
+  const rola = u => u.d.oblezenie || u.d.tylkoBudynki ? 3 : u.d.zasieg ? 2 : u.d.wojsko ? 0 : 1, bok = u => (u.x - sr[0]) * -pz + (u.z - sr[1]) * px;
+  const kol = Math.max(1, Math.ceil(Math.sqrt(moje.length * 1.6))), odst = Math.max(1, ...moje.map(u => u.d.r * 2)), rzedy = Math.ceil(moje.length / kol);
+  const posort = [...moje].sort((a, b) => rola(a) - rola(b));
+  for (let r = 0; r < rzedy; r++) {
+    const rzad = posort.slice(r * kol, r * kol + kol).sort((a, b) => bok(a) - bok(b));
+    rzad.forEach((u, k) => {
+      const s = (k - (rzad.length - 1) / 2) * odst, w = ((rzedy - 1) / 2 - r) * odst, x = g.x - pz * s + px * w, z = g.z + px * s + pz * w;
+      if (walka && u.d.wojsko && (u.postawa || 'agresja') !== 'obrona') rozkazNaprzod(u, x, z); else rozkazIdz(u, x, z);
+    });
+  }
+  if (walka) toast('⚔️ Marsz z walką');
+  pokazZnacznik(g.x, g.z, walka);
 }
 
 let gest = null; const palce = new Map();
@@ -3918,16 +3952,17 @@ function odswiezHud() {
   $('b-bezczynni').querySelector('b').textContent = bezcz; $('b-bezczynni').classList.toggle('jest', bezcz > 0);
   $('b-wojsko').querySelector('b').textContent = JED.filter(u => u.strona === 0 && u.d.wojsko).length;
   $('zadanie').textContent = podpowiedz();
-  odswiezCud();
+  odswiezCud(); odswiezDruzyny();
 }
 function podpowiedz() {
   const lud = JED.filter(u => u.strona === 0), os = lud.filter(u => u.typ === 'osadnik'), woj = lud.filter(u => u.d.wojsko);
   const bud = BUD.filter(b => b.strona === 0), ma = t => bud.some(b => b.typ === t);
   const ratusz = bud.find(b => b.typ === 'ratusz');
-  if (ratusz && JED.some(e => e.strona === 1 && e.d.wojsko && dyst(e, ratusz) < 20)) return '⚠️ Wrogowie w osadzie! Naciśnij ⚔️ i dotknij wroga';
+  if (alarmM && S.czas - alarmM.t >= 0 && S.czas - alarmM.t < 20) return '⚠️ Atak na twoją osadę! Dotknij tutaj, żeby zobaczyć gdzie';
+  if (ratusz && JED.some(e => wrogowie(STRONA_GRACZA, e.strona) && !e.d.dzikie && e.d.wojsko && dyst(e, ratusz) < 20)) return '⚠️ Wrogowie w osadzie! Naciśnij ⚔️ i dotknij wroga';
   if (!S.pomoc.zaznaczyl) return '👆 Dotknij osadnika, a potem krzaka z jagodami 🫐';
   if (limitLudnosci(0) - lud.length <= 1 && limitLudnosci(0) < MAKS_LUDNOSC && !bud.some(b => b.typ === 'dom' && !b.gotowy)) return '🏠 Brak miejsca: zaznacz osadnika i zbuduj chatę';
-  if (os.some(u => !u.zad) && S.czas < 300) return '🧑‍🌾 Masz wolnych osadników: wyślij ich do pracy';
+  if (os.some(u => !u.zad) && S.czas < 300) return '🧑‍🌾 Masz wolnych osadników: przytrzymaj ich przycisk z boku, a sami pójdą do pracy';
   if (os.length < 7) return '🏯 Dotknij Grodu i szkol osadników';
   if (!ma('tartak')) return '🪚 Zbuduj drwalnię przy lesie: drewno będzie szybciej';
   if (!ma('gontyna')) return '🛕 Zbuduj Gontynę: tam osadnicy modlą się o łaskę ✨';
@@ -3945,6 +3980,7 @@ function podpowiedz() {
   if (S.era[0] === 4 && !ma('cud') && woj.length >= 15 && Math.floor(S.czas / 20) % 2) return '🛕 Możesz też wygrać inaczej: zbuduj Świątynię w Arkonie i obroń ją przez 8 minut';
   return '🚩 Zaznacz wojsko ⚔️ i dotknij Grodu komputera';
 }
+$('zadanie').onclick = () => { if (alarmM && S && S.czas - alarmM.t < 25) { kam.x = alarmM.x; kam.z = alarmM.z; dzwiek('klik'); } };
 let toastT = null;
 function toast(t) { if (symulacja) return; const el = $('toast'); el.textContent = t; el.hidden = false; el.classList.remove('pokaz'); void el.offsetWidth; el.classList.add('pokaz'); clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3200); }
 function baner(t1, t2) { if (symulacja) return; const el = $('baner'); el.querySelector('b').textContent = t1; el.querySelector('small').textContent = t2; el.hidden = false; el.classList.remove('pokaz'); void el.offsetWidth; el.classList.add('pokaz'); setTimeout(() => { el.hidden = true; }, 3000); }
@@ -3959,6 +3995,60 @@ $('b-wojsko').onclick = () => {
   if (!l.length) { toast('Nie masz jeszcze wojska: zbuduj Dwór drużyny'); return; }
   zaznacz(l); dzwiek('tak');
 };
+// drużyny I, II, III (przyciski po lewej nad panelem): przytrzymanie zapamiętuje zaznaczonych, dotknięcie ich zaznacza, drugie dotknięcie pokazuje
+const druzyna = i => ((S.oddzialy && S.oddzialy[i]) || []).map(id => E.get(id)).filter(u => u && !jestBudynkiem(u) && u.strona === STRONA_GRACZA);
+function zapiszDruzyne(i) {
+  const l = wybrane.filter(u => u.strona === STRONA_GRACZA && !jestBudynkiem(u) && !u.rodzaj);
+  if (!l.length) { toast('Najpierw zaznacz ludzi, potem przytrzymaj ten przycisk'); dzwiek('blad'); return; }
+  if (!S.oddzialy) S.oddzialy = [[], [], []];
+  S.oddzialy = S.oddzialy.map((d, k) => k === i ? l.map(u => u.id) : d.filter(id => !l.some(u => u.id === id)));
+  toast(`🚩 Drużyna ${['I', 'II', 'III'][i]}: ${l.length}`); dzwiek('buduj'); odswiezDruzyny();
+}
+function odswiezDruzyny() {
+  const jest = JED.some(u => u.strona === STRONA_GRACZA && u.d.wojsko); $('druzyny').hidden = !jest; if (!jest) return;
+  [...$('druzyny').children].forEach((b, i) => { const n = druzyna(i).length; b.querySelector('b').textContent = n || '+'; b.classList.toggle('pusta', !n); });
+}
+// przytrzymanie przycisku: po 0,55 s robi `dlugo`, a zwykłe dotknięcie, które po nim przychodzi, jest pomijane
+function przytrzymaj(el, dlugo, wybor = () => el) {
+  let t = 0, x = 0, y = 0;
+  const stopT = () => { clearTimeout(t); t = 0; };
+  el.addEventListener('pointerdown', e => { const b = wybor(e); stopT(); if (!b) return; x = e.clientX; y = e.clientY; t = setTimeout(() => { t = 0; if (dlugo(b) !== false) pominKlik = performance.now(); }, 550); });
+  el.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 9) stopT(); });
+  for (const z of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(z, () => { if (pominKlik) pominKlik = performance.now(); stopT(); });
+  el.addEventListener('click', e => { if (performance.now() - pominKlik < 350) { e.stopImmediatePropagation(); e.preventDefault(); } pominKlik = 0; }, true);
+}
+let pominKlik = 0, ostDruz = { i: -1, t: 0 };
+[...$('druzyny').children].forEach((b, i) => {
+  przytrzymaj(b, () => { audio(); zapiszDruzyne(i); });
+  b.addEventListener('click', () => {
+    audio(); const l = druzyna(i), t = performance.now(); if (!l.length) { zapiszDruzyne(i); return; }
+    if (ostDruz.i === i && t - ostDruz.t < 600) { kam.x = l.reduce((a, u) => a + u.x, 0) / l.length; kam.z = l.reduce((a, u) => a + u.z, 0) / l.length; }
+    ostDruz = { i, t }; zaznacz(l); dzwiek('tak');
+  });
+});
+// przytrzymanie przycisku szkolenia: od razu tylu, ilu się zmieści w kolejce
+przytrzymaj($('p-akcje'), b => {
+  const cel = wybrane[0], typ = b.dataset.a.split(':')[1]; if (!cel || !jestBudynkiem(cel)) return false;
+  let n = 0; while (n < 5 && !dodajDoKolejki(cel, 'j', typ)) n++;
+  if (!n) return false; toast(`${JEDNOSTKI[typ].emoji} W kolejce: +${n}`); dzwiek('tak'); odswiezPanel(true);
+}, e => e.target.closest('[data-a^="szkol:"]'));
+// przytrzymanie przycisku wolnych osadników: wszyscy sami idą do pracy, tam gdzie brakuje rąk
+function dajPrace(lista) {
+  const licz = { jagody: 0, drewno: 0, kamien: 0, zelazo: 0, zloto: 0 }, os = JED.filter(u => u.strona === STRONA_GRACZA && u.typ === 'osadnik');
+  for (const o of os) if (o.zad && licz[o.zad.sur] != null) licz[o.zad.sur]++; else if (o.zad && o.zad.typ === 'farma') licz.jagody++;
+  let n = 0;
+  for (const o of lista) {
+    const brak = s => UDZIALY[S.era[0]][s] * os.length - licz[s] - (S.zas[0][s] > 1000 ? 5 : S.zas[0][s] > 500 ? 2 : 0);
+    for (const s of [...SUROWCE].sort((a, b) => brak(b) - brak(a))) {
+      const skup = najblizszySkup(STRONA_GRACZA, s, o.x, o.z); if (!skup) continue;
+      const pole = s === 'jagody' && BUD.find(b => b.strona === STRONA_GRACZA && b.d.pole && b.gotowy && wolnePole(b)), r = pole ? null : najblizszyZasob(s, skup.x, skup.z, 28);
+      if (pole) rozkazFarma(o, pole); else if (r) rozkazZbieraj(o, r); else continue;
+      licz[s]++; n++; break;
+    }
+  }
+  return n;
+}
+przytrzymaj($('b-bezczynni'), () => { audio(); const l = JED.filter(u => u.strona === 0 && u.typ === 'osadnik' && !u.zad); if (!l.length) return false; const n = dajPrace(l); toast(n ? `🧑‍🌾 Do pracy poszło: ${n}` : 'Nie ma w pobliżu nic do zbierania'); dzwiek(n ? 'tak' : 'blad'); odswiezHud(); });
 $('b-dom').onclick = () => { audio(); const r = BUD.find(b => b.strona === 0 && b.typ === 'ratusz'); if (r) { kam.x = r.x; kam.z = r.z; } kam.kat = Math.PI / 4; dzwiek('klik'); };
 $('b-moce').onclick = () => {
   audio(); if (!S) return;
@@ -3971,7 +4061,7 @@ $('b-obszar').onclick = () => { audio(); trybObszar = !trybObszar; $('b-obszar')
 const OKNA = ['o-menu', 'o-nowa', 'o-pauza', 'o-koniec', 'o-wersje', 'o-bogowie', 'o-zapisy'];
 function pokazOkno(id) { for (const o of OKNA) $(o).hidden = o !== id; $('gra-ui').hidden = !!id; }
 function ukryjOkna() { pokazOkno(null); }
-function ustawPrzelaczniki() { for (const [id, k] of [['m-muz', 'muzyka'], ['m-dzw', 'dzwieki'], ['p-muz', 'muzyka'], ['p-dzw', 'dzwieki'], ['m-pory', 'pory'], ['p-pory', 'pory']]) { const wl = zapis[k] !== false; $(id).textContent = wl ? 'wł.' : 'wył.'; $(id).classList.toggle('wl', wl); } }
+function ustawPrzelaczniki() { $('p-tempo').textContent = '×' + String(tempoGry()).replace('.', ','); $('p-tempo').classList.toggle('wl', tempoGry() > 1); for (const [id, k] of [['m-muz', 'muzyka'], ['m-dzw', 'dzwieki'], ['p-muz', 'muzyka'], ['p-dzw', 'dzwieki'], ['m-pory', 'pory'], ['p-pory', 'pory']]) { const wl = zapis[k] !== false; $(id).textContent = wl ? 'wł.' : 'wył.'; $(id).classList.toggle('wl', wl); } }
 function pokazMenu() {
   pauza = true; ciszaMuzyki();
   const jest = zapis.gra && !zapis.gra.wynik;
@@ -4067,6 +4157,7 @@ $('bg-wroc').onclick = () => { dzwiek('klik'); startuj(); };
 for (const id of ['m-muz', 'p-muz']) $(id).onclick = () => { audio(); zapis.muzyka = !zapis.muzyka; zapiszDysk(); ustawPrzelaczniki(); if (zapis.muzyka) odblokujMuzyke(); else ciszaMuzyki(); };
 for (const id of ['m-dzw', 'p-dzw']) $(id).onclick = () => { audio(); zapis.dzwieki = !zapis.dzwieki; zapiszDysk(); ustawPrzelaczniki(); dzwiek('klik'); };
 for (const id of ['m-pory', 'p-pory']) $(id).onclick = () => { audio(); zapis.pory = zapis.pory === false; zapiszDysk(); ustawPrzelaczniki(); dzwiek('klik'); };
+$('p-tempo').onclick = () => { audio(); zapis.tempo = TEMPA[(TEMPA.indexOf(tempoGry()) + 1) % TEMPA.length]; zapiszDysk(); ustawPrzelaczniki(); dzwiek('klik'); };
 $('b-pauza').onclick = () => {
   if (!S) return; audio(); dzwiek('klik'); pauza = true; zapiszGre(); ciszaMuzyki();
   $('pa-info').textContent = `${MAPY[typMapy()].emoji} ${MAPY[typMapy()].nazwa} · ${S.bogowie[0].map(b => BOGOWIE[b].emoji + ' ' + BOGOWIE[b].nazwa).join(', ')} · ${TRUDNOSC[S.trudnosc].nazwa} · ${Math.floor(S.czas / 60)} min · era ${S.era[0]} · ludzie: ${ludnosc(0)}`;
@@ -4153,19 +4244,21 @@ function rysujLogo() {
 }
 
 // ================= pętla =================
+const TEMPA = [1, 1.5, 2], tempoGry = () => TEMPA.includes(zapis.tempo) ? zapis.tempo : 1; // szybkość gry (przycisk w pauzie)
 let ost = performance.now(), hudT = 0, miniT = 0, zapisT = 0;
 function klatka(t) {
   requestAnimationFrame(klatka);
   const dt = Math.min(0.1, (t - ost) / 1000); ost = t;
   if (!S) { renderer.render(scena, kamera); return; }
   if (!pauza && !S.wynik) {
-    krokGry(dt);
+    pilnujPlynnosci(dt);
+    for (let r = dt * tempoGry(); r > 0.0001 && !S.wynik; r -= 0.1) krokGry(Math.min(0.1, r));
     if ((hudT -= dt) <= 0) { hudT = 0.25; odswiezHud(); odswiezPanel(); }
     if ((zapisT -= dt) <= 0) { zapisT = 10; zapiszGre(); }
     muzykaKrok();
   }
   if ((miniT -= dt) <= 0) { miniT = 0.3; rysujMini(); }
-  rysuj(dt);
+  rysuj(!pauza && !S.wynik ? dt * tempoGry() : dt);
 }
 
 // ================= start =================

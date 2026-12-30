@@ -7,6 +7,28 @@ Słowiańska gra strategiczna o erach i bogach. Gatunek i zasady działania jak 
 a treść pochodzi z dawnych wierzeń i podań z ziem polskich. Co czemu odpowiada: `MITOLOGIA.md`.
 Silnik (mapa, budowanie, wojsko, komputer) wyrósł z Age of Haskap (folder `age2/`); muzykę i dźwięki gra bierze stamtąd.
 
+## Wersja 41 (30.12.2026)
+
+**Dodane**
+- Drużyny I, II i III (przyciski po lewej, pojawiają się, gdy masz wojsko): zaznacz ludzi i przytrzymaj przycisk, żeby ich zapamiętać.
+  Potem jedno dotknięcie ich zaznacza, a drugie pokazuje, gdzie są. Drużyny zapisują się razem z grą.
+- Marsz z walką: dotknij ziemi dwa razy, a wojsko po drodze będzie się biło z każdym wrogiem (jedno dotknięcie = zwykły marsz).
+- Szyk: maszerująca grupa ustawia się w rzędach, z przodu walczący wręcz, za nimi strzelcy, na końcu machiny.
+- Przytrzymanie przycisku szkolenia wypełnia od razu całą kolejkę (do 5).
+- Przytrzymanie przycisku wolnych osadników wysyła wszystkich do pracy tam, gdzie brakuje rąk.
+- Przy ataku na osadę dotknij podpowiedzi u góry, a kamera pokaże to miejsce.
+- Szybkość gry w pauzie: ×1, ×1,5 albo ×2.
+
+**Zmienione**
+- Dużo mniej pracy dla telefonu: gra rysuje tylko ten kawałek mapy, który widać. W zwykłym widoku to 7 razy mniej rysowania, z bliska
+  na mapie Mega nawet 16 razy. Gdy telefon mimo to nie nadąża, obraz sam robi się trochę mniej ostry.
+
+**Do sprawdzenia**
+- Czy na iPhonie gra chodzi płynniej i mniej grzeje telefon, zwłaszcza na mapie Dużej i Mega.
+- Czy przytrzymywanie przycisków działa wygodnie.
+
+Zapis w repozytorium: `SKROT41`
+
 ## Wersja 40 (30.12.2026)
 
 **Dodane**

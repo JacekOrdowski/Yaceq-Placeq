@@ -162,6 +162,10 @@ Gdy zmiany w grze są gotowe i zapisywane w repozytorium:
 - Święte skarby i dzikie stwory (od wersji 39): `SKARBY`, `STRAZNICY` i jednostki z `dzikie: true` w `dane.js`; w `gra.js` `S.skarby`, `rozstawSkarby`,
   `niesSkarb`, `krokSkarbow`, `aiSkarby`. Dzicy to strona `DZICY` = 4 (poza `ileStron()`), tablice stron dopełnia `dopelnijStrony`; śpiących
   stworów wojsko samo nie zaczepia (`zlyDziki`). Ikony bez Gemini: `narzedzia/polanie-ikona.js` (render modelu na nocnym tle, 160 × 160).
+- Płynność (od wersji 41): las, krzaki, skały i ozdoby są w kawałkach mapy (`kawalek`, klucz `INST` = rodzaj|kawałek), rysuje się tylko to, co widać
+  (około 0,5–1,2 mln trójkątów na klatkę zamiast 5–12 mln); gdy telefon nie nadąża, `pilnujPlynnosci` zmniejsza ostrość obrazu.
+- Sterowanie (od wersji 41): drużyny I–III (`S.oddzialy`), przytrzymanie przycisku (`przytrzymaj`), marsz z walką po drugim dotknięciu ziemi, szyk w `rozkaz`,
+  szybkość gry `zapis.tempo`.
 - Cud (od wersji 40): budynek `cud` (Świątynia w Arkonie), odliczanie w `S.cuda`, `krokCudow`, `odswiezCud`; kiedy buduje go komputer: `CUD` w `dane.js`.
 - Pory dnia i pogoda (sam wygląd i dźwięk): `polanie/pogoda.js` (doba `DOBA`, szanse na pogodę `SZANSE`, kolory światła), w `gra.js` `rysujPore`;
   światła nocy: `SWIATLA`, `SWIATLO_OGNIA`, `POCHODNIE`; wzór 15 w `modele.js` świeci w nocy. Podgląd: `__polan.wygladPory(noc, zorza, 'deszcz')`.

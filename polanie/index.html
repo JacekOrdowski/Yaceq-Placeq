@@ -271,6 +271,10 @@ img.ik-przycisk { display: inline-block; width: 32px; height: 32px; border-radiu
 #h-era { font-family: var(--kron); font-weight: 700; font-size: 12px; color: var(--zloto); }
 #h-cud { pointer-events: auto; margin-top: 5px; font-size: 13px; color: var(--zloto); }
 #h-cud.pelno { color: #ffe2d0; }
+#druzyny { position: fixed; left: max(8px, env(safe-area-inset-left, 0px)); bottom: calc(var(--panel-h, 200px) + 14px); z-index: 10; display: flex; gap: 9px; }
+#druzyny .okr { width: 42px; height: 42px; border-radius: 13px; font-family: var(--kron); font-weight: 900; font-size: 16px; color: var(--zloto); }
+#druzyny .okr.pusta { opacity: 0.6; }
+#zadanie { pointer-events: auto; }
 #b-pauza { background: radial-gradient(circle at 50% 35%, #4a3322, #1c130b); color: var(--zloto); border: 1px solid var(--zloto-c);
   box-shadow: 0 3px 0 #0d0905, 0 0 10px rgba(0, 0, 0, 0.5); font-family: var(--kron); }
 #zadanie { background: linear-gradient(180deg, rgba(24, 30, 30, 0.9), rgba(12, 16, 17, 0.92)); color: var(--perg); border: 1px solid rgba(226, 182, 96, 0.45);
@@ -348,6 +352,7 @@ img.ik-przycisk { display: inline-block; width: 32px; height: 32px; border-radiu
     <button class="okr" id="b-obszar" aria-label="Zaznacz ramką"><img class="ik ik-btn" src="ikony/ui_obszar.jpg" alt=""></button>
     <button class="okr" id="b-dom" aria-label="Do Grodu"><img class="ik ik-btn" src="ikony/ratusz.jpg" alt=""></button>
   </div>
+  <div id="druzyny" hidden><button class="okr" aria-label="Drużyna I">I<b>+</b></button><button class="okr" aria-label="Drużyna II">II<b>+</b></button><button class="okr" aria-label="Drużyna III">III<b>+</b></button></div>
   <button class="okr" id="b-mapa" aria-label="Mapa"><img class="ik ik-btn" src="ikony/ui_mapa.jpg" alt=""></button>
   <canvas id="mini" hidden></canvas>
   <div id="panel">
@@ -412,6 +417,7 @@ img.ik-przycisk { display: inline-block; width: 32px; height: 32px; border-radiu
     <div class="przelacz"><span><img class="ik ik-przycisk" src="ikony/ui_muzyka.jpg" alt="">Muzyka</span> <button id="p-muz">wł.</button></div>
     <div class="przelacz"><span><img class="ik ik-przycisk" src="ikony/ui_dzwieki.jpg" alt="">Dźwięki</span> <button id="p-dzw">wł.</button></div>
     <div class="przelacz"><span><b class="ik-przycisk znak">🌙</b>Noc i pogoda</span> <button id="p-pory">wł.</button></div>
+    <div class="przelacz"><span><b class="ik-przycisk znak">⏩</b>Szybkość gry</span> <button id="p-tempo">×1</button></div>
     <button class="przycisk pomar" id="pa-nowa"><img class="ik ik-przycisk" src="ikony/ui_nowa.jpg" alt="">Nowa gra</button>
     <button class="przycisk drugi" data-inne-gry><img class="ik ik-przycisk" src="ikony/ui_inne.jpg" alt="">Inne gry</button>
     <button class="przycisk drugi" id="pa-menu"><img class="ik ik-przycisk" src="ikony/ui_menu.jpg" alt="">Menu</button>
